@@ -49,3 +49,8 @@ Backend-supervisor отслеживает пути штатного Paperclip de
 Сохранён прежний image и основной Compose. Для возврата убрать `compose.override.yaml` из каталога Compose, восстановить Nginx из приватного backup и пересоздать только сервис Paperclip основным Compose, затем reload Nginx и health. Предыдущее значение `autoRestartDevServerWhenIdle` находится в `experimental.before.json`. База и постоянные файлы при обычном возврате не удаляются и не заменяются. Восстановление базы требуется только по отдельному решению при изменениях данных/схемы.
 
 Для коммита настройки source runtime используется `[skip ci]`, чтобы не запускать image build во время текущего переключения. Это штатный механизм [GitHub Actions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs); сами правила workflow не менялись.
+
+
+## Исправление перезапуска 3 декабря
+
+Проверка роли Manager выявила, что завершение pnpm/tsx wrapper оставляло старый API-процесс. Новая копия выбирала свободный порт, а Nginx продолжал обращаться к старому listener. В режиме `dev:once` supervisor теперь непосредственно запускает Node с `--import tsx` и ожидает завершения самого API-процесса. Это сохраняет штатные idle gates и graceful shutdown Paperclip. Для загрузки изменения supervisor нужен однократный перезапуск source-контейнера после task drain. Новые образы не нужны.

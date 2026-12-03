@@ -25,3 +25,6 @@ WebSocket заново проверяет членство и роль при к
 ## Проверка
 
 Проверяются нормализация роли, приглашения, HTTP allowlist и входные данные, безопасные ответы API и события, ограничения evaluator на временной PostgreSQL, delegated-user ограничения, прямые UI URL и сохранение интерфейса остальных ролей. Отдельно выполняются TypeScript checks UI/server и UI token gates.
+
+
+Общие frontend providers учитывают Manager и не запрашивают скрытые skills, routines, primary-agent preference или experimental settings. Это исключает повторные 403-запросы и команды из кеша прежней роли в редакторе.

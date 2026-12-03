@@ -1,3 +1,4 @@
+import { useManagerRole } from "./useManagerRole";
 import { useContext } from "react";
 import { QueryClient, QueryClientContext, useQuery } from "@tanstack/react-query";
 import type { InstanceExperimentalSettings } from "@paperclipai/shared";
@@ -26,11 +27,12 @@ function getDetachedClient(): QueryClient {
  */
 export function useStreamlinedUiEnabled(): { enabled: boolean; loaded: boolean } {
   const contextClient = useContext(QueryClientContext);
+  const manager = useManagerRole();
   const query = useQuery(
     {
       queryKey: queryKeys.instance.experimentalSettings,
       queryFn: () => instanceSettingsApi.getExperimental(),
-      enabled: contextClient != null,
+      enabled: contextClient != null && !manager,
     },
     contextClient ?? getDetachedClient(),
   );
@@ -39,6 +41,6 @@ export function useStreamlinedUiEnabled(): { enabled: boolean; loaded: boolean }
 
   return {
     enabled: resolveStreamlinedUiEnabled(query.data),
-    loaded: query.isFetched,
+    loaded: manager || query.isFetched,
   };
 }

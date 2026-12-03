@@ -718,12 +718,14 @@ async function startServerChild() {
   await buildPaperclipRunner();
   await buildPluginSdk();
 
-  const serverScript = mode === "watch" ? "dev:watch" : "dev";
-  child = spawn(
-    pnpmBin,
-    ["--filter", "@paperclipai/server", serverScript, ...forwardedArgs],
-    { stdio: "inherit", env, shell: process.platform === "win32" },
-  );
+  // Track the actual API process so exit means its listener is closed.
+  child = mode === "dev"
+    ? spawn(process.execPath, ["--import", "tsx", "src/index.ts", ...forwardedArgs], {
+        cwd: path.join(repoRoot, "server"), stdio: "inherit", env,
+      })
+    : spawn(pnpmBin, ["--filter", "@paperclipai/server", "dev:watch", ...forwardedArgs], {
+        stdio: "inherit", env, shell: process.platform === "win32",
+      });
 
   childExitPromise = new Promise((resolve, reject) => {
     child?.on("error", reject);

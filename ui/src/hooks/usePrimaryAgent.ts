@@ -1,21 +1,23 @@
+import { useManagerRole } from "./useManagerRole";
 import { useQuery } from "@tanstack/react-query";
 import { authApi } from "@/api/auth";
 import { primaryAgentApi } from "@/api/primaryAgent";
 import { queryKeys } from "@/lib/queryKeys";
 
 export function usePrimaryAgent(companyId: string | null | undefined) {
+  const manager = useManagerRole(companyId);
   const session = useQuery({ queryKey: queryKeys.auth.session, queryFn: () => authApi.getSession() });
   const userId = session.data?.user?.id ?? session.data?.session?.userId ?? "local-board";
   const query = useQuery({
     queryKey: queryKeys.primaryAgent.mine(companyId ?? "__none__", userId),
     queryFn: () => primaryAgentApi.get(companyId!),
-    enabled: !!companyId && session.isSuccess,
+    enabled: !!companyId && session.isSuccess && !manager,
   });
   return {
     ...query,
     userId,
-    loading: !!companyId && (session.isPending || query.isPending && !session.error),
-    error: session.error ?? query.error,
+    loading: !manager && !!companyId && (session.isPending || query.isPending && !session.error),
+    error: manager ? null : session.error ?? query.error,
     retry: () => session.isError ? session.refetch() : query.refetch(),
   };
 }

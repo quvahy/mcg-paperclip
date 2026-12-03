@@ -1,3 +1,4 @@
+import { useManagerRole } from "./useManagerRole";
 import { useContext } from "react";
 import {
   QueryClient,
@@ -16,11 +17,12 @@ export function useChatConnectorsEnabled(): {
   githubEnabled: boolean;
 } {
   const contextClient = useContext(QueryClientContext);
+  const manager = useManagerRole();
   const { data, isFetched, isError } = useQuery(
     {
       queryKey: queryKeys.instance.experimentalSettings,
       queryFn: () => instanceSettingsApi.getExperimental(),
-      enabled: contextClient != null,
+      enabled: contextClient != null && !manager,
     },
     contextClient ?? (detachedClient ??= new QueryClient()),
   );
@@ -29,7 +31,7 @@ export function useChatConnectorsEnabled(): {
   return {
     enabled: !isError && data?.enableChatConnectors === true,
     githubEnabled: !isError && data?.enableGitHubReviewBots === true,
-    loaded: isFetched,
+    loaded: manager || isFetched,
   };
 }
 
