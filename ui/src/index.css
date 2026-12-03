@@ -262,6 +262,8 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
+  --dev-indicator-background: var(--color-orange-500);
+  --dev-indicator-foreground: var(--color-neutral-950);
   --sidebar: oklch(0.985 0 0);
   --primary-sidebar-background: color-mix(in srgb, var(--border) 50%, var(--background));
   --sidebar-foreground: oklch(0.145 0 0);

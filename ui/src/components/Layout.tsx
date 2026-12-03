@@ -1,3 +1,4 @@
+import { DevModeIndicator } from "./DevModeIndicator";
 import { useDesignSandbox } from "@/context/DesignSandboxContext";
 import { DesignSandboxSidebar } from "./DesignSandboxSidebar";
 import { BoardDialogs } from "./BoardDialogs";
@@ -608,7 +609,8 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
               sidebarOpen ? "translate-x-0" : "-translate-x-full"
             )}
           >
-            <div className="flex flex-1 min-h-0 overflow-hidden">
+            <DevModeIndicator backendDev={health?.devServer?.enabled} />
+              <div className="flex flex-1 min-h-0 overflow-hidden">
               <div className="w-60 shrink-0 overflow-hidden">
                 {hasSecondarySidebar ? (
                   <SecondarySidebar>{secondarySidebar}</SecondarySidebar>
@@ -634,7 +636,8 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
             onPanelFocusCapture={!replacesPrimarySidebar && collapsed ? handlePanelFocus : undefined}
             onPanelBlurCapture={!replacesPrimarySidebar && collapsed ? handlePanelBlur : undefined}
           >
-            {designSandbox ? <DesignSandboxSidebar /> : <>
+            <DevModeIndicator backendDev={health?.devServer?.enabled} />
+              {designSandbox ? <DesignSandboxSidebar /> : <>
               <div className="flex flex-1 min-h-0">
                 {replacesPrimarySidebar ? (
                   <SecondarySidebar>{secondarySidebar}</SecondarySidebar>

@@ -1,3 +1,4 @@
+import { DevModeIndicator } from "./DevModeIndicator";
 import { useDesignSandbox } from "@/context/DesignSandboxContext";
 import { DesignSandboxSidebar } from "./DesignSandboxSidebar";
 import { BoardDialogs } from "./BoardDialogs";
@@ -629,6 +630,7 @@ export function Layout() {
                 sidebarOpen ? "translate-x-0" : "-translate-x-full",
               )}
             >
+              <DevModeIndicator backendDev={health?.devServer?.enabled} />
               <div className="flex flex-1 min-h-0 overflow-hidden">
                 <div className="w-60 shrink-0 overflow-hidden">
                   {hasSecondarySidebar ? secondarySidebar : <Sidebar />}
@@ -648,6 +650,7 @@ export function Layout() {
               onPanelFocusCapture={collapsed ? handlePanelFocus : undefined}
               onPanelBlurCapture={collapsed ? handlePanelBlur : undefined}
             >
+              <DevModeIndicator backendDev={health?.devServer?.enabled} />
               {designSandbox ? <DesignSandboxSidebar /> : <>
                 <div className="flex flex-1 min-h-0">
                   <Sidebar />
