@@ -6327,7 +6327,8 @@ export function nativeSessionFailureDisposition(
     sourceFailureCode === "native_current_wake_comments_changed_after_read" ||
     sourceFailureCode === "native_session_cleanup_quarantined" ||
     sourceFailureCode === "native_adopted_runner_authentication_timeout" ||
-    sourceFailureCode === "native_provider_usage_limit";
+    sourceFailureCode === "native_provider_usage_limit" ||
+    sourceFailureCode === "native_provider_session_closed";
   const permissionDeclined = sourceFailureCode === "native_permission_declined";
   const exhausted = permanentFailure || permissionDeclined || attempt >= 3;
   return {
@@ -6375,6 +6376,7 @@ export function nativeSessionFailureSourceCode(
   | "native_provider_terminal_failed"
   | "native_provider_approval_required"
   | "native_provider_usage_limit"
+  | "native_provider_session_closed"
   | "native_session_cleanup_quarantined"
   | "native_adopted_runner_authentication_timeout"
   | "runner_remote_provider_artifact_incompatible"
@@ -6415,6 +6417,19 @@ export function nativeSessionFailureSourceCode(
   if (error instanceof NativeSessionCleanupQuarantinedError)
     return "native_session_cleanup_quarantined";
   const message = error instanceof Error ? error.message : String(error);
+  // The Runner command result is authenticated by the PRP transport.
+  const failedTurnStart = /^PRP command turn\.start failed: (\{.*\})$/.exec(message);
+  if (failedTurnStart) {
+    try {
+      const command = record(JSON.parse(failedTurnStart[1]!));
+      if (command.commandType === "turn.start" &&
+        record(command.result).classification === "provider_session_closed") {
+        return "native_provider_session_closed";
+      }
+    } catch {
+      // Older Runners and malformed results keep normal bounded recovery.
+    }
+  }
   if (/classification=runtime_package_missing\)/.test(message))
     return "native_provider_runtime_missing";
   if (/native_provider_model_rejected/i.test(message))
@@ -9015,9 +9030,10 @@ async function executePaperclipNativeSessionWithinScope(
               );
             },
             onSessionQuarantined: async (reason) => {
+              const cleanClose = reason === "execution_finally_close:keep=false:succeeded=true:quarantined=false";
               await input.onLog?.(
-                "stderr",
-                `[paperclip-runner] warm native session quarantined: ${redactIdentityText(reason).slice(-1_000)}\n`,
+                cleanClose ? "stdout" : "stderr",
+                `[paperclip-runner] ${cleanClose ? "native session close requested" : "warm native session quarantined"}: ${redactIdentityText(reason).slice(-1_000)}\n`,
               );
             },
             onContinuityBreak: async (continuity) => {
@@ -9454,6 +9470,8 @@ async function executePaperclipNativeSessionWithinScope(
                   ? "Provider permission was declined. Inspect the task and give explicit direction before starting further provider work. Automatic recovery is stopped."
                   : sourceFailureCode === "native_provider_approval_required"
                   ? "Approval required. Review the operation and update the agent's permission setting before retrying. This runner has no interactive approval handler."
+                  : sourceFailureCode === "native_provider_session_closed"
+                  ? "Retry starts a fresh provider session with the saved task context."
                   : sourceFailureCode === "native_session_cleanup_quarantined"
                   ? NATIVE_CLEANUP_OPERATOR_RECOVERY_MESSAGE
                   : sourceFailureCode === "runner_remote_provider_verification_unavailable"
@@ -9638,6 +9656,8 @@ async function executePaperclipNativeSessionWithinScope(
               ? "Provider permission was declined. Inspect the task and give explicit direction before starting further provider work. Automatic recovery is stopped."
               : sourceFailureCode === "native_provider_approval_required"
               ? "Approval required. Review the operation and update the agent's permission setting before retrying. This runner has no interactive approval handler."
+              : sourceFailureCode === "native_provider_session_closed"
+              ? "Retry starts a fresh provider session with the saved task context."
               : sourceFailureCode === "native_session_cleanup_quarantined"
               ? NATIVE_CLEANUP_OPERATOR_RECOVERY_MESSAGE
               : sourceFailureCode === "native_provider_terminal_failed"
@@ -9672,10 +9692,14 @@ async function executePaperclipNativeSessionWithinScope(
       if (terminalRunToReport) void reportRunFailure(input.db, terminalRunToReport, { nativeCloseFailure: error });
       await boundedExecutionCleanup(async () => {
         await stoppedLeaseRenewal;
+        const recoveringDisposition = phase === "retryable_failure" &&
+          executionFailureMessage === "native_finalization_missing: session returned no semantic result";
         await attemptFailureStep(() =>
           input.onLog?.(
-            "stderr",
-            `[paperclip-runner] native session execution failed: ${executionFailureMessage}\n`,
+            recoveringDisposition ? "stdout" : "stderr",
+            recoveringDisposition
+              ? "[paperclip-runner] provider turn ended; recovering the final task disposition\n"
+              : `[paperclip-runner] native session execution failed: ${executionFailureMessage}\n`,
           ),
         );
         if (runnerSessionStartupScope) {
@@ -13350,8 +13374,16 @@ async function createRunnerdBackendWithinSessionClaim(
         environment: effectiveRunnerEnvironment,
         observability: input.observability,
         onDiagnostic: (message) => {
+          const lifecycleInfo =
+            message === "runnerd authenticated to the durable PRP control plane" ||
+            message === "restored provider identity from the exact durable checkpoint; awaiting live confirmation" ||
+            message === "confirmed adopted provider identity against authenticated recovery session.snapshot" ||
+            message === "runnerd restored its durable PRP session and provider thread" ||
+            message === "runnerd attached the durable provider session to a fresh PRP run authority" ||
+            message === "runner process restored its durable PRP session" ||
+            message === "runner transport close requested: native session execution complete";
           void input.onLog?.(
-            "stderr",
+            lifecycleInfo ? "stdout" : "stderr",
             `[paperclip-runner] runnerd diagnostic: ${redactSensitiveText(message).slice(-4_096)}\n`,
           );
         },

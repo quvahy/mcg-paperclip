@@ -10,6 +10,8 @@ import type { StorageService } from "../storage/types.js";
 import { readGitCacheRestoration, restoreGitCacheBase, recoverGitCacheExpirationLocks, GitCacheRestorationFailure, gitRestorePointExpired } from "./git-workspace-restoration.js";
 
 export const GIT_RESTORE_POINT_EXPIRED_WARNING = "The saved state of this workspace expired, so it was reopened as a fresh workspace on its branch. Unpushed and uncommitted work from before it was cleaned up is no longer available.";
+import { z } from "zod";
+import { resolvePaperclipInstanceRoot } from "../home-paths.js";
 import { parseObject } from "../adapters/utils.js";
 import { resolveCoreTrustPreset } from "./trust-preset-resolver.js";
 import { CONTROLLER_PROVISION_COPY_ONLY, workspaceRequiresCopyOnlyProvisioning } from "./workspace-host-provision.js";
@@ -42,6 +44,7 @@ import type { Db } from "@paperclipai/db";
 import {
   executionWorkspaces,
   agents,
+  agentTaskSessions,
   heartbeatRuns,
   nativeRunFinalizations,
   environmentLeases,
@@ -103,6 +106,17 @@ import {
 export type TaskWorkspaceBindingPatch = Partial<Pick<typeof issues.$inferInsert,
   "executionWorkspaceId" | "projectWorkspaceId" | "executionWorkspacePreference" | "executionWorkspaceSettings"
 >>;
+
+const localRetryWorkspaceBinding = z.object({
+  runId: z.string().uuid(),
+  bindingRevision: z.number().int(),
+  previous: z.object({
+    executionWorkspaceId: z.string().uuid().nullable(),
+    projectWorkspaceId: z.string().uuid().nullable(),
+    executionWorkspacePreference: z.string().nullable(),
+    executionWorkspaceSettings: z.record(z.string(), z.unknown()).nullable(),
+  }),
+});
 
 type ExecutionWorkspaceRow = typeof executionWorkspaces.$inferSelect;
 type WorkspaceRuntimeServiceRow = typeof workspaceRuntimeServices.$inferSelect;
@@ -261,7 +275,7 @@ function preserveWorkspaceMetadataForPatch(
       }
     }
   }
-  const freshIntentKeys = ["workspaceProviderFresh", "runnerTaskFreshWorkspace", "runnerTaskWorkspaceOwner"] as const;
+  const freshIntentKeys = ["workspaceProviderFresh", "runnerTaskFreshWorkspace", "runnerTaskWorkspaceOwner", "localRetryWorkspaceBinding"] as const;
   if (patch.metadata !== undefined && (patch.metadata !== null || freshIntentKeys.some(key => current.metadata?.[key] !== undefined))) {
     nextPatch.metadata = { ...(nextPatch.metadata ?? patch.metadata) };
     for (const key of freshIntentKeys) {
@@ -1606,14 +1620,22 @@ export function executionWorkspaceService(db: Db, opts: ExecutionWorkspaceServic
     });
   }
 
-  async function bindTaskWorkspace(companyId: string, issueId: string, workspaceId: string, patch: TaskWorkspaceBindingPatch = {}) {
+  async function bindTaskWorkspace(companyId: string, issueId: string, workspaceId: string, patch: TaskWorkspaceBindingPatch = {}, localRetryRunId?: string) {
     return db.transaction(async tx => {
       const [task] = await measureRunPhase("workspace.row_lock", () => tx.select().from(issues).where(and(eq(issues.id, issueId), eq(issues.companyId, companyId))).for("no key update"));
       const [workspace] = await measureRunPhase("workspace.row_lock", () => tx.select().from(executionWorkspaces).where(and(eq(executionWorkspaces.id, workspaceId), eq(executionWorkspaces.companyId, companyId))).for("no key update"));
       if (!task || !workspace) throw notFound("Task workspace unavailable");
-      await tx.update(executionWorkspaces).set({ metadata: { ...workspace.metadata,
-        _issuePrivacySources: { ...(workspace.metadata?._issuePrivacySources as Record<string, unknown> ?? {}), [task.id]: true } } }).where(eq(executionWorkspaces.id, workspaceId));
       const nextRevision = task.workspaceBindingRevision + (task.executionWorkspaceId === workspaceId ? 0 : 1);
+      const retryBinding = localRetryRunId && task.executionWorkspaceId !== workspaceId ? {
+        localRetryWorkspaceBinding: { runId: localRetryRunId, bindingRevision: nextRevision, previous: {
+          executionWorkspaceId: task.executionWorkspaceId,
+          projectWorkspaceId: task.projectWorkspaceId,
+          executionWorkspacePreference: task.executionWorkspacePreference,
+          executionWorkspaceSettings: task.executionWorkspaceSettings,
+        } },
+      } : {};
+      await tx.update(executionWorkspaces).set({ metadata: { ...workspace.metadata, ...retryBinding,
+        _issuePrivacySources: { ...(workspace.metadata?._issuePrivacySources as Record<string, unknown> ?? {}), [task.id]: true } } }).where(eq(executionWorkspaces.id, workspaceId));
       const pending = task.workspacePendingSelection;
       const pendingAfterFirstBinding = !task.executionWorkspaceId && pending?.expectedBindingRevision === task.workspaceBindingRevision
         ? { ...pending, expectedBindingRevision: nextRevision }
@@ -1622,6 +1644,71 @@ export function executionWorkspaceService(db: Db, opts: ExecutionWorkspaceServic
         workspaceBindingRevision: nextRevision, workspacePendingSelection: pendingAfterFirstBinding, updatedAt: new Date() })
         .where(eq(issues.id, issueId)).returning();
       return bound;
+    });
+  }
+
+  async function restoreEmptyLocalRetryWorkspace(input: { companyId: string; issueId: string; failedRunId?: string; admittingRunId?: string }) {
+    return db.transaction(async tx => {
+      const [task] = await tx.select().from(issues).where(and(eq(issues.id, input.issueId), eq(issues.companyId, input.companyId),
+        sql`exists (select 1 from ${executionWorkspaces} where ${executionWorkspaces.id} = ${issues.executionWorkspaceId}
+          and ${executionWorkspaces.companyId} = ${issues.companyId} and ${executionWorkspaces.metadata} ? 'localRetryWorkspaceBinding')`,
+      )).for("no key update");
+      if (!task?.executionWorkspaceId || task.workspacePendingSelection) return false;
+      const [attempt] = await tx.select().from(executionWorkspaces).where(and(
+        eq(executionWorkspaces.id, task.executionWorkspaceId), eq(executionWorkspaces.companyId, input.companyId),
+        eq(executionWorkspaces.sourceIssueId, task.id), eq(executionWorkspaces.providerType, "local_fs"),
+        eq(executionWorkspaces.mode, "isolated_workspace"), eq(executionWorkspaces.strategyType, "project_primary"),
+      ));
+      const parsed = localRetryWorkspaceBinding.safeParse(attempt?.metadata?.localRetryWorkspaceBinding);
+      if (!attempt?.cwd || !parsed.success) return false;
+      const { runId, bindingRevision, previous } = parsed.data;
+      if (bindingRevision !== task.workspaceBindingRevision || (input.failedRunId && input.failedRunId !== runId)) return false;
+
+      const [failure] = await tx.select({ agentId: heartbeatRuns.agentId }).from(heartbeatRuns)
+        .innerJoin(nativeRunFinalizations, and(eq(nativeRunFinalizations.runId, heartbeatRuns.id), eq(nativeRunFinalizations.companyId, heartbeatRuns.companyId)))
+        .where(and(eq(heartbeatRuns.id, runId), eq(heartbeatRuns.companyId, input.companyId), eq(heartbeatRuns.status, "failed"),
+          eq(nativeRunFinalizations.issueId, task.id), eq(nativeRunFinalizations.phase, "terminal_failure"),
+          eq(nativeRunFinalizations.failureCode, "native_provider_terminal_failed"),
+          isNull(nativeRunFinalizations.leaseOwner), isNull(nativeRunFinalizations.resultId)));
+      if (!failure) return false;
+      const [activeLease] = await tx.select({ releasedAt: environmentLeases.releasedAt, cleanupStatus: environmentLeases.cleanupStatus }).from(environmentLeases)
+        .where(and(eq(environmentLeases.companyId, input.companyId), eq(environmentLeases.heartbeatRunId, runId),
+          or(isNull(environmentLeases.releasedAt), eq(environmentLeases.status, "pending_cleanup"),
+            eq(environmentLeases.cleanupStatus, "failed"), sql`${environmentLeases.metadata} ? 'nativeWorkspaceExportResume'`))).limit(1);
+      if (activeLease) {
+        if (activeLease.releasedAt || activeLease.cleanupStatus === "failed") return false;
+        return {
+          executionWorkspaceId: attempt.id,
+          holder: { runId, agentId: failure.agentId, issueId: task.id, issueIdentifier: task.identifier },
+          assigneeAgentId: task.assigneeAgentId,
+        };
+      }
+      const [otherRun] = await tx.select({ id: heartbeatRuns.id }).from(heartbeatRuns).where(and(
+        eq(heartbeatRuns.companyId, input.companyId), eq(heartbeatRuns.status, "running"),
+        input.admittingRunId ? ne(heartbeatRuns.id, input.admittingRunId) : undefined,
+        or(eq(heartbeatRuns.nativeIssueId, task.id), eq(heartbeatRuns.issueId, task.id),
+          sql`coalesce(${heartbeatRuns.contextSnapshot}->>'issueId', ${heartbeatRuns.contextSnapshot}->>'taskId') = ${task.id}`),
+      )).limit(1);
+      if (otherRun) return false;
+      if (previous.executionWorkspaceId) {
+        const [retained] = await tx.select({ id: executionWorkspaces.id }).from(executionWorkspaces).where(and(
+          eq(executionWorkspaces.companyId, input.companyId), eq(executionWorkspaces.id, previous.executionWorkspaceId),
+          inArray(executionWorkspaces.status, ["active", "idle"]),
+        ));
+        if (!retained) return false;
+      }
+
+      // An empty local attempt has no files to reconcile. Never move or delete its record.
+      const root = await fs.realpath(resolvePaperclipInstanceRoot()).catch(() => null);
+      if (!root) return false;
+      const expected = path.join(root, "isolated-workspace-attempts", input.companyId, task.id, runId);
+      if (attempt.cwd !== expected || await fs.realpath(expected).catch(() => null) !== expected
+        || (await fs.readdir(expected).catch(() => null))?.length !== 0) return false;
+      await tx.update(issues).set({ ...previous, workspaceBindingRevision: bindingRevision + 1, updatedAt: new Date() })
+        .where(and(eq(issues.id, task.id), eq(issues.companyId, input.companyId)));
+      await tx.update(agentTaskSessions).set({ sessionParamsJson: null, sessionDisplayId: null, updatedAt: new Date() })
+        .where(and(eq(agentTaskSessions.companyId, input.companyId), eq(agentTaskSessions.lastRunId, runId)));
+      return true;
     });
   }
 
@@ -2525,7 +2612,7 @@ export function executionWorkspaceService(db: Db, opts: ExecutionWorkspaceServic
     assertTaskRepositoryPublicationAllowed: executionWorkspaceRepositoryService(db).assertPublicationAllowed,
     prepareConfiguredRepositoryCopy: executionWorkspaceRepositoryService(db).prepareConfiguredRepositoryCopy,
     assertTaskRepositoryRecoveryBinding: executionWorkspaceRepositoryService(db).assertRecoveryBinding,
-    resolveSourceWorkspaceStrategy, validateSelection, validateStoredSelectionForRun, inspectTaskWorkspace, selectTaskWorkspace, applyPendingTaskWorkspaceSelection, bindTaskWorkspace, prepareTaskWorkspaceUpdate, assertTaskWorkspaceUpdateAccess,
+    resolveSourceWorkspaceStrategy, validateSelection, validateStoredSelectionForRun, inspectTaskWorkspace, selectTaskWorkspace, applyPendingTaskWorkspaceSelection, bindTaskWorkspace, restoreEmptyLocalRetryWorkspace, prepareTaskWorkspaceUpdate, assertTaskWorkspaceUpdateAccess,
     listOverview: async (
       companyId: string,
       filters: WorkspaceOverviewQuery,
@@ -3760,6 +3847,11 @@ export function executionWorkspaceService(db: Db, opts: ExecutionWorkspaceServic
     },
 
     create: async (data: typeof executionWorkspaces.$inferInsert) => {
+      if (data.metadata && Object.hasOwn(data.metadata, "localRetryWorkspaceBinding")) {
+        const metadata = { ...data.metadata };
+        delete metadata.localRetryWorkspaceBinding;
+        data = { ...data, metadata };
+      }
       const row = await measureRunTransaction(db, "workspace", async tx => {
         await measureRunPhase("workspace.notification", () => notifyTerminalWorkspaceWork(tx, data.id ? `workspace:${data.id}`
           : data.sourceIssueId ? `issue:${data.sourceIssueId}` : undefined));

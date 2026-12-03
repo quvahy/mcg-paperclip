@@ -857,6 +857,7 @@ describe("ACPX runtime host", () => {
 
   it("composes admission, isolation, model verification, and cleanup", async () => {
     const fixture = await hostFixture();
+    const instructions = "Use the supplied runtime context.\n".repeat(10_000);
     let capturedEnvironment: Readonly<NodeJS.ProcessEnv> = {};
     const runtime = runtimePort({
       onClose: vi.fn(async () => undefined),
@@ -864,6 +865,7 @@ describe("ACPX runtime host", () => {
     const dependencies = fixture.dependencies({
       openRuntime: async (options) => {
         capturedEnvironment = options.launchEnvironment;
+        expect(options.systemInstructions).toBe(instructions);
         await writeFile(
           join(options.launchEnvironment.CODEX_HOME!, "auth.json"),
           '{"provider_generated":true}',
@@ -883,7 +885,7 @@ describe("ACPX runtime host", () => {
           OPENAI_API_KEY: "launch-secret",
           HTTPS_PROXY: "https://proxy-user:proxy-secret@example.test",
         },
-        systemInstructions: "Use the supplied runtime context.",
+        systemInstructions: instructions,
       },
       dependencies,
     );

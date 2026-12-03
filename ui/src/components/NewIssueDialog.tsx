@@ -433,7 +433,10 @@ export function NewIssueDialog() {
       navigateOnCreate,
       ...data
     }: { companyId: string; stagedFiles: StagedIssueFile[]; navigateOnCreate?: boolean } & Record<string, unknown>) => {
-      const issue = await issuesApi.create(companyId, data);
+      const requestedStatus = data.status;
+      const waitForUploads = pendingStagedFiles.length > 0 && !!data.assigneeAgentId
+        && typeof requestedStatus === "string" && requestedStatus !== "backlog";
+      let issue = await issuesApi.create(companyId, waitForUploads ? { ...data, status: "backlog" } : data);
       const failures: string[] = [];
 
       for (const stagedFile of pendingStagedFiles) {
@@ -454,9 +457,21 @@ export function NewIssueDialog() {
         }
       }
 
-      return { issue, companyId, failures, navigateOnCreate };
+      let activationFailed = false;
+      if (waitForUploads && failures.length === 0) {
+        try {
+          issue = await issuesApi.update(issue.id, {
+            status: requestedStatus,
+            ...(requestedStatus === "todo" ? { expectedStatusVersion: issue.statusVersion } : {}),
+          });
+        } catch {
+          activationFailed = true;
+        }
+      }
+
+      return { issue, companyId, failures, waitForUploads, activationFailed, navigateOnCreate };
     },
-    onSuccess: ({ issue, companyId, failures, navigateOnCreate }) => {
+    onSuccess: ({ issue, companyId, failures, waitForUploads, activationFailed, navigateOnCreate }) => {
       trackRecentProject(issue.projectId ?? "", companyId);
       if (issue.assigneeAgentId) trackRecentAssignee(issue.assigneeAgentId, companyId);
       if (issue.assigneeUserId) trackRecentAssigneeUser(issue.assigneeUserId, companyId);
@@ -475,7 +490,14 @@ export function NewIssueDialog() {
       if (failures.length > 0) {
         pushToast({
           title: `Created ${issueRef} with upload warnings`,
-          body: `${failures.length} staged ${failures.length === 1 ? "file" : "files"} could not be added.`,
+          body: `${failures.length} staged ${failures.length === 1 ? "file" : "files"} could not be added.${waitForUploads ? " The task was left in Backlog. Add the missing files before starting it." : ""}`,
+          tone: "warn",
+          action: openIssueAction,
+        });
+      } else if (activationFailed) {
+        pushToast({
+          title: `Created ${issueRef}, but could not confirm the start`,
+          body: "The files were added. Open the task to check its status.",
           tone: "warn",
           action: openIssueAction,
         });

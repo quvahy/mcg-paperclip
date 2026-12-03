@@ -1,0 +1,9 @@
+[Unit]
+Description=Shared mount root for Paperclip client files
+Before=docker.service
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'if ! mountpoint -q /mnt/mcg-shared; then mount --bind /mnt/mcg-shared /mnt/mcg-shared && mount --make-rprivate /mnt/mcg-shared; fi; mount --make-rshared /mnt/mcg-shared'
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target

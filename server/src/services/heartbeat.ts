@@ -75,6 +75,7 @@ import {
 } from "./heartbeat/recovery.js";
 import {
   BOUNDED_TRANSIENT_HEARTBEAT_RETRY_MAX_ATTEMPTS,
+  WorkspaceBusyDeferral,
   isWorkspaceBusyDeferral,
   createHeartbeatRetries,
 } from "./heartbeat/retries.js";
@@ -2046,9 +2047,16 @@ export function heartbeatService(
       const sessionCodec = getAdapterSessionCodec(agent.adapterType);
       const issueId = readNonEmptyString(context.issueId);
       if (issueId && canApplyTaskWorkspaceSelectionAtAdmission({ admittedInput: parseObject(run.runnerProfileJson).nativeExecutionInput, restarting: Boolean(runOptions.nativeRestartRecovery), hasLeaseOwner: Boolean(runOptions.nativeLeaseOwner) })) {
+        const restored = await executionWorkspacesSvc.restoreEmptyLocalRetryWorkspace({ companyId: agent.companyId,
+          issueId, admittingRunId: run.id });
+        if (typeof restored === "object") {
+          throw new WorkspaceBusyDeferral({ holder: restored.holder, executionWorkspaceId: restored.executionWorkspaceId,
+            deferralAttempt: run.scheduledRetryReason === WORKSPACE_BUSY_RETRY_REASON ? run.scheduledRetryAttempt ?? 0 : 0,
+            wasIssueAssignee: restored.assigneeAgentId === agent.id });
+        }
         const changed = await executionWorkspacesSvc.applyPendingTaskWorkspaceSelection({ companyId: agent.companyId,
           issueId, runId: run.id, actor: { type: "agent", agentId: agent.id, companyId: agent.companyId, source: "agent_key" } });
-        if (changed) {
+        if (restored || changed) {
           delete context.resumeSessionParams;
           delete context.resumeSessionDisplayId;
           context.workspaceSelectionChanged = true;
@@ -3527,7 +3535,7 @@ export function heartbeatService(
           await appendRunEvent(run, {
             eventType: "lifecycle",
             stream: "system",
-            level: "warn",
+            level: retryReasonCode === "semantic_result_missing" ? "info" : "warn",
             message:
               retryReasonCode === "semantic_result_missing"
                 ? "provider turn completed without a semantic result; same-run disposition recovery persisted"
@@ -3765,6 +3773,12 @@ export function heartbeatService(
           }));
           await releaseRuntimeServicesForRun(run.id).catch(() => undefined);
           caseHandoffCleanupSettled = true;
+          if (latestRun?.status === "failed" && latestRun.errorCode === "native_provider_terminal_failed") {
+            const failedIssueId = latestRun.nativeIssueId ?? latestRun.issueId ?? readNonEmptyString(latestRun.contextSnapshot?.issueId);
+            if (failedIssueId) await executionWorkspacesSvc.restoreEmptyLocalRetryWorkspace({
+              companyId: run.companyId, issueId: failedIssueId, failedRunId: run.id,
+            }).catch(err => logger.warn({ err, runId: run.id }, "Failed to restore task workspace after empty provider attempt"));
+          }
         }
         if (
           runScratch &&

@@ -89,6 +89,54 @@ const support = await getEmbeddedPostgresTestSupport();
     expect(await chatRunSourceMessageId(db, run, { provider: "github", allowLegacyWakeComment: true })).toBeNull();
   });
 
+  it("stops guest discovery at a child of a board-created task without a source comment", async () => {
+    const f = await fixture();
+    await db.update(runIdentityContexts).set({ messageId: null }).where(eq(runIdentityContexts.id, f.origin.id));
+    await db.update(issues).set({ createdByUserId: "requester" }).where(eq(issues.id, f.issue.id));
+    const [child] = await db.insert(issues).values({ companyId: f.company.id, title: "Delegated task", parentId: f.issue.id }).returning();
+    const [childRun] = await db.insert(heartbeatRuns).values({ companyId: f.company.id, agentId: f.agent.id, status: "running", nativeIssueId: child.id, responsibleUserId: "requester" }).returning();
+    const [origin] = await db.insert(runIdentityContexts).values({ companyId: f.company.id, runId: childRun.id, revision: 1, responsibleUserId: "requester", parentContextId: f.origin.id, cause: "issue_assigned", correlationId: "board-create" }).returning();
+    const [run] = await db.update(heartbeatRuns).set({ activeIdentityContextId: origin.id }).where(eq(heartbeatRuns.id, childRun.id)).returning();
+    const options = { provider: "github", allowBoardDelegation: true } as const;
+    await expect(chatRunSourceMessageId(db, run, options)).resolves.toBeNull();
+    await expect(chatRunSourceMessageId(db, run)).rejects.toMatchObject({ status: 403 });
+    await db.update(issues).set({ createdByUserId: "another-user" }).where(eq(issues.id, f.issue.id));
+    await expect(chatRunSourceMessageId(db, run, options)).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("keeps a native reviewer on the same task independent of the worker's guest connection", async () => {
+    const f = await fixture();
+    const [reviewer] = await db.insert(agents).values({ companyId: f.company.id, name: "Reviewer", role: "general", adapterType: "codex_local" }).returning();
+    const [reviewRun] = await db.insert(heartbeatRuns).values({ companyId: f.company.id, agentId: reviewer.id, status: "running", nativeIssueId: f.issue.id, responsibleUserId: "requester" }).returning();
+    const [context] = await db.insert(runIdentityContexts).values({ companyId: f.company.id, runId: reviewRun.id, revision: 1, responsibleUserId: "requester", parentContextId: f.origin.id, cause: "native_completion_review", correlationId: "review" }).returning();
+    const [run] = await db.update(heartbeatRuns).set({ activeIdentityContextId: context.id }).where(eq(heartbeatRuns.id, reviewRun.id)).returning();
+    const options = { provider: "github", allowBoardDelegation: true } as const;
+    await expect(chatRunSourceMessageId(db, run, options)).resolves.toBeNull();
+    await expect(chatRunSourceMessageId(db, run)).rejects.toMatchObject({ status: 403 });
+    await db.update(runIdentityContexts).set({ cause: "issue_assigned" }).where(eq(runIdentityContexts.id, context.id));
+    await expect(chatRunSourceMessageId(db, run, options)).rejects.toMatchObject({ status: 403 });
+  });
+
+  it.each(["issue_assigned", "issue_blockers_resolved", "issue_commented"] as const)(
+    "keeps child tool discovery independent of the parent chat after %s", async (cause) => {
+    const f = await fixture();
+    const [childAgent] = await db.insert(agents).values({ companyId: f.company.id, name: "Child agent", role: "general", adapterType: "codex_local" }).returning();
+    const [child] = await db.insert(issues).values({ companyId: f.company.id, title: "Delegated task", parentId: f.issue.id, assigneeAgentId: childAgent.id }).returning();
+    const [boardMessage] = await db.insert(issueComments).values({ companyId: f.company.id, issueId: f.issue.id, authorType: "user", authorUserId: "requester", body: "Delegate work" }).returning();
+    await db.update(runIdentityContexts).set({ messageId: boardMessage.id }).where(eq(runIdentityContexts.id, f.origin.id));
+    const [childRun] = await db.insert(heartbeatRuns).values({ companyId: f.company.id, agentId: childAgent.id, status: "running", nativeIssueId: child.id, responsibleUserId: "requester" }).returning();
+    const [childContext] = await db.insert(runIdentityContexts).values({ companyId: f.company.id, runId: childRun.id, revision: 1, responsibleUserId: "requester", parentContextId: f.origin.id, cause, correlationId: "delegation" }).returning();
+    const [run] = await db.update(heartbeatRuns).set({ activeIdentityContextId: childContext.id }).where(eq(heartbeatRuns.id, childRun.id)).returning();
+    const options = { provider: "github", allowBoardDelegation: true } as const;
+    await expect(chatRunSourceMessageId(db, run, options)).resolves.toBeNull();
+    await expect(chatRunSourceMessageId(db, run)).rejects.toMatchObject({ status: 403 });
+    await db.update(issueComments).set({ authorUserId: "another-user" }).where(eq(issueComments.id, boardMessage.id));
+    await expect(chatRunSourceMessageId(db, run, options)).rejects.toMatchObject({ status: 403 });
+    await db.update(issueComments).set({ authorUserId: "requester" }).where(eq(issueComments.id, boardMessage.id));
+    await db.update(issues).set({ parentId: null }).where(eq(issues.id, child.id));
+    await expect(chatRunSourceMessageId(db, run, options)).rejects.toMatchObject({ status: 403 });
+  });
+
   it.each(["task", "agent", "company", "requester", "missing-parent", "pending-parent", "pending-current", "cycle"])(
     "rejects a %s break in inherited authority", async fault => {
       const f = await fixture();

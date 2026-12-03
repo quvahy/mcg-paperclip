@@ -2132,6 +2132,27 @@ function chunkList<T>(values: T[], size: number): T[][] {
   return chunks;
 }
 
+const MAX_AGENT_REPLY_PART_LENGTH = 3500;
+
+export function splitAgentReply(body: string): string[] {
+  const limit = MAX_AGENT_REPLY_PART_LENGTH;
+  const chunks: string[] = [];
+  let start = 0;
+  while (body.length - start > limit) {
+    const end = start + limit;
+    const paragraph = body.lastIndexOf("\n\n", end - 2);
+    const line = body.lastIndexOf("\n", end - 1);
+    const boundary = paragraph >= start + limit / 2 ? paragraph + 2 :
+      line >= start + limit / 2 ? line + 1 : end;
+    const code = body.charCodeAt(boundary);
+    const next = code >= 0xdc00 && code <= 0xdfff ? boundary - 1 : boundary;
+    chunks.push(body.slice(start, next));
+    start = next;
+  }
+  chunks.push(body.slice(start));
+  return chunks;
+}
+
 function truncateInlineSummary(
   value: string | null | undefined,
   maxChars = CHILD_COMPLETION_SUMMARY_BODY_MAX_CHARS,
@@ -12528,6 +12549,7 @@ export function issueService(db: Db) {
         clientRequestId?: string;
         /** Server-only: authenticated Paperclip messages also belong in the Slack thread. */
         mirrorToSlack?: boolean;
+        replyPart?: boolean;
       },
       dbOrTx: any = db,
     ): Promise<IssueComment> {
@@ -12574,6 +12596,22 @@ export function issueService(db: Db) {
           .censorUsernameInLogs,
       };
       const redactedBody = redactCurrentUserText(body, currentUserRedactionOptions);
+      if (actor.agentId && actor.runId && options?.completionReply && !options.replyPart &&
+        options.authorizationReason === "internal_agent_write" &&
+        redactedBody.length > MAX_AGENT_REPLY_PART_LENGTH) {
+        const parts = splitAgentReply(redactedBody);
+        let first: IssueComment | undefined;
+        for (const [index, text] of parts.entries()) {
+          const part = await addComment(
+            issueId, `**Часть ${index + 1}/${parts.length}**\n\n${text}`, actor,
+            { ...options, replyPart: true, completionReply: index === 0,
+              attachmentIds: index === 0 ? options.attachmentIds : undefined },
+            dbOrTx,
+          );
+          first ??= part;
+        }
+        return first!;
+      }
       if (actor.userId && options?.clientRequestId) {
         const [existing] = await dbOrTx.select().from(issueComments).where(and(eq(issueComments.issueId, issueId),
           eq(issueComments.authorUserId, actor.userId), eq(issueComments.clientRequestId, options.clientRequestId)));

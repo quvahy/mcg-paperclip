@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isPrivateWebhookHttpRequest,
   isPrivateMuseHttpRequest,
+  isExpectedMcpNegotiationResponse,
   isSecretSensitiveHttpRequest,
   shouldSilenceHttpSuccessLog,
 } from "../middleware/http-log-policy.js";
@@ -102,6 +103,19 @@ describe("isSecretSensitiveHttpRequest", () => {
         "/api/chat-endpoints/endpoint-1/test",
       ),
     ).toBe(false);
+  });
+});
+
+describe("isExpectedMcpNegotiationResponse", () => {
+  it("downgrades only expected Claude gateway negotiation responses", () => {
+    const path = "/mcp/gateways/gw_test";
+    expect(isExpectedMcpNegotiationResponse("GET", path, 405, undefined)).toBe(true);
+    expect(isExpectedMcpNegotiationResponse("POST", path, 404, "server/discover")).toBe(true);
+    expect(isExpectedMcpNegotiationResponse("POST", path, 403, "prompts/list")).toBe(true);
+    expect(isExpectedMcpNegotiationResponse("POST", path, 403, "resources/list")).toBe(true);
+    expect(isExpectedMcpNegotiationResponse("POST", path, 401, "resources/list")).toBe(false);
+    expect(isExpectedMcpNegotiationResponse("POST", path, 403, "tools/call")).toBe(false);
+    expect(isExpectedMcpNegotiationResponse("POST", "/api/other", 403, "resources/list")).toBe(false);
   });
 });
 

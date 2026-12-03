@@ -86,17 +86,24 @@ async function handleMcpGatewayProtocol(
     const body = (req.body ?? {}) as { jsonrpc?: string; id?: unknown; method?: string; params?: Record<string, unknown> };
     const id = body.id ?? null;
     if (body.method === "initialize") {
-      await toolGateway.initializeNamedGatewayProtocol({
+      const session = await toolGateway.initializeNamedGatewayProtocol({
         ...locator,
         bearerToken: token,
         callerHeaders: headers,
       });
+      const allowedActions = session.gatewayTokenAllowedActions;
+      const mayList = (action: "tools/list" | "resources/list" | "prompts/list") =>
+        !allowedActions || allowedActions.includes(action);
       res.json({
         jsonrpc: "2.0",
         id,
         result: {
           protocolVersion: "2025-03-26",
-          capabilities: { tools: {}, resources: {}, prompts: {} },
+          capabilities: {
+            ...(mayList("tools/list") ? { tools: {} } : {}),
+            ...(mayList("resources/list") ? { resources: {} } : {}),
+            ...(mayList("prompts/list") ? { prompts: {} } : {}),
+          },
           serverInfo: { name: "Paperclip MCP Gateway", version: "1.0.0" },
           _meta: {
             "paperclip/mcp-app-ui": "unsupported",
@@ -192,15 +199,20 @@ async function handleMcpGatewayProtocol(
       const resultRecord = result.result && typeof result.result === "object" && !Array.isArray(result.result)
         ? result.result as Record<string, unknown>
         : null;
-      const contentText = typeof resultRecord?.content === "string"
-        ? resultRecord.content
-        : JSON.stringify(resultRecord?.data ?? result.result ?? null);
+      const nestedPluginResult = typeof resultRecord?.pluginId === "string"
+        && resultRecord.result && typeof resultRecord.result === "object" && !Array.isArray(resultRecord.result)
+        ? resultRecord.result as Record<string, unknown>
+        : null;
+      const toolResultRecord = nestedPluginResult ?? resultRecord;
+      const contentText = typeof toolResultRecord?.content === "string"
+        ? toolResultRecord.content
+        : JSON.stringify(toolResultRecord?.data ?? toolResultRecord ?? null);
       res.json({
         jsonrpc: "2.0",
         id,
         result: {
           content: [{ type: "text", text: contentText }],
-          structuredContent: resultRecord?.data ?? null,
+          structuredContent: toolResultRecord?.data ?? {},
           isError: false,
         },
       });

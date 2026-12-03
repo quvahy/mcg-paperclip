@@ -208,6 +208,7 @@ async function prepareHeartbeatWorkspaceLocked(db: Db, input: HeartbeatWorkspace
   } = input.reuse;
   // An ordinary clean task directory already has a new per-attempt identity.
   // It is not a repository source and must not pass through Git copy admission.
+  const freshLocalTaskDirectory = fresh && useIsolatedTaskDirectory && selectedEnvironmentForConfig?.driver === "local";
   const freshNeedsSeed = fresh && !isDotRun && !useIsolatedTaskDirectory &&
     !(nativeChatWorkspaceScope && !nativeChatWorkspaceScope.projectId);
   const {
@@ -786,16 +787,19 @@ async function prepareHeartbeatWorkspaceLocked(db: Db, input: HeartbeatWorkspace
     if (
       shouldSwitchIssueToExistingWorkspace &&
       (issueExecutionWorkspacePreferenceForRun !== "reuse_existing" ||
-        issueExecutionWorkspaceModeForRun !== nextIssueWorkspaceMode)
+        issueExecutionWorkspaceModeForRun !== nextIssueWorkspaceMode ||
+        (freshLocalTaskDirectory && issueExecutionWorkspaceIdForRun !== workspace.id))
     ) {
       nextIssuePatch.executionWorkspacePreference = "reuse_existing";
       nextIssuePatch.executionWorkspaceSettings = {
         ...(issueExecutionWorkspaceSettings ?? {}),
         mode: nextIssueWorkspaceMode,
+        ...(freshLocalTaskDirectory ? { workspaceStrategy: { type: "project_primary" } } : {}),
       };
     }
     if (Object.keys(nextIssuePatch).length > 0) {
-      await timeWorkspace("workspace_binding", () => executionWorkspacesSvc.bindTaskWorkspace(agent.companyId, issueId, workspace.id, nextIssuePatch));
+      await timeWorkspace("workspace_binding", () => executionWorkspacesSvc.bindTaskWorkspace(agent.companyId, issueId, workspace.id, nextIssuePatch,
+        freshLocalTaskDirectory ? run.id : undefined));
       issueExecutionWorkspaceIdForRun = workspace.id;
       issueProjectWorkspaceIdForRun =
         resolvedProjectWorkspaceId ?? issueProjectWorkspaceIdForRun;

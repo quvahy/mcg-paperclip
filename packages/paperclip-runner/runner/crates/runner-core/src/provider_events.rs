@@ -3,7 +3,7 @@ use sha2::{Digest, Sha256};
 
 use crate::acpx_event_payload::{AcpxRuntimeEventKind, AcpxTurnStatus};
 use crate::acpx_provider_state::{is_reserved_terminal_operation, AcpxProviderStateEvent};
-use crate::durable::{redact_text, sanitize_value, EventPriority};
+use crate::durable::{redact_sensitive_text_values, redact_text, sanitize_value, EventPriority};
 use crate::local_runner::LocalRunnerError;
 use crate::provider_bridge::{semantic_value_digest, ToolResult};
 use crate::stable_identity::{
@@ -370,7 +370,7 @@ pub fn project_acpx_state_event(
                     "kind": "agentMessage",
                     "status": "completed",
                     "channel": "final",
-                    "text": bounded_text(text, MAX_TEXT_CHARS),
+                    "text": final_reply_text(text),
                 }),
             )
         }
@@ -546,6 +546,16 @@ fn require_projected_turn(
         ));
     }
     Ok(())
+}
+
+fn final_reply_text(value: &str) -> String {
+    let redacted = redact_sensitive_text_values(value);
+    // Leave room for the envelope within the default 1 MiB Runner frame.
+    if serde_json::to_vec(&redacted).is_ok_and(|bytes| bytes.len() <= 960 * 1024) {
+        redacted
+    } else {
+        bounded_text(&redacted, MAX_TEXT_CHARS)
+    }
 }
 
 fn bounded_text(value: &str, max_chars: usize) -> String {
@@ -938,7 +948,13 @@ pub fn normalize_codex_notification(method: &str, params: &Value) -> Vec<Normali
                     } else {
                         "detail"
                     },
-                    "text": provider_item.get("text").and_then(Value::as_str).map(|value| bounded_text(value, MAX_TEXT_CHARS)),
+                    "text": provider_item.get("text").and_then(Value::as_str).map(|value| {
+                        if completed && item_type == "agentMessage" && provider_phase == "final_answer" {
+                            final_reply_text(value)
+                        } else {
+                            bounded_text(value, MAX_TEXT_CHARS)
+                        }
+                    }),
                 });
                 // Preserve only actual terminal invocation identity in the compatibility
                 // projection. Arguments, arbitrary tool names and result bodies stay omitted.
@@ -1782,6 +1798,15 @@ mod tests {
             assert!(!events[0].payload.to_string().contains("top-secret"));
             assert!(events[0].payload.get("callId").is_none());
         }
+    }
+
+    #[test]
+    fn preserves_long_final_prose_without_disabling_redaction() {
+        let text = "Раздел аудита. ".repeat(500) + "token=fixture-secret-value";
+        let sanitized = final_reply_text(&text);
+        assert!(sanitized.starts_with(&"Раздел аудита. ".repeat(500)));
+        assert!(sanitized.ends_with("token=[REDACTED]"));
+        assert!(!sanitized.contains("[truncated]"));
     }
 
     #[test]

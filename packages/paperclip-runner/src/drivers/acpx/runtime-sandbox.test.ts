@@ -294,7 +294,8 @@ describe("ACPX runtime sandbox", () => {
     for (const readRoots of [["/"], ["relative"], ["/missing/assigned-skills"]]) {
       await expect(prepareAcpxRuntimeSandbox({ binding: fixture.binding, agent: "pi", providerPolicy: { readOnly: false, readRoots } })).rejects.toThrow();
     }
-    await expect(prepareAcpxRuntimeSandbox({ binding: fixture.binding, agent: "pi", providerPolicy: { readOnly: false, systemInstructions: "x".repeat(32 * 1024 + 1) } })).rejects.toThrow("bounded size");
+    await expect(prepareAcpxRuntimeSandbox({ binding: fixture.binding, agent: "pi", providerPolicy: { readOnly: false, systemInstructions: "bad\0instructions" } })).rejects.toThrow("bounded size");
+    await expect(prepareAcpxRuntimeSandbox({ binding: fixture.binding, agent: "pi", providerPolicy: { readOnly: false, systemInstructions: "я".repeat(64 * 1024) } })).resolves.toBeDefined();
   });
 
   it("re-prepares and re-synchronizes an existing private sandbox", async () => {

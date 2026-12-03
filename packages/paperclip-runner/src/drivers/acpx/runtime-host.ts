@@ -1,3 +1,4 @@
+import type { AcpxTurnDispatchJournal } from "./turn-dispatch-journal.js";
 import { composeCopilotSystemInstructions } from "./copilot-profile.js";
 import { resolveClaudeEffort } from "./claude-effort.js";
 import { piProviderConfiguration } from "./pi-provider-config.js";
@@ -124,6 +125,8 @@ export interface AcpxRuntimeTurnInput {
   onPermissionRequest?: AcpRuntimeOptions["onPermissionRequest"];
   onExtensionRequest?: AcpRuntimeOptions["onExtensionRequest"];
   onExtensionNotification?: AcpRuntimeOptions["onExtensionNotification"];
+  /** Records the turn start and the prompt dispatch durably (turn-dispatch-journal.ts). */
+  dispatchJournal?: AcpxTurnDispatchJournal;
 }
 
 export interface AcpxRuntimeTurn {
@@ -861,6 +864,7 @@ export class AcpxRuntimeHost {
       ...(input.onPermissionRequest ? { onPermissionRequest: input.onPermissionRequest } : {}),
       ...(input.onExtensionRequest ? { onExtensionRequest: input.onExtensionRequest } : {}),
       ...(input.onExtensionNotification ? { onExtensionNotification: input.onExtensionNotification } : {}),
+      ...(input.dispatchJournal ? { dispatchJournal: input.dispatchJournal } : {}),
     });
     this.#activeTurn = turn;
     const managed = withAcpxTurnCancellation(turn, reason => this.close({ reason }), ACPX_TURN_CANCELLATION_SHUTDOWN_BOUND_MS);
@@ -1318,11 +1322,7 @@ async function cleanupRuntimeResources(
 }
 
 function boundedInstructions(value: string | undefined): string {
-  const instructions = value ?? "";
-  if (Buffer.byteLength(instructions) > 256 * 1024) {
-    throw new Error("ACPX system instructions exceed their bounded size");
-  }
-  return instructions;
+  return value ?? "";
 }
 
 function boundedReason(value: string): string {

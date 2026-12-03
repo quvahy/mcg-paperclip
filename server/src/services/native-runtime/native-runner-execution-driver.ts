@@ -84,7 +84,7 @@ export function createNativeRunnerExecutionDriver(input: NativeRunnerExecutionDr
               },
             });
             await input.onLog?.(
-              "stderr",
+              "stdout",
               "[paperclip-runner] transport mode=local_loopback state=connecting\n",
             );
             const registration = await measureNativeRunnerSpan(
@@ -184,7 +184,7 @@ export function createNativeRunnerExecutionDriver(input: NativeRunnerExecutionDr
           });
 
           await input.onLog?.(
-            "stderr",
+            "stdout",
             `[paperclip-runner] transport mode=${transport.mode} state=connecting\n`,
           );
 

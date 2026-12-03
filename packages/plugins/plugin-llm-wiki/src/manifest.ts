@@ -324,28 +324,25 @@ const manifest: PaperclipPluginManifestV1 = {
       parametersSchema: {
         type: "object",
         properties: {
-          companyId: { type: "string" },
           wikiId: { type: "string" },
           spaceSlug: { type: "string" },
           query: { type: "string" },
           limit: { type: "number" }
         },
-        required: ["companyId", "wikiId", "query"]
+        required: ["query"]
       }
     },
     {
       name: "wiki_read_page",
       displayName: "Read Wiki Page",
-      description: "Read a markdown wiki page from one wiki space. Operation agents should pass the issue's spaceSlug; omitting it uses the default space.",
+      description: "Read a markdown page. Pass the path returned by wiki_search in path. An exact filename is accepted when it identifies one page.",
       parametersSchema: {
         type: "object",
         properties: {
-          companyId: { type: "string" },
-          wikiId: { type: "string" },
+          wikiId: { type: "string", description: "Wiki identifier for existing callers. Pass the page in path." },
           spaceSlug: { type: "string" },
-          path: { type: "string" }
-        },
-        required: ["companyId", "wikiId", "path"]
+          path: { type: "string", description: "Page path returned by wiki_search, for example wiki/index.md." }
+        }
       }
     },
     {

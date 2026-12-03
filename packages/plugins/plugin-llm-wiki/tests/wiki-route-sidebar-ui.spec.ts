@@ -94,6 +94,7 @@ describe("WikiRouteSidebar", () => {
   let pluginDataCalls: Array<{ key: string; params?: Record<string, unknown> }>;
   let pluginActionCalls: Array<{ key: string; params?: unknown }>;
   let spacesRefreshCount: number;
+  let sourceRows: Array<{ rawPath: string; title: string }>;
 
   beforeEach(() => {
     window.localStorage.clear();
@@ -109,6 +110,7 @@ describe("WikiRouteSidebar", () => {
     pluginDataCalls = [];
     pluginActionCalls = [];
     spacesRefreshCount = 0;
+    sourceRows = [];
     (globalThis as BridgeGlobal).__paperclipPluginBridge__ = {
       sdkUi: {
         usePluginData: (key: string, params?: Record<string, unknown>) => {
@@ -200,7 +202,7 @@ describe("WikiRouteSidebar", () => {
                   updatedAt: new Date().toISOString(),
                 },
               ],
-              sources: [],
+              sources: sourceRows,
             },
             loading: false,
             error: null,
@@ -355,6 +357,7 @@ describe("WikiRouteSidebar", () => {
   });
 
   it("persists folder expansion client-side", () => {
+    sourceRows = [{ rawPath: "raw/input.md", title: "Input" }];
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
         context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
@@ -391,6 +394,17 @@ describe("WikiRouteSidebar", () => {
 
     const tree = container.querySelector("[role='tree']") as HTMLElement;
     expect(tree.dataset.expandedPaths).toBe("raw|wiki|wiki/concepts|wiki/entities|wiki/projects|wiki/sources|wiki/synthesis");
+  });
+
+  it("hides empty service folders and keeps folders with pages visible", () => {
+    act(() => {
+      root.render(createElement(WikiRouteSidebar, {
+        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+      } as never));
+    });
+    expect(container.querySelector("[data-toggle-dir='raw']")).toBeNull();
+    expect(container.querySelector("[data-toggle-dir='wiki/entities']")).toBeNull();
+    expect(container.querySelector("[data-toggle-dir='wiki/concepts']")).not.toBeNull();
   });
 
   it("does not select a wiki-link destination from the route", () => {

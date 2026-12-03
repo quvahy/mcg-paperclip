@@ -3064,7 +3064,6 @@ function UnconfiguredFolder({ context, folder, refresh }: { context: { companyId
 // ---------------------------------------------------------------------------
 
 const TEMPLATE_PATHS = ["AGENTS.md", "IDEA.md"] as const;
-const BASELINE_DIRECTORIES = ["raw", "wiki", "wiki/sources", "wiki/projects", "wiki/entities", "wiki/concepts", "wiki/synthesis"] as const;
 const BASELINE_FILES = [...TEMPLATE_PATHS, "wiki/index.md", "wiki/log.md"] as const;
 const BASELINE_TREE_ORDER = new Map<string, number>([
   ["AGENTS.md", 0],
@@ -3126,9 +3125,7 @@ function buildBrowseTree(
   const roots: FileTreeNode[] = [];
   const seenPaths = new Set<string>();
 
-  for (const dirPath of BASELINE_DIRECTORIES) {
-    ensureDir(roots, dirPath);
-  }
+  // Create folders from their contents so empty service directories stay hidden.
 
   if (sources.length > 0) {
     const rawDir = ensureDir(roots, "raw");

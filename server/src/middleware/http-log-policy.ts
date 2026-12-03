@@ -122,6 +122,22 @@ export function isSecretSensitiveHttpRequest(
   return SECRET_SENSITIVE_HTTP_PATHS.some((pattern) => pattern.test(pathname));
 }
 
+export function isExpectedMcpNegotiationResponse(
+  method: string | undefined,
+  url: string | undefined,
+  statusCode: number,
+  protocolMethod: unknown,
+): boolean {
+  if (!method || !url) return false;
+  const pathname = normalizePath(url);
+  if (!/^\/mcp\/gateways\/[^/]+$/i.test(pathname)) return false;
+  const normalizedMethod = method.toUpperCase();
+  if (normalizedMethod === "GET") return statusCode === 405;
+  if (normalizedMethod !== "POST" || typeof protocolMethod !== "string") return false;
+  return (protocolMethod === "server/discover" && statusCode === 404)
+    || (["prompts/list", "resources/list"].includes(protocolMethod) && statusCode === 403);
+}
+
 export function shouldSilenceHttpSuccessLog(
   method: string | undefined,
   url: string | undefined,

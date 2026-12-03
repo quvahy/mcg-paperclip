@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лимиты Claude</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace;
+      color: #eef0f7;
+      background: #17191f;
+      --muted: #b1b5c5;
+      --border: #3c4050;
+      --accent: #b5bafa;
+    }
+    body { margin: 0; }
+    main { width: min(42rem, calc(100% - 2rem)); margin: clamp(2rem, 10vh, 7rem) auto; }
+    header, .heading, footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    header { flex-wrap: wrap; border-bottom: 2px solid var(--accent); padding-bottom: 1rem; }
+    h1 { font-size: clamp(1.6rem, 6vw, 2.4rem); line-height: 1.1; margin: 0; }
+    h2 { font-size: 1.05rem; margin: 0; }
+    button {
+      min-height: 44px;
+      padding: .5rem .9rem;
+      border: 1px solid var(--border);
+      border-radius: .3rem;
+      background: #2b2e3b;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #393d50; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button:disabled { opacity: .65; cursor: wait; }
+    section { background: #21242d; border: 1px solid var(--border); border-radius: .35rem; padding: 1.25rem; }
+    header + section { margin-top: 1.5rem; }
+    section + section { margin-top: .75rem; }
+    .percent { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    progress { appearance: none; display: block; width: 100%; height: .6rem; margin: .85rem 0; border: 0; border-radius: .12rem; overflow: hidden; background: #363a4b; }
+    progress::-webkit-progress-bar { background: #363a4b; }
+    progress::-webkit-progress-value { background: var(--accent); }
+    progress::-moz-progress-bar { background: var(--accent); }
+    progress:indeterminate { opacity: .45; }
+    section[data-full] { --accent: #ff808b; }
+    section[data-full] .percent { color: var(--accent); }
+    .reset, footer { color: var(--muted); font-size: .9rem; }
+    .countdown { color: var(--accent); font-size: .9rem; font-weight: 600; margin-top: .25rem; }
+    footer { margin-top: 1rem; flex-wrap: wrap; }
+    #status[data-error] { color: #ffc080; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Лимиты Claude</h1>
+      <button id="refresh" type="button">Обновить</button>
+    </header>
+    <section aria-labelledby="primary-label">
+      <div class="heading">
+        <h2 id="primary-label">За 5 часов</h2>
+        <span id="primary-percent" class="percent">…</span>
+      </div>
+      <progress id="primary-bar" max="100" aria-labelledby="primary-label"></progress>
+      <div id="primary-reset" class="reset"></div>
+      <div id="primary-countdown" class="countdown"></div>
+    </section>
+    <section aria-labelledby="secondary-label">
+      <div class="heading">
+        <h2 id="secondary-label">За неделю</h2>
+        <span id="secondary-percent" class="percent">…</span>
+      </div>
+      <progress id="secondary-bar" max="100" aria-labelledby="secondary-label"></progress>
+      <div id="secondary-reset" class="reset"></div>
+      <div id="secondary-countdown" class="countdown"></div>
+    </section>
+    <footer>
+      <span id="status" role="status">Загрузка…</span>
+      <span>Время указано по GMT+3</span>
+    </footer>
+  </main>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const time = new Intl.DateTimeFormat('ru-RU', {
+      day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Etc/GMT-3'
+    });
+    const percent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 });
+    const countdowns = [byId('primary-countdown'), byId('secondary-countdown')];
+
+    function formatTime(value) {
+      const date = new Date(value);
+      return value && Number.isFinite(date.getTime()) ? time.format(date) : '';
+    }
+
+    function timeUntilReset(resetAt, now) {
+      if (!resetAt) return '';
+      const remaining = resetAt - now;
+      if (remaining <= 0) return 'Время сброса прошло. Обнови данные.';
+      const seconds = Math.ceil(remaining / 1000);
+      const minutes = Math.floor(seconds / 60);
+      const days = Math.floor(minutes / 1440);
+      const hours = Math.floor(minutes / 60) % 24;
+      const parts = [days && days + ' д', hours && hours + ' ч', minutes % 60 + ' мин', seconds % 60 + ' сек'];
+      return 'До сброса ' + parts.filter(Boolean).join(' ');
+    }
+
+    function updateCountdowns() {
+      const now = Date.now();
+      for (const countdown of countdowns) {
+        countdown.textContent = timeUntilReset(Number(countdown.dataset.resetAt), now);
+      }
+    }
+
+    function renderLimit(name, limit) {
+      const used = limit?.usedPercent;
+      const bar = byId(name + '-bar');
+      const available = Number.isFinite(used) && used >= 0;
+      byId(name + '-percent').textContent = available ? percent.format(used) + ' %' : 'Нет данных';
+      if (available) bar.value = Math.min(used, 100);
+      else bar.removeAttribute('value');
+      bar.closest('section').toggleAttribute('data-full', available && used >= 100);
+      const reset = formatTime(limit?.resetsAt);
+      byId(name + '-reset').textContent = reset ? 'Сброс: ' + reset : 'Время сброса неизвестно';
+      byId(name + '-countdown').dataset.resetAt = reset ? Date.parse(limit.resetsAt) : '';
+    }
+
+    async function refresh() {
+      const button = byId('refresh');
+      const status = byId('status');
+      button.disabled = true;
+      status.removeAttribute('data-error');
+      status.textContent = 'Загрузка…';
+      try {
+        const response = await fetch('/api/claude-usage', { cache: 'no-store' });
+        if (!response.ok) throw new Error('usage unavailable');
+        const data = await response.json();
+        renderLimit('primary', data.primary);
+        renderLimit('secondary', data.secondary);
+        updateCountdowns();
+        const updated = formatTime(data.updatedAt);
+        status.textContent = updated ? 'Данные от ' + updated : 'Данные получены';
+      } catch {
+        status.setAttribute('data-error', '');
+        status.textContent = 'Не удалось обновить данные. Попробуй ещё раз.';
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    byId('refresh').addEventListener('click', refresh);
+    setInterval(updateCountdowns, 1000);
+    refresh();
+  </script>
+</body>
+</html>

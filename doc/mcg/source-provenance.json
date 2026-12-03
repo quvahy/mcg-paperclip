@@ -1,0 +1,386 @@
+{
+  "upstreamCommit": "d69631b01b9c658f80bf8bed389863dce82643e1",
+  "productionImage": "mcg-paperclip:2026.1106.0-mcg.40",
+  "files": [
+    {
+      "path": "packages/paperclip-runner/protocol/provider-schemas/acpx-sidecar.schema.json",
+      "productionSha256": "1ce0e2697f4d27cf98fe8c574fc2bd1faa89d9e494be61fa97d66d5081918ea7",
+      "sourceSha256": "1ce0e2697f4d27cf98fe8c574fc2bd1faa89d9e494be61fa97d66d5081918ea7"
+    },
+    {
+      "path": "packages/paperclip-runner/runner/crates/runner-core/src/acpx_provider_backend.rs",
+      "productionSha256": "91e5b6f256fdb937edfcd3b51aeeb59f90b9e441126e02436906277691b21b68",
+      "sourceSha256": "ba177606bbc826ffe8718cc051eb9a005a8963a5c5fa3fac67efecbde636bbd2"
+    },
+    {
+      "path": "packages/paperclip-runner/runner/crates/runner-core/src/durable/mod.rs",
+      "productionSha256": "ae309fe34f452811f0e56324fc18f48879907f7a08bdee47e8a582363758bc4e",
+      "sourceSha256": "ae309fe34f452811f0e56324fc18f48879907f7a08bdee47e8a582363758bc4e"
+    },
+    {
+      "path": "packages/paperclip-runner/runner/crates/runner-core/src/durable/runner.rs",
+      "productionSha256": "1caa4e2e3d3833882e6b62ef34da61d570281009d8dedd6ccb3c652625935c57",
+      "sourceSha256": "1caa4e2e3d3833882e6b62ef34da61d570281009d8dedd6ccb3c652625935c57"
+    },
+    {
+      "path": "packages/paperclip-runner/runner/crates/runner-core/src/durable/state.rs",
+      "productionSha256": "324d5c7d29a05b8b61ab3aaa2d15aa610552db39994bfc358e8f29aabcb0e4f1",
+      "sourceSha256": "324d5c7d29a05b8b61ab3aaa2d15aa610552db39994bfc358e8f29aabcb0e4f1"
+    },
+    {
+      "path": "packages/paperclip-runner/runner/crates/runner-core/src/generated_acpx_sidecar_contract.rs",
+      "productionSha256": "9270902d0a9e948b47a92277a19bfa4076fa36108d4e7e9dcfee52f4ceefdc37",
+      "sourceSha256": "9270902d0a9e948b47a92277a19bfa4076fa36108d4e7e9dcfee52f4ceefdc37"
+    },
+    {
+      "path": "packages/paperclip-runner/runner/crates/runner-core/src/lib.rs",
+      "productionSha256": "192118f91a968dbeaca38330b8f6c07600bcd8f969eeb2384f7c436015fea7c8",
+      "sourceSha256": "192118f91a968dbeaca38330b8f6c07600bcd8f969eeb2384f7c436015fea7c8"
+    },
+    {
+      "path": "packages/paperclip-runner/runner/crates/runner-core/src/provider_events.rs",
+      "productionSha256": "d6daa5f57a14ff5ff041da4ef0759996dffe87783a1e1d5ce16690bb37fac84b",
+      "sourceSha256": "d6daa5f57a14ff5ff041da4ef0759996dffe87783a1e1d5ce16690bb37fac84b"
+    },
+    {
+      "path": "packages/paperclip-runner/scripts/generate-acpx-sidecar-contract.mjs",
+      "productionSha256": "d35e0bf2fc51dbfcdeb45d09ea95656d8a0c919053ba85a865607710454e15b1",
+      "sourceSha256": "d35e0bf2fc51dbfcdeb45d09ea95656d8a0c919053ba85a865607710454e15b1"
+    },
+    {
+      "path": "packages/paperclip-runner/src/backends/runtime-context.test.ts",
+      "productionSha256": "8f7b6f90995756be03067d1253fc6da1483f4f4a31b4ad4ed3e3da1a338bcdd5",
+      "sourceSha256": "8f7b6f90995756be03067d1253fc6da1483f4f4a31b4ad4ed3e3da1a338bcdd5"
+    },
+    {
+      "path": "packages/paperclip-runner/src/backends/runtime-context.ts",
+      "productionSha256": "35e49cc15be367692e3de925dae413814803570b3a082c0d668ec75ed11ce6a0",
+      "sourceSha256": "35e49cc15be367692e3de925dae413814803570b3a082c0d668ec75ed11ce6a0"
+    },
+    {
+      "path": "packages/paperclip-runner/src/cli/acpx-runtime-sidecar.test.ts",
+      "productionSha256": "8bb1b2a85ccc1820871aab117a8ba02d950582442b2b80f0c2b634f64129a4f3",
+      "sourceSha256": "4aaed6d65057e370f9e8a1a96dfea22deb31ef1c575ba171d532878bfa668a70"
+    },
+    {
+      "path": "packages/paperclip-runner/src/cli/acpx-runtime-sidecar.ts",
+      "productionSha256": "f657a40f30976d83bb3d262d1363d590dce996d434c17ce8be40ad146e3cfb98",
+      "sourceSha256": "5bdec25038ca6bf6983d277d5de27911c40d87babfabf1f7cca72ae8f6185e5f"
+    },
+    {
+      "path": "packages/paperclip-runner/src/contracts/completion-result.test.ts",
+      "productionSha256": "1b9a7728df48ab224a3794c3ce4a94c38663951afb2636290662dff1c6e5af4c",
+      "sourceSha256": "1b9a7728df48ab224a3794c3ce4a94c38663951afb2636290662dff1c6e5af4c"
+    },
+    {
+      "path": "packages/paperclip-runner/src/contracts/completion-result.ts",
+      "productionSha256": "a52ef4e31ed110e60db1b61aaf4a2c1b66ac5c95c0f62f7e11f73766795b138f",
+      "sourceSha256": "a52ef4e31ed110e60db1b61aaf4a2c1b66ac5c95c0f62f7e11f73766795b138f"
+    },
+    {
+      "path": "packages/paperclip-runner/src/contracts/native-execution.test.ts",
+      "productionSha256": "5f5bf37c6b06656cd0abc984837f2ad028644afca6c2f1361a9d28af5daaf21f",
+      "sourceSha256": "5f5bf37c6b06656cd0abc984837f2ad028644afca6c2f1361a9d28af5daaf21f"
+    },
+    {
+      "path": "packages/paperclip-runner/src/contracts/native-execution.ts",
+      "productionSha256": "a5f818d93e3263c88e1ea4b3338fe0f875d3398d352c109c5ff7e451b1e6cd29",
+      "sourceSha256": "a5f818d93e3263c88e1ea4b3338fe0f875d3398d352c109c5ff7e451b1e6cd29"
+    },
+    {
+      "path": "packages/paperclip-runner/src/contracts/runtime-context-prompts.ts",
+      "productionSha256": "bb617c9c854258b36fabc3baf20feae3e8244172b49f1f6a8b37d4963762083a",
+      "sourceSha256": "bb617c9c854258b36fabc3baf20feae3e8244172b49f1f6a8b37d4963762083a"
+    },
+    {
+      "path": "packages/paperclip-runner/src/drivers/acpx/codex-runtime-adapter.test.ts",
+      "productionSha256": "3492caeb7163b33c702ed28e7f8e1531b7478a78f2835d519c8d8eca95430db6",
+      "sourceSha256": "615f32edbd1d56bde18d24272daf382ec554ec54242d7c7915260aea81a57062"
+    },
+    {
+      "path": "packages/paperclip-runner/src/drivers/acpx/codex-runtime-adapter.ts",
+      "productionSha256": "9a9d09cb95cea714993feac81a3d1f14db854c86c98c92b7696533e97619535b",
+      "sourceSha256": "9a9d09cb95cea714993feac81a3d1f14db854c86c98c92b7696533e97619535b"
+    },
+    {
+      "path": "packages/paperclip-runner/src/drivers/acpx/generated-sidecar-contract.ts",
+      "productionSha256": "ec7188aa2bd4d871dc52993ed5140dd6ba3a721e453ac5a1f2c94edb03af1b43",
+      "sourceSha256": "ec7188aa2bd4d871dc52993ed5140dd6ba3a721e453ac5a1f2c94edb03af1b43"
+    },
+    {
+      "path": "packages/paperclip-runner/src/drivers/acpx/runtime-host.ts",
+      "productionSha256": "cd27cb2426ec9794881179052288a731669fa9df0d1b6caa8be4fd15d49a5b75",
+      "sourceSha256": "fae5e1be9594921cb5386ee53e2b35e4fdfe876a7056ed79d01a2b4c72b6db47"
+    },
+    {
+      "path": "packages/paperclip-runner/src/drivers/codex/codex-session-notifications.ts",
+      "productionSha256": "9ad1eafe609390af910f4175a6d70e5362f4d8a2e1f69619b5fb744d1f4f22d2",
+      "sourceSha256": "9ad1eafe609390af910f4175a6d70e5362f4d8a2e1f69619b5fb744d1f4f22d2"
+    },
+    {
+      "path": "packages/paperclip-runner/src/native-session-runtime.ts",
+      "productionSha256": "88391b51228251b0e00ab63e53b0ebda58212a8605b7954bd904d74694d3a640",
+      "sourceSha256": "88391b51228251b0e00ab63e53b0ebda58212a8605b7954bd904d74694d3a640"
+    },
+    {
+      "path": "packages/plugins/plugin-llm-wiki/src/manifest.ts",
+      "productionSha256": "2b9c920d7bda7104e4a960280514f0096afbcf59eaa9aeec1dfbd3f7bce2b940",
+      "sourceSha256": "2b9c920d7bda7104e4a960280514f0096afbcf59eaa9aeec1dfbd3f7bce2b940"
+    },
+    {
+      "path": "packages/plugins/plugin-llm-wiki/src/ui/app.tsx",
+      "productionSha256": "eecdcd1880d3e3e298952893127ba4e575c6c74be759ea9d12a5f77525ed881a",
+      "sourceSha256": "eecdcd1880d3e3e298952893127ba4e575c6c74be759ea9d12a5f77525ed881a"
+    },
+    {
+      "path": "packages/plugins/plugin-llm-wiki/src/wiki/core.ts",
+      "productionSha256": "04d0d0ddbe98553ddb804acdafbc74fc8624a0f37a5b99202ef66acf07012000",
+      "sourceSha256": "04d0d0ddbe98553ddb804acdafbc74fc8624a0f37a5b99202ef66acf07012000"
+    },
+    {
+      "path": "server/src/__tests__/assets.test.ts",
+      "productionSha256": "b264d6630e21cdac5de650a379d5054dc51a57ce1599f41b23dc2dc5cff099d0",
+      "sourceSha256": "b264d6630e21cdac5de650a379d5054dc51a57ce1599f41b23dc2dc5cff099d0"
+    },
+    {
+      "path": "server/src/__tests__/http-log-policy.test.ts",
+      "productionSha256": "ad0c8331c0553db946b2407fb6a561687ae838f59b7edff2763ef1e75a5f48f4",
+      "sourceSha256": "ad0c8331c0553db946b2407fb6a561687ae838f59b7edff2763ef1e75a5f48f4"
+    },
+    {
+      "path": "server/src/lib/agent-runner-platform.ts",
+      "productionSha256": "c3dbb2d76da711098779491ae58c1e6c7b20789a59d3a9223a55fa61aebdbfbb",
+      "sourceSha256": "d1bbde901d63d243f5cfa98ad77befb628f110013bbe2b7714b3e09457e8acc6"
+    },
+    {
+      "path": "server/src/middleware/http-log-policy.ts",
+      "productionSha256": "588c534f2c0ae4f5d1d6641421c2b2776ff3d01ac36f0a779bbf520b644cf5fc",
+      "sourceSha256": "588c534f2c0ae4f5d1d6641421c2b2776ff3d01ac36f0a779bbf520b644cf5fc"
+    },
+    {
+      "path": "server/src/middleware/logger.ts",
+      "productionSha256": "e0044e2cafabc34d6ac44a7b971405c5871713c8573c812eccf2f5c325f33fbd",
+      "sourceSha256": "e0044e2cafabc34d6ac44a7b971405c5871713c8573c812eccf2f5c325f33fbd"
+    },
+    {
+      "path": "server/src/routes/access.ts",
+      "productionSha256": "a06d2b74f5d93ac3809e40ad9f22e06d00d240292ebadf75e6de312642bc9fae",
+      "sourceSha256": "a06d2b74f5d93ac3809e40ad9f22e06d00d240292ebadf75e6de312642bc9fae"
+    },
+    {
+      "path": "server/src/routes/assets.ts",
+      "productionSha256": "05b51bae59057dd84154e53c6364bbfc03bd1b756ced155b6b615699e0cefece",
+      "sourceSha256": "05b51bae59057dd84154e53c6364bbfc03bd1b756ced155b6b615699e0cefece"
+    },
+    {
+      "path": "server/src/routes/file-resources.ts",
+      "productionSha256": "a8cf1ad56a3f9fb6f584b7df93dceb34855d59903854183867fbab6a16fe1689",
+      "sourceSha256": "a8cf1ad56a3f9fb6f584b7df93dceb34855d59903854183867fbab6a16fe1689"
+    },
+    {
+      "path": "server/src/routes/tool-gateway.ts",
+      "productionSha256": "a45195f366b9b3f4d65d8bdc0e1308739b6290fa8ad87708b3380e6d06711761",
+      "sourceSha256": "a45195f366b9b3f4d65d8bdc0e1308739b6290fa8ad87708b3380e6d06711761"
+    },
+    {
+      "path": "server/src/services/chat-channels/run-origin.test.ts",
+      "productionSha256": "c0ccca607352c1db43ce6f4a3afb81d4b7213f975e784e2ee251cd0c72ae3b82",
+      "sourceSha256": "c0ccca607352c1db43ce6f4a3afb81d4b7213f975e784e2ee251cd0c72ae3b82"
+    },
+    {
+      "path": "server/src/services/chat-channels/run-origin.ts",
+      "productionSha256": "200ab1f6775c6aa501dd6d380399827844f174386063240b078af3eb3e1612c7",
+      "sourceSha256": "200ab1f6775c6aa501dd6d380399827844f174386063240b078af3eb3e1612c7"
+    },
+    {
+      "path": "server/src/services/chat-github-tools.ts",
+      "productionSha256": "5fc49448b1a3536a4fad447c82beece01f10c39b23fc3f3212f285b535992fcc",
+      "sourceSha256": "5fc49448b1a3536a4fad447c82beece01f10c39b23fc3f3212f285b535992fcc"
+    },
+    {
+      "path": "server/src/services/execution-workspaces.ts",
+      "productionSha256": "710c19a07df4e3ea5e5a90edf17d89d55e2a7b1333625bd8a1c47702290db23e",
+      "sourceSha256": "710c19a07df4e3ea5e5a90edf17d89d55e2a7b1333625bd8a1c47702290db23e"
+    },
+    {
+      "path": "server/src/services/heartbeat/run-lifecycle.ts",
+      "productionSha256": "e5b0c386c65e924da7f71e03fc2307ab4317c83b91dceed4cecfe1188051c94e",
+      "sourceSha256": "e5b0c386c65e924da7f71e03fc2307ab4317c83b91dceed4cecfe1188051c94e"
+    },
+    {
+      "path": "server/src/services/heartbeat/workspace-preparation.test.ts",
+      "productionSha256": "beb7d7f64a16be65c7e61da45007b3ae4037d885dcbdc48eca964c8ff3cfb739",
+      "sourceSha256": "beb7d7f64a16be65c7e61da45007b3ae4037d885dcbdc48eca964c8ff3cfb739"
+    },
+    {
+      "path": "server/src/services/heartbeat/workspace-preparation.ts",
+      "productionSha256": "eec03d2d3aa91e2b35b6cf6d4a851e0351c1df1c44c93a7327d2b659389e4343",
+      "sourceSha256": "eec03d2d3aa91e2b35b6cf6d4a851e0351c1df1c44c93a7327d2b659389e4343"
+    },
+    {
+      "path": "server/src/services/heartbeat-run-summary.ts",
+      "productionSha256": "11c5eded1361e269e984615ea657e1259b6c947817e29a093f2a81ef876b2e5c",
+      "sourceSha256": "11c5eded1361e269e984615ea657e1259b6c947817e29a093f2a81ef876b2e5c"
+    },
+    {
+      "path": "server/src/services/heartbeat.ts",
+      "productionSha256": "fc8ebbe24c387ca2a87f6861c6fd19fcbbcad2041674dcb2dce2b1b354dd8689",
+      "sourceSha256": "eebd9f8e4d61545e778b3242810813f13b7fa721030fafd273faf0d547154750"
+    },
+    {
+      "path": "server/src/services/issues.ts",
+      "productionSha256": "f22f6c1c8879cdc87cad3e0b1f9328d961107e27a44351f5ddd261a4809b3947",
+      "sourceSha256": "f22f6c1c8879cdc87cad3e0b1f9328d961107e27a44351f5ddd261a4809b3947"
+    },
+    {
+      "path": "server/src/services/native-runtime/assigned-mcp-tools.ts",
+      "productionSha256": "0afb04f75010f2e6fe2adad3218172567abf90d4a18a795babb3dcdc44908115",
+      "sourceSha256": "0afb04f75010f2e6fe2adad3218172567abf90d4a18a795babb3dcdc44908115"
+    },
+    {
+      "path": "server/src/services/native-runtime/native-execution-input.test.ts",
+      "productionSha256": "8b399b7ae983772a18798c861afaf356e77fa7f25622a7738e57f7277b7ab22d",
+      "sourceSha256": "8b399b7ae983772a18798c861afaf356e77fa7f25622a7738e57f7277b7ab22d"
+    },
+    {
+      "path": "server/src/services/native-runtime/native-execution-input.ts",
+      "productionSha256": "2e008a48a2830ed9426537c53ec59ff9dd603cf4775edcb05f0b82c898aed143",
+      "sourceSha256": "2e008a48a2830ed9426537c53ec59ff9dd603cf4775edcb05f0b82c898aed143"
+    },
+    {
+      "path": "server/src/services/native-runtime/native-run-finalizer.ts",
+      "productionSha256": "f333e3d2aa655b33ef48390393407e4f131bc932bb4c6101e71b24c4821e6151",
+      "sourceSha256": "f333e3d2aa655b33ef48390393407e4f131bc932bb4c6101e71b24c4821e6151"
+    },
+    {
+      "path": "server/src/services/native-runtime/native-runner-execution-driver.test.ts",
+      "productionSha256": "202763e72c42df033de3d8104a92fa629149eeba9dcee3baa52b8b9d3d621cf7",
+      "sourceSha256": "202763e72c42df033de3d8104a92fa629149eeba9dcee3baa52b8b9d3d621cf7"
+    },
+    {
+      "path": "server/src/services/native-runtime/native-runner-execution-driver.ts",
+      "productionSha256": "786488d7e5435be6d45e4f02c257081f732f3720ec19d8bb305f14f1eb4580d1",
+      "sourceSha256": "786488d7e5435be6d45e4f02c257081f732f3720ec19d8bb305f14f1eb4580d1"
+    },
+    {
+      "path": "server/src/services/native-runtime/native-session-executor.test.ts",
+      "productionSha256": "134ed9204a4b0ec7d32086d2816ba91df0f4a9aec023496cc564a3c0da3e47c5",
+      "sourceSha256": "134ed9204a4b0ec7d32086d2816ba91df0f4a9aec023496cc564a3c0da3e47c5"
+    },
+    {
+      "path": "server/src/services/native-runtime/native-session-executor.ts",
+      "productionSha256": "7d8930f47e1b61b8a932ab2c99ddc7d3f67e0c6cdda73a5937ec38103d645bc0",
+      "sourceSha256": "7d8930f47e1b61b8a932ab2c99ddc7d3f67e0c6cdda73a5937ec38103d645bc0"
+    },
+    {
+      "path": "server/src/services/native-runtime/paperclip-runner-tool-authority.ts",
+      "productionSha256": "66bdfd4d19c652e299efa74e36eb850d23af11107dd05877101822064e17e3c4",
+      "sourceSha256": "66bdfd4d19c652e299efa74e36eb850d23af11107dd05877101822064e17e3c4"
+    },
+    {
+      "path": "server/src/services/native-runtime/runtime-mode.test.ts",
+      "productionSha256": "f6c0e4cdd745845ccfadb9ca56d0b194188e6bf2821af74b7828706a5cfeb592",
+      "sourceSha256": "f6c0e4cdd745845ccfadb9ca56d0b194188e6bf2821af74b7828706a5cfeb592"
+    },
+    {
+      "path": "server/src/services/native-runtime/runtime-mode.ts",
+      "productionSha256": "6847f3d04a05ea4a1aadfa1948dd86cc58e10f54ff78a7db1d5f630cda54c977",
+      "sourceSha256": "6847f3d04a05ea4a1aadfa1948dd86cc58e10f54ff78a7db1d5f630cda54c977"
+    },
+    {
+      "path": "server/src/services/native-runtime/status-decision-committer.ts",
+      "productionSha256": "b08336a270125e8dfd8e98696fd6d7ee55a04c60b82492620660022a99cd51d4",
+      "sourceSha256": "b08336a270125e8dfd8e98696fd6d7ee55a04c60b82492620660022a99cd51d4"
+    },
+    {
+      "path": "server/src/services/plugin-loader.ts",
+      "productionSha256": "ccdfdaa57125dc4136dcc3316d651e5f45700d1ad7b6f4419879b9c44d037a5f",
+      "sourceSha256": "ccdfdaa57125dc4136dcc3316d651e5f45700d1ad7b6f4419879b9c44d037a5f"
+    },
+    {
+      "path": "server/src/services/plugin-worker-manager.ts",
+      "productionSha256": "f9c5b9269a08efa8b8566bcbe670fb648ea077bbe7551ec4ec850c46980b51a0",
+      "sourceSha256": "f9c5b9269a08efa8b8566bcbe670fb648ea077bbe7551ec4ec850c46980b51a0"
+    },
+    {
+      "path": "server/src/services/tool-gateway.ts",
+      "productionSha256": "6e28036a95f6bda32d3037e46b0deeb792da524db41ee2a580f02456eda46b08",
+      "sourceSha256": "6e28036a95f6bda32d3037e46b0deeb792da524db41ee2a580f02456eda46b08"
+    },
+    {
+      "path": "server/src/storage/service.ts",
+      "productionSha256": "ad062f7703b173e2fd22553ef4b8bd9a6e8a0079e03204dcab46267a520a0410",
+      "sourceSha256": "25d1213d3436618a60dff6bc77349fbb606c69323124f42c94b62f8a26dbecf7"
+    },
+    {
+      "path": "ui/src/components/NewIssueDialog.test.tsx",
+      "productionSha256": "775ccf0002baa6639de1b8a10f6db07824c49848ab3d54deed9a583ef7a85f8b",
+      "sourceSha256": "9dd4d6fd257ad0994d6c3b371bdd274cbfab8cdd9d8ff7c7840a4fbfd300428d"
+    },
+    {
+      "path": "ui/src/components/NewIssueDialog.tsx",
+      "productionSha256": "84c00e6016d7f4d53c9e11e1a1cd9aae5c18f05fb45b72ad1ebbb143ede1e844",
+      "sourceSha256": "84c00e6016d7f4d53c9e11e1a1cd9aae5c18f05fb45b72ad1ebbb143ede1e844"
+    },
+    {
+      "path": "server/src/services/markitdown-attachments.test.ts",
+      "productionSha256": "9372f2bdba2ea5ce6d7003b26e1e87248ad05e730ef33f14c4abb54177e81cc4",
+      "sourceSha256": "9372f2bdba2ea5ce6d7003b26e1e87248ad05e730ef33f14c4abb54177e81cc4"
+    },
+    {
+      "path": "server/src/services/markitdown-attachments.ts",
+      "productionSha256": "3485f8c76a72a0625ccee9bbdbf8e233983bd1572e708e0d3ed9b1fdac71f4a4",
+      "sourceSha256": "3485f8c76a72a0625ccee9bbdbf8e233983bd1572e708e0d3ed9b1fdac71f4a4"
+    },
+    {
+      "path": "server/src/services/native-runtime/native-skill-test-scope.test.ts",
+      "productionSha256": "c1dc19cc702912f1fdd85c1c7505c95a0fda6dd3e045d0e73706ca7942700d9a",
+      "sourceSha256": "c1dc19cc702912f1fdd85c1c7505c95a0fda6dd3e045d0e73706ca7942700d9a"
+    },
+    {
+      "path": "server/src/services/native-runtime/native-skill-test-scope.ts",
+      "productionSha256": "de6f8c7ef466311b46d86aeacd3e7b181b8c77a7b157a425537e70586d833d65",
+      "sourceSha256": "de6f8c7ef466311b46d86aeacd3e7b181b8c77a7b157a425537e70586d833d65"
+    },
+    {
+      "path": "server/src/services/native-runtime/native-skill-test-status.test.ts",
+      "productionSha256": "02d72385e71d2288b9937aaab22ad728e02309ced130159cfa34146012924a43",
+      "sourceSha256": "02d72385e71d2288b9937aaab22ad728e02309ced130159cfa34146012924a43"
+    },
+    {
+      "path": "packages/paperclip-runner/src/drivers/acpx/turn-dispatch-journal.test.ts",
+      "productionSha256": "04e9823cd34ecff355ebe7576b321b26416fef1dee1b4d5a25c811466990e107",
+      "sourceSha256": "04e9823cd34ecff355ebe7576b321b26416fef1dee1b4d5a25c811466990e107"
+    },
+    {
+      "path": "packages/paperclip-runner/src/drivers/acpx/turn-dispatch-journal.ts",
+      "productionSha256": "6df4eeab667ccff671d00b10942c4a9f857443e59a5de23bb78ee5f93199e3a2",
+      "sourceSha256": "6df4eeab667ccff671d00b10942c4a9f857443e59a5de23bb78ee5f93199e3a2"
+    },
+    {
+      "path": "packages/paperclip-runner/src/jsonl-line-reader.test.ts",
+      "productionSha256": "ff30d75591f3026295799bc85b9e80d933b4f6860cbfd6a8c6ef14930f4961bf",
+      "sourceSha256": "ff30d75591f3026295799bc85b9e80d933b4f6860cbfd6a8c6ef14930f4961bf"
+    },
+    {
+      "path": "packages/paperclip-runner/src/jsonl-line-reader.ts",
+      "productionSha256": "8687fdddb6c82112caf0f544693e30052ef5a18c0db72b4371b0662dde6d1d49",
+      "sourceSha256": "8687fdddb6c82112caf0f544693e30052ef5a18c0db72b4371b0662dde6d1d49"
+    },
+    {
+      "path": "packages/paperclip-runner/runner/crates/runner-core/src/acpx_turn_dispatch.rs",
+      "productionSha256": "73033a30be29569ac52c4d44cfd50b6d0a3b3599f5349cc4b55893e80b0a4fa0",
+      "sourceSha256": "73033a30be29569ac52c4d44cfd50b6d0a3b3599f5349cc4b55893e80b0a4fa0"
+    },
+    {
+      "path": "packages/shared/src/jsonl-line-reader.test.ts",
+      "productionSha256": "ff30d75591f3026295799bc85b9e80d933b4f6860cbfd6a8c6ef14930f4961bf",
+      "sourceSha256": "ff30d75591f3026295799bc85b9e80d933b4f6860cbfd6a8c6ef14930f4961bf"
+    },
+    {
+      "path": "packages/shared/src/jsonl-line-reader.ts",
+      "productionSha256": "8687fdddb6c82112caf0f544693e30052ef5a18c0db72b4371b0662dde6d1d49",
+      "sourceSha256": "8687fdddb6c82112caf0f544693e30052ef5a18c0db72b4371b0662dde6d1d49"
+    }
+  ]
+}

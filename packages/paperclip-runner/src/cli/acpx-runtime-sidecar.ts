@@ -7,7 +7,7 @@ import { acpxProfileActivity, type AcpxActivityAdapter, type AcpxToolEvidence } 
 import { resolvePiThinkingLevel } from "../drivers/acpx/pi-thinking.js";
 import { createHash, randomUUID } from "node:crypto";
 import { resolveCompletionContinuation } from "../drivers/completion-continuation.js";
-import { createInterface } from "node:readline";
+import { createJsonlLineReader } from "../jsonl-line-reader.js";
 import { deliverAcpxResponse, requireAcpxResponseDelivery } from "../drivers/acpx/response-delivery.js";
 import { createAcpxSidecarHostEnvironment } from "../drivers/acpx/environment.js";
 
@@ -84,6 +84,7 @@ import {
   acpxSidecarErrorCode,
   enqueueAcpxSidecarInput,
   recordAcpxBootstrapFailure,
+  recordAcpxSessionOpenError,
 } from "./acpx-sidecar-input.js";
 import {
   boundedIdentity,
@@ -100,6 +101,7 @@ import {
 } from "./acpx-sidecar-lifecycle.js";
 
 import { AcpxTurnControlLedger, parseAcpxTurnControl } from "../drivers/acpx/turn-controls.js";
+import { createAcpxTurnDispatchJournal } from "../drivers/acpx/turn-dispatch-journal.js";
 
 const turnControls = new AcpxTurnControlLedger();
 const MAX_PENDING_TOOLS = 512;
@@ -158,6 +160,7 @@ let failedAdmissionCleanup: Promise<void> | null = null;
 let openParams: AcpxSidecarOpenParams | null = null;
 let runId: string | null = null;
 let turnId: string | null = null;
+let callIdNamespace: string | null = null;
 let activeCopilotEvidence: CopilotToolEvidence | undefined;
 let sequence = 0;
 let requestSequence = 0;
@@ -173,11 +176,7 @@ const normalizingTools = new Set<string>();
 const inputs = new Map<string, PendingInput>();
 const permissions = new Map<string, PendingPermission>();
 
-const lines = createInterface({
-  input: process.stdin,
-  crlfDelay: Infinity,
-  terminal: false,
-});
+const lines = createJsonlLineReader({ input: process.stdin });
 lines.on("line", (line) => {
   pendingInput = enqueueAcpxSidecarInput(
     pendingInput,
@@ -237,6 +236,9 @@ async function receiveLine(line: string): Promise<void> {
       request.command,
       normalized,
     );
+    if (request.command === "session.open") {
+      recordAcpxSessionOpenError(request.params.normalizedSessionId, normalized);
+    }
     response(request.id, false, undefined, {
       code: safeCode(
         acpxSidecarErrorCode(normalized),
@@ -336,6 +338,7 @@ async function dispatch(
     );
     host = openedHost;
     openParams = params;
+    callIdNamespace = params.expectedIdentity === undefined ? null : `r${randomUUID().replaceAll("-", "").slice(0, 12)}`;
     emit("runtime.process", {
       role: "sidecar",
       pid: process.pid,
@@ -397,6 +400,11 @@ async function dispatch(
     activeCopilotEvidence = toolEvidence && "captureSemanticReceipt" in toolEvidence ? toolEvidence as CopilotToolEvidence : undefined;
     let usageBefore: unknown;
     try {
+      const dispatchJournal = createAcpxTurnDispatchJournal(
+        openParams!.runtimeDirectory, openParams!.normalizedSessionId, currentTurnId,
+      );
+      // Persist receipt before status lookup or cold provider startup can stall.
+      dispatchJournal.markReceived();
       usageBefore = await readSidecarHostStatusWithin(activeHost);
       runtimeTurn = activeHost.startTurn({
         requestId: `${runId}:${currentTurnId}`,
@@ -407,6 +415,8 @@ async function dispatch(
           waitForInput(currentTurnId, providerRequest, context),
         onPermissionRequest: (providerRequest, context) =>
           waitForPermission(currentTurnId, activeAgent, providerRequest, context, toolEvidence),
+        // Lets a Runner that lost this request prove whether the prompt left.
+        dispatchJournal,
       });
     } catch (error) {
       turnId = null;
@@ -704,7 +714,8 @@ async function waitForTool(call: RunnerToolCall): Promise<unknown> {
   if (!activeTurnId || !activeRunId || call.signal.aborted) {
     throw new Error("ACPX tool call is not bound to an active turn");
   }
-  const callId = boundedIdentity(call.callId, "callId");
+  const providerCallId = boundedIdentity(call.callId, "callId");
+  const callId = callIdNamespace === null ? providerCallId : boundedIdentity(`${callIdNamespace}:${providerCallId}`, "callId");
   if (tools.has(callId) || normalizingTools.has(callId)) throw new Error("ACPX tool call is duplicated");
   const operationId = boundedIdentity(call.tool, "operationId");
   if (tools.size + normalizingTools.size >= MAX_PENDING_TOOLS) {
@@ -788,15 +799,19 @@ async function waitForTool(call: RunnerToolCall): Promise<unknown> {
       if (call.signal.aborted) abort();
     });
   }
-  emit(
-    "runtime.tool_called",
-    {
-      callId,
-      operationId,
-      input: boundedSidecarValue(record(call.arguments)),
-    },
-    activeTurnId,
-  );
+  // The durable bridge allows 480 KiB of authenticated arguments. Preview
+  // truncation must never replace the arguments of an executable operation.
+  const input = record(call.arguments);
+  const serialized = JSON.stringify(input);
+  if (Buffer.byteLength(serialized, "utf8") > 480 * 1024) {
+    throw new Error("ACPX tool arguments exceed the 480 KiB Runner limit");
+  }
+  if (stringifyAcpxSidecarFrame(input) !== serialized) {
+    throw new Error("ACPX tool arguments cannot be encoded without changing their values");
+  }
+  if (!emit("runtime.tool_called", { callId, operationId, input }, activeTurnId)) {
+    throw new Error("ACPX tool call exceeds the sidecar frame limit");
+  }
   return await new Promise((settle, reject) => {
     const abort = () => {
       const pending = tools.get(callId);

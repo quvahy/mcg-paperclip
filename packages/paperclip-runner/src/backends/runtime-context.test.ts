@@ -60,6 +60,34 @@ describe("native runtime context files", () => {
     ).toContain("Stay inside the bundle.");
   });
 
+  it("adds persistent global instructions for Codex and Claude only", () => {
+    const temporaryRoot = mkdtempSync(join(tmpdir(), "paperclip-global-instructions-"));
+    temporaryRoots.push(temporaryRoot);
+    mkdirSync(join(temporaryRoot, ".codex"));
+    mkdirSync(join(temporaryRoot, ".claude"));
+    writeFileSync(join(temporaryRoot, ".codex", "AGENTS.md"), "Codex global.\n");
+    writeFileSync(join(temporaryRoot, ".claude", "CLAUDE.md"), "Claude global.\n");
+    const previousHome = process.env.PAPERCLIP_HOME;
+    process.env.PAPERCLIP_HOME = temporaryRoot;
+    try {
+      const codex = runtimeInput(temporaryRoot, ".codex/AGENTS.md");
+      expect(nativeSystemInstructions(codex)).toContain("Codex global.");
+      const claude = {
+        ...codex,
+        provider: { kind: "acpx", agent: "claude" },
+      } as unknown as NativeExecutionInput;
+      expect(nativeSystemInstructions(claude)).toContain("Claude global.");
+      const pi = {
+        ...codex,
+        provider: { kind: "acpx", agent: "pi" },
+      } as unknown as NativeExecutionInput;
+      expect(nativeSystemInstructions(pi)).not.toContain("Claude global.");
+    } finally {
+      if (previousHome === undefined) delete process.env.PAPERCLIP_HOME;
+      else process.env.PAPERCLIP_HOME = previousHome;
+    }
+  });
+
   it("requires semantic completion before the final assistant response", () => {
     const constraints = nativeTaskConstraints(
       {} as unknown as NativeExecutionInput,

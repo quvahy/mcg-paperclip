@@ -9748,6 +9748,30 @@ describe("native session bounded recovery", () => {
     },
   );
 
+  it("stops same-run recovery only when the Runner classifies a turn start as closed", () => {
+    const command = {
+      commandType: "turn.start",
+      result: { message: "ACPX session is not open", classification: "provider_session_closed" },
+    };
+    const errorFor = (result: object) =>
+      new Error(`PRP command turn.start failed: ${JSON.stringify(result)}`);
+    const closed = nativeSessionFailureSourceCode(errorFor(command));
+    expect(closed).toBe("native_provider_session_closed");
+    expect(nativeSessionFailureDisposition(1, new Date(), closed)).toMatchObject({
+      phase: "terminal_failure",
+      failureCode: closed,
+      nextAttemptAt: null,
+    });
+    for (const result of [
+      { ...command, result: { message: "ACPX session is not open" } },
+      { ...command, commandType: "session.open" },
+      { ...command, result: { message: 'ACPX said "classification":"provider_session_closed"' } },
+    ]) {
+      const code = nativeSessionFailureSourceCode(errorFor(result));
+      expect(nativeSessionFailureDisposition(1, new Date(), code).phase).toBe("retryable_failure");
+    }
+  });
+
   it("makes unauthenticated adopted runner recovery Board-owned without an automatic retry", () => {
     const code = nativeSessionFailureSourceCode(
       new Error(

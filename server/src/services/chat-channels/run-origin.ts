@@ -1,5 +1,5 @@
 import { and, eq, isNull, or, sql } from "drizzle-orm";
-import { chatConversations, chatEndpoints, chatMessageLinks, heartbeatRuns, issueComments, runIdentityContexts, type Db } from "@paperclipai/db";
+import { chatConversations, chatEndpoints, chatMessageLinks, heartbeatRuns, issueComments, issues, runIdentityContexts, type Db } from "@paperclipai/db";
 import type { ChatProvider } from "@paperclipai/shared";
 import { forbidden } from "../../errors.js";
 import { boundRunIssueId, boundRunIssueIdSql } from "../run-task-binding.js";
@@ -8,7 +8,7 @@ type Run = Pick<typeof heartbeatRuns.$inferSelect,
   "id" | "companyId" | "agentId" | "responsibleUserId" | "activeIdentityContextId" | "nativeIssueId" | "issueId" | "contextSnapshot">;
 type Context = typeof runIdentityContexts.$inferSelect;
 
-export async function chatRunSourceMessageId(db: Db, run: Run, options: { context?: Context | null; allowLegacyWakeComment?: boolean; provider?: ChatProvider } = {}): Promise<string | null> {
+export async function chatRunSourceMessageId(db: Db, run: Run, options: { context?: Context | null; allowLegacyWakeComment?: boolean; provider?: ChatProvider; allowBoardDelegation?: boolean } = {}): Promise<string | null> {
   let legacyMessageId = options.allowLegacyWakeComment && typeof run.contextSnapshot?.wakeCommentId === "string"
     ? run.contextSnapshot.wakeCommentId : null;
   if (!run.activeIdentityContextId) {
@@ -65,19 +65,71 @@ export async function chatRunSourceMessageId(db: Db, run: Run, options: { contex
       throw forbidden("Chat requester provenance changed");
     }
     const [sourceRun] = await db.select({
+      id: heartbeatRuns.id,
+      agentId: heartbeatRuns.agentId,
+      companyId: heartbeatRuns.companyId,
+      nativeIssueId: heartbeatRuns.nativeIssueId,
       issueId: boundRunIssueIdSql(),
       responsibleUserId: heartbeatRuns.responsibleUserId,
-      wakeCommentId: sql<unknown>`${heartbeatRuns.contextSnapshot}->'wakeCommentId'`,
+      contextSnapshot: heartbeatRuns.contextSnapshot,
     }).from(heartbeatRuns).where(and(
       eq(heartbeatRuns.id, parent.runId),
       eq(heartbeatRuns.companyId, run.companyId),
-      eq(heartbeatRuns.agentId, run.agentId),
     )).limit(1);
-    if (!sourceRun || !boundRunIssueId(run) || sourceRun.issueId !== boundRunIssueId(run)) {
+    const issueId = boundRunIssueId(run);
+    if (sourceRun && issueId && sourceRun.issueId === issueId &&
+        sourceRun.agentId !== run.agentId && origin.cause === "native_completion_review" &&
+        options.provider === "github" && options.allowBoardDelegation &&
+        run.responsibleUserId && sourceRun.responsibleUserId === run.responsibleUserId) {
+      // The review handoff does not carry the worker's guest connection.
+      return null;
+    }
+    if (sourceRun && issueId && sourceRun.issueId !== issueId &&
+        options.provider === "github" && options.allowBoardDelegation &&
+        (origin.cause === "issue_assigned" || origin.cause === "issue_blockers_resolved" ||
+          origin.cause === "issue_commented") &&
+        run.responsibleUserId &&
+        sourceRun.responsibleUserId === run.responsibleUserId && sourceRun.issueId) {
+      // Board assignment and dependency wakeups carry task attribution without channel grants.
+      const [child] = await db.select({ id: issues.id }).from(issues).where(and(
+        eq(issues.id, issueId),
+        eq(issues.companyId, run.companyId),
+        eq(issues.parentId, sourceRun.issueId),
+      )).limit(1);
+      const parentOrigin = child ? await chatRunSourceMessageId(db, {
+        ...sourceRun, activeIdentityContextId: parent.id,
+      }, { context: parent, allowLegacyWakeComment: true }) : null;
+      if (child && parentOrigin === null) {
+        const [boardTask] = await db.select({ id: issues.id }).from(issues).where(and(
+          eq(issues.id, sourceRun.issueId),
+          eq(issues.companyId, run.companyId),
+          eq(issues.createdByUserId, run.responsibleUserId),
+          isNull(issues.createdByAgentId),
+        )).limit(1);
+        if (boardTask) return null;
+      }
+      if (parentOrigin) {
+        const [boardMessage] = await db.select({ id: issueComments.id }).from(issueComments).where(and(
+          eq(issueComments.id, parentOrigin),
+          eq(issueComments.companyId, run.companyId),
+          eq(issueComments.issueId, sourceRun.issueId),
+          eq(issueComments.authorUserId, run.responsibleUserId),
+          or(eq(issueComments.authorType, "user"), and(isNull(issueComments.authorType), isNull(issueComments.authorAgentId))),
+          isNull(issueComments.deletedAt),
+          sql`not exists (select 1 from ${chatMessageLinks}
+            where ${chatMessageLinks.companyId} = ${run.companyId}
+              and ${chatMessageLinks.commentId} = ${issueComments.id}
+              and ${chatMessageLinks.direction} = 'inbound')`,
+        )).limit(1);
+        if (boardMessage) return null;
+      }
+    }
+    if (!sourceRun || sourceRun.agentId !== run.agentId || !issueId || sourceRun.issueId !== issueId) {
       throw forbidden("Chat tools cannot be inherited by another task");
     }
+    const wakeCommentId = sourceRun.contextSnapshot?.wakeCommentId;
     if (options.allowLegacyWakeComment && sourceRun.responsibleUserId === run.responsibleUserId &&
-        typeof sourceRun.wakeCommentId === "string") legacyMessageId ??= sourceRun.wakeCommentId;
+        typeof wakeCommentId === "string") legacyMessageId ??= wakeCommentId;
     origin = parent;
   }
 }

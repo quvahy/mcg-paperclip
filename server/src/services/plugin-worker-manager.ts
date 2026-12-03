@@ -23,6 +23,7 @@ import { randomUUID } from "node:crypto";
 import { beginIdleTrackedWork, readTaskDrain, trackIdleWork } from "./task-admission.js";
 import { EventEmitter } from "node:events";
 import { createInterface, type Interface as ReadlineInterface } from "node:readline";
+import { createJsonlLineReader, type JsonlLineReader } from "@paperclipai/shared/jsonl-line-reader";
 import type { PaperclipPluginManifestV1 } from "@paperclipai/shared";
 import {
   JSONRPC_VERSION,
@@ -890,7 +891,7 @@ export function createPluginWorkerHandle(
 
   // Worker process state
   let childProcess: ChildProcess | null = null;
-  let readline: ReadlineInterface | null = null;
+  let readline: JsonlLineReader | null = null;
   let stderrReadline: ReadlineInterface | null = null;
   let status: WorkerStatus = "stopped";
   let startedAt: number | null = null;
@@ -1070,7 +1071,9 @@ export function createPluginWorkerHandle(
     if (!childProcess?.stdin?.writable) {
       throw new Error(`Worker process for plugin "${pluginId}" is not writable`);
     }
-    const serialized = serializeMessage(message as any);
+    // Installed workers can still use Node's human-text readline.
+    const serialized = serializeMessage(message as any).replace(/[\u2028\u2029]/g, (separator) =>
+      separator === "\u2028" ? "\\u2028" : "\\u2029");
     childProcess.stdin.write(serialized);
   }
 
@@ -2951,7 +2954,7 @@ export function createPluginWorkerHandle(
   function attachStdioHandlers(child: ChildProcess): void {
     // Read NDJSON from stdout
     if (child.stdout) {
-      readline = createInterface({ input: child.stdout });
+      readline = createJsonlLineReader({ input: child.stdout });
       readline.on("line", handleLine);
     }
 

@@ -1921,6 +1921,17 @@ fn preserve_bounded_display_content(
         }
         return Ok(preserved);
     }
+    if event_type == "item.completed"
+        && original["kind"] == "agentMessage"
+        && original["channel"] == "final"
+    {
+        if let Some(text) = original["text"].as_str() {
+            let redacted = redact_sensitive_text_values(text);
+            if serde_json::to_vec(&redacted).is_ok_and(|bytes| bytes.len() <= 960 * 1024) {
+                sanitized["text"] = Value::String(redacted);
+            }
+        }
+    }
     if matches!(
         event_type,
         "runtime_request.created" | "runtime_request.expired" | "runtime_request.cancelled"

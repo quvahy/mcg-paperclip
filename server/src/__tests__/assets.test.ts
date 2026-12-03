@@ -444,6 +444,29 @@ describe("GET /api/assets/:assetId/content", () => {
     expect(storage.getObject).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["image/png", "Логотип.png", "inline"],
+    ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Прайс.xlsx", "attachment"],
+  ])("serves %s with the original Unicode download filename", async (contentType, filename, disposition) => {
+    const bytes = Buffer.from("test");
+    const storage = createStorageService(contentType);
+    getAssetByIdMock.mockResolvedValue({ ...createAsset(), contentType, originalFilename: filename, byteSize: bytes.length });
+    vi.mocked(storage.getObject).mockResolvedValue({
+      stream: Readable.from(bytes),
+      contentType,
+      contentLength: bytes.length,
+    });
+
+    const res = await requestApp(await createApp(storage), (baseUrl) =>
+      request(baseUrl).get("/api/assets/asset-1/content"),
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"].split(";")[0]).toBe(contentType);
+    expect(res.headers["content-disposition"]).toMatch(new RegExp("^" + disposition + ";"));
+    expect(res.headers["content-disposition"]).toContain("filename*=UTF-8''" + encodeURIComponent(filename));
+  });
+
   it("downloads script-capable HTML with nosniff and a sandbox CSP", async () => {
     const html = Buffer.from("<script>globalThis.__assetXss = true</script>");
     const storage = createStorageService("text/html");

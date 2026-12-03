@@ -1,6 +1,6 @@
 import { explicitTaskSkillNames } from "../contracts/runtime-context.js";
 import { readFileSync, realpathSync } from "node:fs";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { CODEX_SKILLLESS_BASE_INSTRUCTIONS } from "../contracts/codex.js";
 import { NATIVE_EXECUTION_INPUT_SCHEMA, NATIVE_EXECUTION_INPUT_SCHEMA_V6, NATIVE_EXECUTION_INPUT_SCHEMA_V7, NATIVE_EXECUTION_INPUT_SCHEMA_V8, NATIVE_EXECUTION_INPUT_SCHEMA_V9, type NativeExecutionInput } from "../contracts/native-execution.js";
 import {
@@ -9,7 +9,7 @@ import {
   composeNativeSystemInstructions,
 } from "../contracts/runtime-context.js";
 
-export function nativeSystemInstructions(input: NativeExecutionInput): string {
+function nativeRuntimeInstructions(input: NativeExecutionInput): string {
   if (!("runtimeContext" in input)) return CODEX_SKILLLESS_BASE_INSTRUCTIONS;
   const configuredRoot = resolve(
     input.runtimeContext.instructions.bundle.rootPath,
@@ -40,6 +40,29 @@ export function nativeSystemInstructions(input: NativeExecutionInput): string {
       `Assigned Paperclip skills: ${input.runtimeContext.skills.map(skill => skill.runtimeName).join(", ") || "none"}.`].join("\n\n");
   }
   return composeNativeSystemInstructions(input.runtimeContext, entry);
+}
+
+function globalHarnessInstructions(input: NativeExecutionInput): string {
+  const filename = input.provider.kind === "codex"
+    || (input.provider.kind === "acpx" && input.provider.agent === "codex")
+    ? join(".codex", "AGENTS.md")
+    : input.provider.kind === "acpx" && input.provider.agent === "claude"
+      ? join(".claude", "CLAUDE.md")
+      : null;
+  const home = process.env.PAPERCLIP_HOME;
+  if (!filename || !home) return "";
+  try {
+    return readFileSync(join(home, filename), "utf8").trim();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return "";
+    throw error;
+  }
+}
+
+export function nativeSystemInstructions(input: NativeExecutionInput): string {
+  return [globalHarnessInstructions(input), nativeRuntimeInstructions(input)]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 export function nativeTaskConstraints(input: NativeExecutionInput): string[] {

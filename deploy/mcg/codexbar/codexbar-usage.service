@@ -1,0 +1,16 @@
+[Unit]
+Description=CodexBar local Claude usage API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=root
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/root/.local/bin
+ExecStart=/usr/local/bin/codexbar serve --host 127.0.0.1 --port 8787 --refresh-interval 300 --request-timeout 60 --identity redacted
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

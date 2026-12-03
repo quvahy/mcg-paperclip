@@ -34,10 +34,12 @@ beforeEach(() => {
 
 describe("shared Runner execution driver", () => {
   it("keeps local execution on the registered loopback route", async () => {
-    const driver = createNativeRunnerExecutionDriver({ target: { kind: "local" }, binding });
+    const onLog = vi.fn();
+    const driver = createNativeRunnerExecutionDriver({ target: { kind: "local" }, binding, onLog });
     const connection = await driver.controlPlaneRegistration!(authority);
     expect(connection.connectUrl).toBe("ws://127.0.0.1/core");
     expect(connection.startupFailureCode).toBe("runner_local_connect_failed");
+    expect(onLog).toHaveBeenCalledWith("stdout", "[paperclip-runner] transport mode=local_loopback state=connecting\n");
     expect(transport.register).toHaveBeenCalledWith({ ...binding, authority });
     expect(transport.connect).not.toHaveBeenCalled();
   });

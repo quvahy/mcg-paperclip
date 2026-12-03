@@ -667,6 +667,46 @@ describe("qualified ACPX runtime sidecar", () => {
     expect(source).toContain("? boundedTool.inputUpdated");
   });
 
+  it("keeps repeated provider call IDs separate after session recovery", async () => {
+    const tools = new Map<string, unknown>();
+    const emitted: unknown[] = [];
+    const controller = new AbortController();
+    const pending = ["first-session", "recovered-session"].map(callIdNamespace =>
+      loadWaitForTool({ tools, emitted, callIdNamespace })({
+        callId: "provider-1", tool: "read_document", arguments: {}, signal: controller.signal,
+      }));
+    const cancelled = Promise.all(pending.map(result => expect(result).rejects.toThrow("ACPX tool call was cancelled")));
+    expect([...tools.keys()]).toEqual(["first-session:provider-1", "recovered-session:provider-1"]);
+    controller.abort();
+    await cancelled;
+    expect(tools.size).toBe(0);
+  });
+
+  it("passes large tool arguments intact and rejects oversize before registering a call", async () => {
+    const tools = new Map<string, unknown>();
+    const emitted: unknown[] = [];
+    const waitForTool = loadWaitForTool({ tools, emitted });
+    const controller = new AbortController();
+    const argumentsValue = { content: "я".repeat(34_000) };
+    const request = {
+      callId: "instructions", tool: "update_agent_instructions",
+      arguments: argumentsValue, signal: controller.signal,
+    };
+    await expect(waitForTool({
+      ...request, arguments: { content: "x".repeat(480 * 1024) },
+    })).rejects.toThrow("480 KiB Runner limit");
+    expect(emitted).toEqual([]);
+    expect(tools.size).toBe(0);
+
+    const pending = waitForTool(request);
+    const failure = expect(pending).rejects.toThrow("ACPX tool call was cancelled");
+    expect(emitted).toEqual([{ callId: request.callId, operationId: request.tool, input: argumentsValue }]);
+    expect(tools.has(request.callId)).toBe(true);
+    controller.abort();
+    await failure;
+    expect(tools.size).toBe(0);
+  });
+
   it.each(["paperclip_finish", "paperclip_block"])(
     "bounds pending %s calls before reserved handling and resumes admission",
     async (operationId) => {
@@ -1350,6 +1390,7 @@ function loadWaitForTool(input: {
   emitted: unknown[];
   validate?: typeof validatePrpStructuredRunResult;
   emit?: (eventType: string, payload: unknown) => boolean;
+  callIdNamespace?: string;
 }): (call: RunnerToolCall) => Promise<unknown> {
   const source = readFileSync(
     fileURLToPath(new URL("./acpx-runtime-sidecar.ts", import.meta.url)),
@@ -1362,7 +1403,7 @@ function loadWaitForTool(input: {
   const factory = new Function(
     "boundedIdentity", "tools", "turnId", "emit", "PRP_COMPLETION_TOOL_NAME",
     "PRP_BLOCK_TOOL_NAME", "validatePrpStructuredRunResult", "boundedSidecarValue", "record", "MAX_PENDING_TOOLS", "stringifyAcpxSidecarFrame",
-    "resolveCompletionContinuation", "runId", "normalizingTools", "randomUUID",
+    "resolveCompletionContinuation", "runId", "normalizingTools", "randomUUID", "callIdNamespace",
     `return (${functionSource});`,
   );
   return factory(
@@ -1384,6 +1425,7 @@ function loadWaitForTool(input: {
     "test-run",
     new Set<string>(),
     randomUUID,
+    input.callIdNamespace ?? null,
   );
 }
 

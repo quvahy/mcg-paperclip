@@ -15,6 +15,13 @@ async function detectLocalRunnerTarget(): Promise<LocalRunnerTarget> {
   };
   if (target.platform !== "linux") return target;
   target.libc = "unknown";
+  const report = process.report?.getReport() as { header?: { glibcVersionRuntime?: string } } | undefined;
+  const runtimeGlibc = report?.header?.glibcVersionRuntime;
+  if (runtimeGlibc) {
+    target.libc = "glibc";
+    target.glibcVersion = runtimeGlibc;
+    return target;
+  }
   try {
     const stdout = await new Promise<string>((resolve, reject) => {
       execFile("getconf", ["GNU_LIBC_VERSION"], {

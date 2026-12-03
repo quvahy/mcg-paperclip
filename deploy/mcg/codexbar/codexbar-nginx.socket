@@ -1,0 +1,11 @@
+[Unit]
+Description=Unix socket for the CodexBar usage proxy
+
+[Socket]
+ListenStream=/opt/paperclip/codexbar-proxy/usage.sock
+SocketGroup=101
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

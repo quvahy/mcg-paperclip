@@ -1,3 +1,5 @@
+import { heartbeatRunEvents, type Db } from "@paperclipai/db";
+import { and, eq, lt, sql } from "drizzle-orm";
 import type {
   RunPresentationDecision,
   RunPresentationSource,
@@ -184,6 +186,51 @@ export function selectHeartbeatRunFinalAgentMessage(input: {
           ? "pre_semantic_result_recovery_terminal_assistant_message"
           : "latest_non_empty_completed_terminal_assistant_message",
   };
+}
+
+export async function restoreStreamedFinalReply<T extends CompletedFinalAgentMessageCandidate>(
+  db: Pick<Db, "select">,
+  scope: { companyId: string; runId: string },
+  candidate: T | null,
+  rows: ReadonlyArray<{ seq: number; payload: unknown }>,
+): Promise<T | null> {
+  const marker = "…[truncated]";
+  if (!candidate || candidate.channel !== "final" || !candidate.text.endsWith(marker)) {
+    return candidate;
+  }
+  const event = record(record(rows.find((row) => row.seq === candidate.seq)?.payload).prpEvent);
+  const { itemId, turnId, normalizedSessionId, sourceInstanceId } = event;
+  if (event.sourceKind !== "runner" || typeof itemId !== "string" ||
+    typeof turnId !== "string" || typeof normalizedSessionId !== "string" ||
+    typeof sourceInstanceId !== "string") {
+    return candidate;
+  }
+
+  // Use only persisted assistant chunks from the exact final item and attempt.
+  const payload = heartbeatRunEvents.payload;
+  const [stream] = await db.select({
+    text: sql<string | null>`string_agg(${payload} #>> '{prpEvent,payload,text}', '' order by ${heartbeatRunEvents.seq})`,
+  }).from(heartbeatRunEvents).where(and(
+    eq(heartbeatRunEvents.companyId, scope.companyId),
+    eq(heartbeatRunEvents.runId, scope.runId),
+    eq(heartbeatRunEvents.eventType, "item.delta"),
+    lt(heartbeatRunEvents.seq, candidate.seq),
+    sql`${payload} #>> '{prpEvent,itemId}' = ${itemId}`,
+    sql`${payload} #>> '{prpEvent,turnId}' = ${turnId}`,
+    sql`${payload} #>> '{prpEvent,normalizedSessionId}' = ${normalizedSessionId}`,
+    sql`${payload} #>> '{prpEvent,sourceInstanceId}' = ${sourceInstanceId}`,
+    sql`${payload} #>> '{prpEvent,sourceKind}' = 'runner'`,
+    sql`${payload} #>> '{prpEvent,payload,kind}' = 'agentMessage'`,
+  ));
+  const prefix = candidate.text.slice(0, -marker.length);
+  const text = stream?.text;
+  if (!prefix || !text || text.includes(marker)) return candidate;
+  // ACPX may reuse the same item ID for earlier prose in the turn.
+  const start = text.indexOf(prefix);
+  if (start < 0 || text.lastIndexOf(prefix) !== start || text.length <= start + prefix.length) {
+    return candidate;
+  }
+  return { ...candidate, text: text.slice(start) };
 }
 
 function record(value: unknown): Record<string, unknown> {

@@ -21,6 +21,7 @@ use crate::acpx_provider_session::{
     AcpxProviderSessionIdentity, AcpxTurnControlCapabilities, PiThinkingLevel,
 };
 use crate::acpx_sidecar_transport::AcpxSidecarTransportConfig;
+use crate::acpx_turn_dispatch::{read_turn_dispatch_journal, TurnDispatchEvidence};
 #[cfg(test)]
 use crate::durable::QualifiedLaunchArtifact;
 use crate::durable::{
@@ -95,6 +96,44 @@ fn acquire_provider_lifetime_fence(
             "ACPX original provider lifetime remains active; cleanup is not yet proven",
         )
     })
+}
+
+fn goal_is_dormant(projection: &Value) -> bool {
+    projection["schema"] == "paperclip.session_goal.snapshot.v1"
+        && projection["workingNow"].as_bool() == Some(false)
+        && projection
+            .pointer("/goal/workingNow")
+            .is_none_or(|working| working.as_bool() == Some(false))
+        && (projection.get("goal") == Some(&Value::Null)
+            || matches!(
+                projection.pointer("/goal/status").and_then(Value::as_str),
+                Some(
+                    "paused"
+                        | "blocked"
+                        | "limited"
+                        | "usage_limited"
+                        | "budget_limited"
+                        | "complete"
+                )
+            ))
+}
+
+fn turn_start_request(payload: &Value) -> Result<(&str, String), DurableRunnerError> {
+    let text = payload
+        .get("text")
+        .and_then(Value::as_str)
+        .ok_or_else(|| DurableRunnerError::invalid("turn.start payload.text is required"))?;
+    let provider_turn_id = payload
+        .get("turnId")
+        .and_then(Value::as_str)
+        .ok_or_else(|| DurableRunnerError::invalid("turn.start payload.turnId is required"))?
+        .to_owned();
+    if !is_stable_id(&provider_turn_id, DURABLE_STABLE_ID_CHARS) {
+        return Err(DurableRunnerError::invalid(
+            "turn.start payload.turnId is invalid",
+        ));
+    }
+    Ok((text, provider_turn_id))
 }
 
 fn await_provider_lifetime_fence(
@@ -941,6 +980,11 @@ impl AcpxCommandExecutor {
         let unsafe_active = matches!(state.lifecycle.as_str(), "turn_starting" | "turn_active");
         let previous_turn = state.active_turn_id.clone();
         if unsafe_active {
+            if let Some(turn_id) = previous_turn.as_deref() {
+                if self.reopen_after_undispatched_turn_start(turn_id)? {
+                    return Ok(());
+                }
+            }
             self.context.provider_turn_id = None;
             let state = self
                 .state
@@ -994,6 +1038,69 @@ impl AcpxCommandExecutor {
         })?;
         self.session = Some(session);
         self.save_state()
+    }
+
+    /// A turn start that failed without a definite answer (a lost or late
+    /// reply, an exited or frozen sidecar) leaves the prompt's fate unknown:
+    /// resending could duplicate it and continuing could lose it. Once the
+    /// sidecar and provider are proven gone, the sidecar's dispatch journal
+    /// can prove that the prompt never left. Then the session is saved
+    /// reopenable with no active turn, so the run's next `turn.start` sends
+    /// the prompt once. Returns false, changing nothing, without that proof.
+    fn reopen_after_undispatched_turn_start(
+        &mut self,
+        turn_id: &str,
+    ) -> Result<bool, DurableRunnerError> {
+        let session_identity = self
+            .session
+            .as_ref()
+            .map(|session| session.identity().clone());
+        let Some(state) = self.state.as_ref() else {
+            return Ok(false);
+        };
+        let Some(identity) = state.identity.clone() else {
+            return Ok(false);
+        };
+        if (session_identity.is_some() && session_identity.as_ref() != Some(&identity))
+            || state.lifecycle != "turn_starting"
+            || state.active_turn_id.as_deref() != Some(turn_id)
+            || state.provider_exit_unconfirmed
+            || !state.pending_runtime_requests.is_empty()
+            || state.semantic_result.is_some()
+            || !state
+                .pending_events
+                .iter()
+                .all(|event| event.event_type == "session.resumed")
+            || !(state.goal_projection.is_null() || goal_is_dormant(&state.goal_projection))
+        {
+            return Ok(false);
+        }
+        // The saved state still says `turn_starting` until a proof settles it,
+        // so a Runner killed during this wait restores through the same check.
+        self.session = None;
+        let Ok(_provider_lifetime_fence) =
+            await_provider_lifetime_fence(identity.provider_lifetime_fence_candidates)
+        else {
+            return Ok(false);
+        };
+        let runtime_directory = state.descriptor.runtime_directory.clone();
+        if read_turn_dispatch_journal(
+            &runtime_directory,
+            &state.descriptor.normalized_session_id,
+            turn_id,
+        ) != TurnDispatchEvidence::NotDispatched
+        {
+            return Ok(false);
+        }
+        let state = self
+            .state
+            .as_mut()
+            .expect("ACPX state remains available after an undispatched turn start");
+        state.lifecycle = "prepared".to_owned();
+        state.active_turn_id = None;
+        self.context.provider_turn_id = None;
+        self.save_state()?;
+        Ok(true)
     }
 
     fn start_session(&self, recovering: bool) -> Result<AcpxProviderSession, DurableRunnerError> {
@@ -1421,22 +1528,74 @@ impl AcpxCommandExecutor {
     }
 
     fn start_turn(&mut self, payload: &Value) -> Result<CommandExecution, DurableRunnerError> {
-        let text = payload
-            .get("text")
-            .and_then(Value::as_str)
-            .ok_or_else(|| DurableRunnerError::invalid("turn.start payload.text is required"))?;
-        let requested_provider_turn_id = payload
-            .get("turnId")
-            .and_then(Value::as_str)
-            .ok_or_else(|| DurableRunnerError::invalid("turn.start payload.turnId is required"))?;
-        let provider_turn_id = requested_provider_turn_id.to_owned();
-        if !is_stable_id(&provider_turn_id, DURABLE_STABLE_ID_CHARS) {
-            return Err(DurableRunnerError::invalid(
-                "turn.start payload.turnId is invalid",
-            ));
+        turn_start_request(payload)?;
+        let reopenable = self.session.is_none()
+            && self.state.as_ref().is_some_and(|state| {
+                state.identity.is_some()
+                    && !state.provider_exit_unconfirmed
+                    && state.descriptor.run_id == self.context.run_id
+                    && matches!(
+                        state.lifecycle.as_str(),
+                        "prepared" | "suspended" | "session_open"
+                    )
+            });
+        let reopened = if reopenable {
+            Some(self.open_session()?)
+        } else {
+            None
+        };
+        match self.start_turn_in_open_session(payload) {
+            Ok(mut execution) => {
+                if let Some(opened) = reopened {
+                    let mut events = opened.events;
+                    events.append(&mut execution.events);
+                    execution.events = events;
+                }
+                Ok(execution)
+            }
+            Err(error) => {
+                if let Some(opened) = reopened {
+                    self.retain_reopened_session_events(opened.events)?;
+                }
+                Err(error)
+            }
         }
+    }
+
+    fn retain_reopened_session_events(
+        &mut self,
+        events: Vec<(String, EventPriority, Value)>,
+    ) -> Result<(), DurableRunnerError> {
+        let state = self
+            .state
+            .as_mut()
+            .ok_or_else(|| DurableRunnerError::invalid("ACPX provider is not prepared"))?;
+        for (event_type, priority, payload) in events {
+            state.push(NormalizedProviderEvent {
+                event_type,
+                priority,
+                payload,
+            })?;
+        }
+        self.save_state()
+    }
+
+    fn start_turn_in_open_session(
+        &mut self,
+        payload: &Value,
+    ) -> Result<CommandExecution, DurableRunnerError> {
+        let (text, provider_turn_id) = turn_start_request(payload)?;
         if self.session.is_none() {
-            return Err(DurableRunnerError::invalid("ACPX session is not open"));
+            let message = "ACPX session is not open";
+            return Err(
+                if self.state.as_ref().is_some_and(|state| {
+                    state.lifecycle == "closed" && state.descriptor.run_id == self.context.run_id
+                }) {
+                    DurableRunnerError::provider_session_closed(message)
+                } else {
+                    DurableRunnerError::invalid(message)
+                },
+            );
         }
         let (provider_process_will_be_replaced, previous_process_id) = self
             .session
@@ -1473,6 +1632,11 @@ impl AcpxCommandExecutor {
             .expect("ACPX session exists before turn start")
             .start_turn(&provider_turn_id, text, &working_directory)
         {
+            if self.reopen_after_undispatched_turn_start(&provider_turn_id)? {
+                return Err(DurableRunnerError::invalid(format!(
+                    "ACPX turn start failed before its prompt reached the provider: {error}"
+                )));
+            }
             let state = self
                 .state
                 .as_mut()
@@ -1482,7 +1646,7 @@ impl AcpxCommandExecutor {
             self.context.provider_turn_id = None;
             self.session = None;
             self.save_state()?;
-            return Err(DurableRunnerError::invalid(format!(
+            return Err(DurableRunnerError::provider_session_closed(format!(
                 "ACPX turn start failed closed: {error}"
             )));
         }
@@ -4606,6 +4770,43 @@ mod tests {
         .expect("parse suspended ACPX state");
         assert_eq!(suspended.lifecycle, "suspended");
         assert!(!suspended.provider_exit_unconfirmed);
+        use crate::acpx_turn_dispatch::turn_dispatch_journal_name;
+        use crate::generated_acpx_sidecar_contract::GENERATED_ACPX_TURN_DISPATCH_SCHEMA;
+        let received = json!({
+            "schema": GENERATED_ACPX_TURN_DISPATCH_SCHEMA,
+            "turnId": "turn-1",
+            "phase": "received",
+        });
+        let dispatched = json!({
+            "schema": GENERATED_ACPX_TURN_DISPATCH_SCHEMA,
+            "turnId": "turn-1",
+            "phase": "dispatched",
+        });
+        let journal = directory.join(turn_dispatch_journal_name(
+            &suspended.descriptor.normalized_session_id,
+        ));
+        for (contents, expected) in [
+            (format!("{received}\n"), "prepared"),
+            (format!("{received}\n{dispatched}\n"), "closed"),
+        ] {
+            write_artifact(&journal, contents.as_bytes(), false);
+            let mut interrupted = suspended.clone();
+            interrupted.descriptor.runtime_directory = directory.clone();
+            interrupted.lifecycle = "turn_starting".to_owned();
+            interrupted.active_turn_id = Some("turn-1".to_owned());
+            executor.state = Some(interrupted);
+            executor.restore_session_if_needed().unwrap();
+            let checkpoint = executor.state.as_ref().unwrap();
+            assert_eq!(checkpoint.lifecycle, expected);
+            assert!(checkpoint.active_turn_id.is_none());
+            assert!(executor.session.is_none());
+            if expected == "closed" {
+                let error = executor
+                    .start_turn(&json!({"text":"fixture","turnId":"turn-2"}))
+                    .unwrap_err();
+                assert_eq!(error.classification(), Some("provider_session_closed"));
+            }
+        }
         fs::remove_dir_all(directory).unwrap();
     }
 

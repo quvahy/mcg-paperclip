@@ -56,6 +56,20 @@ describe("local disk storage provider", () => {
     expect(await readStreamToBuffer((await service.getObject("company-1", stored.objectKey)).stream)).toEqual(bytes);
   });
 
+  it.each(["КП..версия.xlsx", "..xlsx", "___..pdf"])("round-trips generated keys for %s without dot sequences", async originalFilename => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-storage-"));
+    tempRoots.push(root);
+    const service = createStorageService(createLocalDiskStorageProvider(root));
+    const content = Buffer.from("attachment bytes");
+    const stored = await service.putFile({
+      companyId: "company-1", namespace: "issues/..draft", originalFilename,
+      contentType: "application/octet-stream", body: content,
+    });
+    expect(stored.objectKey).not.toContain("..");
+    expect(stored.originalFilename).toBe(originalFilename);
+    expect(await readStreamToBuffer((await service.getObject("company-1", stored.objectKey)).stream)).toEqual(content);
+  });
+
   it("removes partial local uploads when their source fails", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-storage-"));
     tempRoots.push(root);

@@ -1,0 +1,5 @@
+FROM mcg-seafile-mcp:f8c501a
+USER root
+COPY patch-file-server-origin.py /app/patch-file-server-origin.py
+RUN python /app/patch-file-server-origin.py /usr/local/lib/python3.13/site-packages/seafile_mcp/_http.py
+USER seafile

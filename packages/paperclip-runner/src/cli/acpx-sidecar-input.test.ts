@@ -1,11 +1,61 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import {
   acpxBootstrapBlockedError,
   acpxSidecarErrorCode,
   enqueueAcpxSidecarInput,
   recordAcpxBootstrapFailure,
+  recordAcpxSessionOpenError,
 } from "./acpx-sidecar-input.js";
+
+describe("ACPX session diagnostics", () => {
+  const roots: string[] = [];
+  afterEach(async () => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+    await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })));
+  });
+
+  async function diagnosticPath() {
+    const root = await mkdtemp(join(tmpdir(), "paperclip-acpx-diagnostic-"));
+    roots.push(root);
+    vi.stubEnv("PAPERCLIP_HOME", root);
+    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "test-instance");
+    const directory = join(root, "instances", "test-instance", "runtime", "paperclip-runner");
+    await mkdir(directory, { recursive: true });
+    return join(directory, "acpx-session-errors.ndjson");
+  }
+
+  it("retains the failure category and redacts credentials in a private append-only log", async () => {
+    const file = await diagnosticPath();
+    const cause = Object.assign(new Error("sk-ant-private-fixture"), {
+      code: "ACPX_SESSION_ENSURE_FAILED", stderrSummary: "Bearer private-stderr",
+    });
+    const failure = new Error("Bearer private-message", { cause });
+    recordAcpxSessionOpenError("session-1", failure);
+    recordAcpxSessionOpenError("session-2", failure);
+    const contents = await readFile(file, "utf8");
+    const rows = contents.trim().split("\n").map(line => JSON.parse(line));
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ sessionId: "session-1", code: "ACPX_SESSION_ENSURE_FAILED" });
+    expect(contents).not.toMatch(/private-fixture|private-stderr|private-message/);
+    expect((await stat(file)).mode & 0o777).toBe(0o600);
+  });
+
+  it("does not follow a log symlink or prevent the original command error from being returned", async () => {
+    const file = await diagnosticPath();
+    const target = join(roots[0], "protected.txt");
+    await writeFile(target, "unchanged");
+    await symlink(target, file);
+    const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    expect(() => recordAcpxSessionOpenError("session", new Error("original failure"))).not.toThrow();
+    expect(await readFile(target, "utf8")).toBe("unchanged");
+    expect(stderr).toHaveBeenCalledOnce();
+  });
+});
 
 describe("ACPX sidecar input sequencing", () => {
   it("classifies a retired tool callback without copying provider text into its identity", () => {

@@ -10,8 +10,9 @@ function sanitizeSegment(value: string): string {
   const cleaned = value
     .trim()
     .replace(/[^a-zA-Z0-9._-]+/g, "_")
+    .replace(/\.{2,}/g, "_")
     .replace(/_{2,}/g, "_")
-    .replace(/^_+|_+$/g, "");
+    .replace(/^[._]+|[._]+$/g, "");
   if (!cleaned) return "file";
   return cleaned.slice(0, MAX_SEGMENT_LENGTH);
 }

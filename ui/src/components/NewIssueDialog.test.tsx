@@ -55,6 +55,7 @@ const mockIssuesApi = vi.hoisted(() => ({
   get: vi.fn(),
   list: vi.fn(),
   create: vi.fn(),
+  update: vi.fn(),
   upsertDocument: vi.fn(),
   uploadAttachment: vi.fn(),
 }));
@@ -375,6 +376,7 @@ describe("NewIssueDialog", () => {
     toastState.pushToast.mockReset();
     navigateMock.mockReset();
     mockIssuesApi.create.mockReset();
+    mockIssuesApi.update.mockReset();
     mockIssuesApi.list.mockReset().mockResolvedValue([]);
     mockIssuesApi.upsertDocument.mockReset();
     mockIssuesApi.uploadAttachment.mockReset();
@@ -479,6 +481,40 @@ describe("NewIssueDialog", () => {
     await waitForAssertion(() => expect(mockIssuesApi.create).toHaveBeenCalled());
     expect(mockIssuesApi.create.mock.calls[0][1].projectId).toBeUndefined();
     expect(getLastProjectId("company-1")).toBe("");
+    act(() => root.unmount());
+  });
+
+  it.each(["uploaded", "failed"])("starts an assigned task only after staged files are saved (%s)", async (outcome) => {
+    mockAgentsApi.list.mockResolvedValue(defaultAgents);
+    dialogState.newIssueDefaults = { assigneeAgentId: "ceo" };
+    mockIssuesApi.create.mockResolvedValue({ id: "issue-2", companyId: "company-1", identifier: "PAP-2", status: "backlog", statusVersion: 0 });
+    mockIssuesApi.update.mockResolvedValue({ id: "issue-2", companyId: "company-1", identifier: "PAP-2", status: "todo" });
+    let finishUpload!: () => void;
+    mockIssuesApi.uploadAttachment.mockImplementation(() => new Promise<void>((resolve, reject) => {
+      finishUpload = () => outcome === "uploaded" ? resolve() : reject(new Error("upload failed"));
+    }));
+
+    const { root } = renderDialog(container);
+    await waitForAssertion(() => expect(container.querySelector('[data-testid="task-chat-composer-assignee-label"]')?.textContent).toBe("CEO"));
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const file = new File(["contents"], "spec.xlsx");
+    Object.defineProperty(input, "files", { value: [file], configurable: true });
+    act(() => { input.dispatchEvent(new Event("change", { bubbles: true })); });
+    await typeTextareaValue(container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Describe a task…"]')!, "Calculate from the attachment");
+    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Create task"]')!.click());
+
+    await waitForAssertion(() => expect(mockIssuesApi.uploadAttachment).toHaveBeenCalledWith("company-1", "issue-2", file));
+    expect(mockIssuesApi.create).toHaveBeenCalledWith("company-1", expect.objectContaining({ status: "backlog", assigneeAgentId: "ceo" }));
+    expect(mockIssuesApi.update).not.toHaveBeenCalled();
+    await act(async () => finishUpload());
+    await waitForAssertion(() => expect(dialogState.closeNewIssue).toHaveBeenCalled());
+
+    if (outcome === "uploaded") {
+      expect(mockIssuesApi.update).toHaveBeenCalledExactlyOnceWith("issue-2", { status: "todo", expectedStatusVersion: 0 });
+    } else {
+      expect(mockIssuesApi.update).not.toHaveBeenCalled();
+      expect(toastState.pushToast).toHaveBeenCalledWith(expect.objectContaining({ tone: "warn", body: expect.stringContaining("Backlog") }));
+    }
     act(() => root.unmount());
   });
 

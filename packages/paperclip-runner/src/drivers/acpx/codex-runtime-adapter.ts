@@ -35,6 +35,7 @@ import { AcpxApprovalRequiredError, decideAcpxPermission } from "./permission-po
 import { ACPX_CAPABILITY_PROFILES } from "./capability-profiles.js";
 import { admitCursorInstructions, createCursorInstructionAdmission } from "./cursor-instructions.js";
 import { createAcpxModeBinding } from "./provider-mode.js";
+import { isAcpPromptRequest, type AcpxTurnDispatchJournal } from "./turn-dispatch-journal.js";
 import { assertCopilotPromptPolicy, createCopilotProtocolGuard } from "./copilot-policy.js";
 
 const VERIFIED_COMMAND_SENTINEL = "paperclip-verified-acpx-command";
@@ -102,6 +103,8 @@ interface AcpxRuntimeExtensionBoundary {
   active: AcpxRuntimeExtensionTurn | null;
   sessionIds: Set<string>;
   steering: AcpxRuntimeSteeringCapability | null;
+  /** The started turn whose first session/prompt request is not yet written. */
+  promptDispatch: { turn: AcpxRuntimeExtensionTurn; journal: AcpxTurnDispatchJournal } | null;
 }
 
 export class AcpxProviderProcessLostError extends Error {
@@ -288,7 +291,7 @@ export async function openQualifiedAcpxRuntime(
   const extensionRequests = new Set(extensionProfile.extensionRequests);
   const extensionNotifications = new Set(extensionProfile.extensionNotifications);
   const extensionBoundary: AcpxRuntimeExtensionBoundary = {
-    active: null, sessionIds: new Set(), steering: null,
+    active: null, sessionIds: new Set(), steering: null, promptDispatch: null,
   };
   const ownsExtensionTurn = (active: AcpxRuntimeExtensionTurn, params: Record<string, unknown>): boolean =>
     extensionBoundary.active === active && !active.signal.aborted
@@ -479,7 +482,22 @@ export async function openQualifiedAcpxRuntime(
       );
     },
   };
-  const runtime = createRuntime(runtimeOptions) as GoalAwareAcpRuntime;
+  const admissionGuardFactory = runtimeOptions.protocolGuardFactory;
+  const runtime = createRuntime({
+    ...runtimeOptions,
+    protocolGuardFactory: () => {
+      const admit = admissionGuardFactory?.();
+      return (direction, message) => {
+        admit?.(direction, message);
+        const dispatch = extensionBoundary.promptDispatch;
+        // A guard failure aborts the write in the pinned ACPX transport.
+        if (direction === "outbound" && dispatch && dispatch.turn === extensionBoundary.active && isAcpPromptRequest(message)) {
+          dispatch.journal.markDispatched();
+          extensionBoundary.promptDispatch = null;
+        }
+      };
+    },
+  }) as GoalAwareAcpRuntime;
   admissionCleanup = new RuntimeAdmissionCleanup(
     runtime,
     children,
@@ -1446,6 +1464,8 @@ function runtimePort(
       if (providerProcessLost) throw new AcpxProviderProcessLostError();
       assertPromptPolicy?.(input.text);
       if (extensionBoundary.active) throw new Error("ACPX runtime already has an active turn");
+      // Record the turn before any provider work can send its prompt.
+      const dispatchJournal = input.dispatchJournal?.markReceived() ? input.dispatchJournal : null;
       const approval = new AbortController();
       const controller = new AbortController();
       const providerDeath = new AbortController();
@@ -1456,6 +1476,7 @@ function runtimePort(
         onRequest: input.onExtensionRequest, onNotification: input.onExtensionNotification,
       };
       extensionBoundary.active = extensionTurn;
+      extensionBoundary.promptDispatch = dispatchJournal ? { turn: extensionTurn, journal: dispatchJournal } : null;
       // A guardian can outlive the provider while ACP awaits a callback.
       // Native exit or a typed ACP agent disconnect retires this turn; losing
       // the controller connection must preserve deliverable input instead.
@@ -1477,6 +1498,7 @@ function runtimePort(
         stopWatchingProviderExit();
         controller.abort(new Error("ACPX extension turn expired"));
         if (extensionBoundary.active === extensionTurn) extensionBoundary.active = null;
+        if (extensionBoundary.promptDispatch?.turn === extensionTurn) extensionBoundary.promptDispatch = null;
       };
       permissionBoundary.hasAdmittedTurn = true;
       permissionBoundary.active = approval;

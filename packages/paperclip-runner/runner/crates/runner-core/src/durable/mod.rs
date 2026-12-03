@@ -38,11 +38,19 @@ pub fn redact_diagnostic_text(input: &str) -> String {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DurableRunnerError(String);
+pub struct DurableRunnerError(String, Option<&'static str>);
 
 impl DurableRunnerError {
     pub fn invalid(message: impl Into<String>) -> Self {
-        Self(message.into())
+        Self(message.into(), None)
+    }
+
+    pub(crate) fn provider_session_closed(message: impl Into<String>) -> Self {
+        Self(message.into(), Some("provider_session_closed"))
+    }
+
+    pub(crate) fn classification(&self) -> Option<&'static str> {
+        self.1
     }
 }
 

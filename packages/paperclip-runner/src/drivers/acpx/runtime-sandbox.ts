@@ -610,7 +610,7 @@ async function validateProviderPolicy(policy: AcpxProviderRuntimePolicy | undefi
     }));
   };
   const systemInstructions = policy?.systemInstructions ?? "";
-  if (typeof systemInstructions !== "string" || systemInstructions.includes("\0") || Buffer.byteLength(systemInstructions) > 32 * 1024) throw new Error("Provider runtime instructions exceed their bounded size");
+  if (typeof systemInstructions !== "string" || systemInstructions.includes("\0")) throw new Error("Provider runtime instructions exceed their bounded size");
   return {
     readOnly: policy?.readOnly ?? true,
     readRoots: await paths(policy?.readRoots, true),

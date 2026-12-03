@@ -10,9 +10,7 @@ beforeEach(() => {
   probe.execFile.mockReset();
   Object.defineProperty(process, "platform", { ...platform, value: "linux" });
   Object.defineProperty(process, "arch", { ...architecture, value: "x64" });
-  vi.spyOn(process.report, "getReport").mockImplementation(() => {
-    throw new Error("Diagnostic reports must not be used for platform detection");
-  });
+  vi.spyOn(process.report, "getReport").mockReturnValue({});
 });
 
 afterEach(() => {
@@ -28,6 +26,19 @@ function reply(stdout: string, error: Error | null = null) {
 }
 
 describe("local runner platform probe", () => {
+  it.each(["2.38", "2.39", "2.41"])("uses Node's measured glibc %s without running getconf", async version => {
+    vi.mocked(process.report.getReport).mockReturnValue({
+      header: { glibcVersionRuntime: version }, environmentVariables: { PRIVATE_SECRET: "report-private-canary" },
+    });
+    const module = await import("../lib/agent-runner-platform.js");
+    expect(module.localAgentRunnerTarget()).toEqual({
+      driver: "local", platform: "linux", architecture: "x64", libc: "glibc", glibcVersion: version,
+    });
+    expect(probe.execFile).not.toHaveBeenCalled();
+    expect(JSON.stringify(module.localAgentRunnerTarget())).not.toContain("report-private-canary");
+    expect(process.report.getReport).toHaveBeenCalledOnce();
+  });
+
   it.each([
     ["glibc 2.38\n", "2.38", false],
     ["glibc 2.39\n", "2.39", true],
@@ -41,7 +52,7 @@ describe("local runner platform probe", () => {
       libc: "glibc", glibcVersion: version,
     });
     expect(module.localPaperclipRunnerSupported()).toBe(supported);
-    expect(process.report.getReport).not.toHaveBeenCalled();
+    expect(process.report.getReport).toHaveBeenCalledOnce();
   });
 
   it("probes once before discovery, with a bounded asynchronous command", async () => {
@@ -88,5 +99,6 @@ describe("local runner platform probe", () => {
     const module = await import("../lib/agent-runner-platform.js");
     expect(module.localAgentRunnerTarget()).toEqual({ driver: "local", platform: value, architecture: "x64" });
     expect(probe.execFile).not.toHaveBeenCalled();
+    expect(process.report.getReport).not.toHaveBeenCalled();
   });
 });

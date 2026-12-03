@@ -490,17 +490,20 @@ async function mapNotificationBody(state: CodexSessionState, notification: Codex
       const channel = itemId
         ? (state.itemChannels.get(itemId) ?? channelForStartedItem(state, item))
         : channelForStartedItem(state, item);
-      state.emit(
-        "item.completed",
-        boundedPayload({
-          kind: text(item.type, "unknown"),
-          channel,
-          providerPhase: text(item.phase) || undefined,
-          text: itemText(item),
-          item,
-        }),
-        { turnId, itemId },
-      );
+      const finalText = channel === "final" && text(item.type) === "agentMessage"
+        ? redactCodexDiagnostic(itemText(item))
+        : null;
+      const retainFinal = finalText !== null &&
+        Buffer.byteLength(JSON.stringify(finalText)) <= 960 * 1024;
+      const payload = boundedPayload({
+        kind: text(item.type, "unknown"),
+        channel,
+        providerPhase: text(item.phase) || undefined,
+        text: retainFinal ? undefined : itemText(item),
+        item: retainFinal ? { ...item, text: undefined } : item,
+      });
+      if (retainFinal) payload.text = finalText;
+      state.emit("item.completed", payload, { turnId, itemId });
       if (text(item.type) === "agentMessage") {
         for (const reference of paperclipWorkspaceFileReferencesFromText(
           state.opened.context.workingDirectory,

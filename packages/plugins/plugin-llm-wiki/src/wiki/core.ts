@@ -1707,6 +1707,65 @@ async function filterReadableRows<T>(
   return checks.filter((row): row is T => row != null);
 }
 
+const wikiToolRootPages = new Set(["index.md", "log.md", "WIKI.md", "AGENTS.md", "IDEA.md"]);
+const isWikiFilename = (value: string) => /^[^/\\]+\.md$/u.test(value);
+
+export async function readScopedWikiToolPage(ctx: PluginContext, input: {
+  companyId: string;
+  wikiId: string;
+  space: Pick<WikiSpace, "slug" | "pathPrefix">;
+  path: unknown;
+  misplacedFilename?: unknown;
+}): Promise<ToolResult> {
+  const { companyId, wikiId, space } = input;
+  const candidate = typeof input.path === "string" ? input.path.trim() : "";
+  const misplaced = typeof input.misplacedFilename === "string" ? input.misplacedFilename.trim() : "";
+  const requested = candidate || (isWikiFilename(misplaced) ? misplaced : "");
+  const reply = (status: string, content: string, paths?: string[]) => ({
+    content,
+    data: { status, ...(paths ? { paths } : {}) },
+  });
+  if (!requested) return reply("input_required", "Передай path из wiki_search, например wiki/index.md.");
+
+  const bareFilename = isWikiFilename(requested) && !wikiToolRootPages.has(requested);
+  let path = assertPagePath(bareFilename ? "wiki/" + requested : requested);
+  const read = (page: string) => ctx.localFolders.readText(companyId, WIKI_ROOT_FOLDER_KEY, spaceRelativePath(space, page));
+  const missing = (error: unknown) => error instanceof Error &&
+    ((error as NodeJS.ErrnoException).code === "ENOENT" || error.message.includes("ENOENT:"));
+  let contents: string | undefined;
+  if (!bareFilename) {
+    try {
+      contents = await read(path);
+    } catch (error) {
+      if (!missing(error)) throw error;
+    }
+  }
+  if (contents === undefined) {
+    const filename = path.startsWith("wiki/") ? path.slice(5) : "";
+    if (!isWikiFilename(filename)) return reply("not_found", "Страница не найдена. Передай точный path из wiki_search.");
+    const listing = await ctx.localFolders.list(companyId, WIKI_ROOT_FOLDER_KEY, {
+      relativePath: spaceRelativePath(space, "wiki"),
+      recursive: true,
+      maxEntries: LOCAL_BROWSE_FILE_LIMIT,
+    });
+    const matches = listing.entries.filter((entry) => entry.kind === "file" && entry.name === filename)
+      .map((entry) => logicalPathFromSpacePath(space, entry.path))
+      .filter((entry) => entry.startsWith("wiki/"));
+    if (listing.truncated || matches.length > 1) {
+      return reply("path_required", "Укажи полный path страницы из wiki_search.", matches);
+    }
+    if (matches.length === 0) return reply("not_found", "Страница не найдена. Передай точный path из wiki_search.");
+    path = assertPagePath(matches[0]);
+    try {
+      contents = await read(path);
+    } catch (error) {
+      if (!missing(error)) throw error;
+      return reply("not_found", "Страница больше не доступна. Обнови результаты wiki_search.");
+    }
+  }
+  return { content: contents, data: { content: contents, companyId, wikiId, spaceSlug: space.slug, path, hash: contentHash(contents) } };
+}
+
 async function listLocalFiles(ctx: PluginContext, input: { companyId: string; space: Pick<WikiSpace, "pathPrefix">; relativePath: "wiki" | "raw" }): Promise<PluginLocalFolderEntry[]> {
   try {
     const relativePath = spaceRelativePath(input.space, input.relativePath);
@@ -4059,15 +4118,79 @@ export async function fileQueryAnswerAsPage(ctx: PluginContext, input: FileQuery
 export async function registerWikiTools(ctx: PluginContext) {
   ctx.tools.register("wiki_search", {
     displayName: "Search Wiki",
-    description: "Search indexed wiki page and source metadata.",
+    description: "Hybrid semantic and full-text search across indexed wiki content, with metadata fallback.",
     parametersSchema: ctx.manifest.tools?.find((tool) => tool.name === "wiki_search")?.parametersSchema ?? { type: "object" },
-  }, async (params: unknown): Promise<ToolResult> => {
+  }, async (params: unknown, runContext): Promise<ToolResult> => {
     const input = params as ToolParams;
-    const companyId = requireString(input.companyId, "companyId");
-    const wikiId = normalizeWikiId(input.wikiId);
-    const space = await resolveSpace(ctx, { companyId, wikiId, spaceSlug: input.spaceSlug as string | null | undefined });
+    const companyId = runContext.companyId;
+    const wikiId = DEFAULT_WIKI_ID;
+    const space = await resolveSpace(ctx, { companyId, wikiId, spaceSlug: DEFAULT_SPACE_SLUG });
     const query = requireString(input.query, "query");
     const limit = normalizeLimit(input.limit, 20, 50);
+    const meilisearchUrl = process.env.MEILISEARCH_URL?.replace(/\/+$/, "");
+    if (meilisearchUrl) {
+      try {
+        const index = encodeURIComponent(process.env.MEILISEARCH_INDEX ?? "mcg-wiki");
+        const embedder = process.env.MEILISEARCH_EMBEDDER ?? "multilingual";
+        const apiKey = process.env.MEILISEARCH_API_KEY;
+        const semanticRatio = /(?:ГОСТ|СанПиН|СП\s*\d|ФЗ|№|\d{2,}(?:\.\d+){1,})/iu.test(query) ? 0.2 : 0.55;
+        const response = await fetch(`${meilisearchUrl}/indexes/${index}/search`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+          },
+          body: JSON.stringify({
+            q: query,
+            limit,
+            filter: [
+              `companyId = ${JSON.stringify(companyId)}`,
+              `wikiId = ${JSON.stringify(wikiId)}`,
+              `spaceSlug = ${JSON.stringify(space.slug)}`,
+            ],
+            hybrid: { embedder, semanticRatio },
+            attributesToRetrieve: ["path", "title", "heading", "lineStart", "lineEnd", "contentHash"],
+            attributesToCrop: ["content"],
+            cropLength: 80,
+            showRankingScore: true,
+          }),
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${(await response.text()).slice(0, 500)}`);
+        const payload = await response.json() as {
+          hits?: Array<{
+            path: string;
+            title?: string;
+            heading?: string;
+            lineStart?: number;
+            lineEnd?: number;
+            contentHash?: string;
+            _rankingScore?: number;
+            _formatted?: { content?: string };
+          }>;
+        };
+        const hits = payload.hits ?? [];
+        return {
+          content: hits.length
+            ? hits.map((hit) => [
+                `page: ${hit.path}${hit.title ? ` - ${hit.title}` : ""}`,
+                hit.heading ? `section: ${hit.heading}` : null,
+                hit.lineStart ? `lines: ${hit.lineStart}-${hit.lineEnd ?? hit.lineStart}` : null,
+                hit._formatted?.content ? `excerpt: ${hit._formatted.content}` : null,
+              ].filter((line): line is string => line !== null).join("\n")).join("\n\n")
+            : "No wiki matches found.",
+          data: { companyId, wikiId, spaceSlug: space.slug, query, engine: "meilisearch-hybrid", results: hits },
+        };
+      } catch (error) {
+        ctx.logger.warn("LLM Wiki hybrid search failed; falling back to metadata search", {
+          companyId,
+          wikiId,
+          spaceSlug: space.slug,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
     const rows = await ctx.db.query<{ kind: string; path: string; title: string | null; match_text: string | null }>(
       `SELECT 'page' AS kind, path, title, page_type AS match_text
          FROM ${tableName(ctx.db.namespace, "wiki_pages")}
@@ -4082,7 +4205,7 @@ export async function registerWikiTools(ctx: PluginContext) {
     );
     return {
       content: rows.length ? rows.map((row) => `${row.kind}: ${row.path}${row.title ? ` - ${row.title}` : ""}`).join("\n") : "No wiki matches found.",
-      data: { companyId, wikiId, spaceSlug: space.slug, query, results: rows },
+      data: { companyId, wikiId, spaceSlug: space.slug, query, engine: "metadata-fallback", results: rows },
     };
   });
 
@@ -4090,14 +4213,12 @@ export async function registerWikiTools(ctx: PluginContext) {
     displayName: "Read Wiki Page",
     description: "Read a markdown wiki page from the configured local wiki root.",
     parametersSchema: ctx.manifest.tools?.find((tool) => tool.name === "wiki_read_page")?.parametersSchema ?? { type: "object" },
-  }, async (params: unknown): Promise<ToolResult> => {
+  }, async (params: unknown, runContext): Promise<ToolResult> => {
     const input = params as ToolParams;
-    const companyId = requireString(input.companyId, "companyId");
-    const wikiId = normalizeWikiId(input.wikiId);
-    const space = await resolveSpace(ctx, { companyId, wikiId, spaceSlug: input.spaceSlug as string | null | undefined });
-    const path = assertPagePath(requireString(input.path, "path"));
-    const contents = await ctx.localFolders.readText(companyId, WIKI_ROOT_FOLDER_KEY, spaceRelativePath(space, path));
-    return { content: contents, data: { companyId, wikiId, spaceSlug: space.slug, path, hash: contentHash(contents) } };
+    const companyId = runContext.companyId;
+    const wikiId = DEFAULT_WIKI_ID;
+    const space = await resolveSpace(ctx, { companyId, wikiId, spaceSlug: DEFAULT_SPACE_SLUG });
+    return readScopedWikiToolPage(ctx, { companyId, wikiId, space, path: input.path, misplacedFilename: input.wikiId });
   });
 
   ctx.tools.register("wiki_write_page", {

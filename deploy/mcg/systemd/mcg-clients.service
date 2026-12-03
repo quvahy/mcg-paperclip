@@ -1,0 +1,14 @@
+[Unit]
+Description=Seafile client library as one shared filesystem
+Requires=docker.service mcg-shared-root.service
+After=docker.service mcg-shared-root.service network-online.target
+Wants=network-online.target
+[Service]
+Type=notify
+ExecStart=/usr/bin/rclone mount clients: /mnt/mcg-shared/clients --config /etc/mcg-clients/rclone.conf --allow-other --uid 1000 --gid 982 --file-perms 0660 --dir-perms 0770 --vfs-cache-mode off --buffer-size 1M --dir-cache-time 2s --attr-timeout 1s --log-level ERROR
+ExecStop=/usr/bin/fusermount3 -uz /mnt/mcg-shared/clients
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=60
+[Install]
+WantedBy=multi-user.target

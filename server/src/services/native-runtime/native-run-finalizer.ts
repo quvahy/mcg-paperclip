@@ -73,6 +73,7 @@ import {
   readAcceptedTaskContinuationSummary,
   readCompletedAssistantMessageCandidate,
   resolveHeartbeatRunResponse,
+  restoreStreamedFinalReply,
   selectHeartbeatRunFinalAgentMessage,
 } from "../heartbeat-run-summary.js";
 import { resolveChatRunPresentationAuthorizationReason } from "../chat-run-publications.js";
@@ -1019,12 +1020,15 @@ export async function repairCommittedNativeChatResponse(
             sql`${heartbeatRunEvents.payload} #>> '{prpEvent,payload,kind}' = 'agentMessage'`,
             sql`${heartbeatRunEvents.payload} #>> '{prpEvent,payload,channel}' = 'final'`,
           )).orderBy(desc(heartbeatRunEvents.seq)).limit(200);
-        const finalAgentMessage = selectHeartbeatRunFinalAgentMessage({
+        const selectedFinalAgentMessage = selectHeartbeatRunFinalAgentMessage({
           candidates: rows.flatMap((row) => {
             const candidate = readCompletedAssistantMessageCandidate({ seq: row.seq, prpEvent: record(row.payload).prpEvent });
             return candidate ? [candidate] : [];
           }),
         });
+        const finalAgentMessage = await restoreStreamedFinalReply(
+          tx, { companyId: input.companyId, runId: run.id }, selectedFinalAgentMessage, rows,
+        );
         if (!finalAgentMessage) return false;
         const comments = await tx.select({ id: issueComments.id, body: issueComments.body, presentation: issueComments.presentation })
           .from(issueComments).where(and(

@@ -105,6 +105,7 @@ import {
   findHeartbeatRunCompletionComment,
   hasAcceptedSemanticResult,
   readCompletedAssistantMessageCandidate,
+  restoreStreamedFinalReply,
   selectHeartbeatRunFinalAgentMessage,
   type RunPresentationDecision,
 } from "../heartbeat-run-summary.js";
@@ -2278,10 +2279,11 @@ export function createHeartbeatLifecycle(db: Db, dependencies: HeartbeatLifecycl
               "semantic_result_missing",
           )?.seq ?? null,
       );
-    return selectHeartbeatRunFinalAgentMessage({
+    const selected = selectHeartbeatRunFinalAgentMessage({
       candidates,
       semanticResultRecoveryAfterSeq: recoveryBoundary,
     });
+    return restoreStreamedFinalReply(db, { companyId, runId }, selected, rows);
   }
 
   async function refreshContinuationSummaryForRun(

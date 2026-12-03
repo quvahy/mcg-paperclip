@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { captureDirectorySnapshot, directorySnapshotSha256, serializeDirectorySnapshot } from "@paperclipai/adapter-utils/workspace-restore-merge";
 import type { AdapterExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
-import { agents, companies, createDb, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS, environmentLeases, executionWorkspaces, executionWorkspaceRepositoryAccess, heartbeatRuns, issues, issueAccessGrants, plugins, projects, projectWorkspaces, type Db } from "@paperclipai/db";
+import { agents, agentTaskSessions, companies, createDb, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS, environmentLeases, executionWorkspaces, executionWorkspaceRepositoryAccess, heartbeatRuns, nativeRunFinalizations, issues, issueAccessGrants, plugins, projects, projectWorkspaces, type Db } from "@paperclipai/db";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "../../__tests__/helpers/embedded-postgres.js";
@@ -277,6 +277,93 @@ describe.skipIf(!support.supported)("heartbeat workspace preparation boundary", 
     expect(await readFile(join(source, "README.md"), "utf8")).toBe("source content\n");
     expect((await readIssue(issue.id)).executionWorkspaceId).toBe(prepared.persistedExecutionWorkspace!.id);
   });
+
+  it.each(["empty", "admission after lease release", "contains work", "success", "operator selection"] as const)(
+    "reopens a repository-free task after a fresh ACP retry (%s)", async (outcome) => {
+      const { input, issue, run } = await fixture();
+      const svc = executionWorkspaceService(db);
+      // This task has files, but its project has no Git workspace configured.
+      input.task.issueRef = { ...issue, projectWorkspaceId: null };
+      await db.update(issues).set({ projectWorkspaceId: null }).where(eq(issues.id, issue.id));
+      const dir = await mkdtemp(join(home, "shared-task-"));
+      await writeFile(join(dir, "order_state.json"), "saved order");
+      const original = (await svc.create({ companyId: issue.companyId, sourceIssueId: issue.id,
+        mode: "shared_workspace", strategyType: "project_primary", name: "Original task", cwd: dir, providerType: "local_fs" }))!;
+      await svc.bindTaskWorkspace(issue.companyId, issue.id, original.id, { executionWorkspacePreference: "reuse_existing",
+        executionWorkspaceSettings: { mode: "shared_workspace" } });
+      const beforeRetry = await readIssue(issue.id);
+      await db.update(heartbeatRuns).set({ status: "failed", finishedAt: new Date() }).where(eq(heartbeatRuns.id, run.id));
+      const [retry] = await db.insert(heartbeatRuns).values({ companyId: issue.companyId, agentId: input.agent.id,
+        issueId: issue.id, nativeIssueId: issue.id, status: "running", runtimeMode: "native" }).returning();
+      input.run = retry;
+      input.task.issueRef = { ...beforeRetry, executionWorkspaceId: null, executionWorkspacePreference: "create_new" };
+      input.task.freshWorkspace = { mode: "fresh_isolated_workspace", retryIntentId: retry.id, sourceRunId: run.id, retainedSourceIds: [] };
+      input.policy.useIsolatedTaskDirectory = true;
+      input.policy.effectiveExecutionWorkspaceMode = input.policy.requestedExecutionWorkspaceMode = "isolated_workspace";
+      const attempt = await prepareHeartbeatWorkspace(db, input);
+      expect(attempt.executionWorkspace.cwd).toContain("/isolated-workspace-attempts/");
+      expect((await readIssue(issue.id)).executionWorkspaceId).toBe(attempt.persistedExecutionWorkspace!.id);
+      expect(attempt.persistedExecutionWorkspace!.metadata?.localRetryWorkspaceBinding)
+        .toMatchObject({ runId: retry.id, previous: { executionWorkspaceId: original.id } });
+      expect(await readdir(attempt.executionWorkspace.cwd)).toEqual([]);
+
+      if (outcome === "contains work") await writeFile(join(attempt.executionWorkspace.cwd, "work.txt"), "retry result");
+      const succeeded = outcome === "success";
+      if (outcome !== "admission after lease release") await db.update(environmentLeases)
+        .set({ releasedAt: new Date(), status: "released" }).where(eq(environmentLeases.heartbeatRunId, retry.id));
+      await db.update(heartbeatRuns).set({ status: succeeded ? "succeeded" : "failed", finishedAt: new Date(),
+        errorCode: succeeded ? null : "native_provider_terminal_failed" }).where(eq(heartbeatRuns.id, retry.id));
+      await db.insert(nativeRunFinalizations).values({ companyId: issue.companyId, issueId: issue.id, runId: retry.id,
+        phase: succeeded ? "committed" : "terminal_failure", failureCode: succeeded ? null : "native_provider_terminal_failed" });
+      await db.insert(agentTaskSessions).values({ companyId: issue.companyId, agentId: input.agent.id,
+        taskKey: issue.id, adapterType: input.agent.adapterType, lastRunId: retry.id, sessionParamsJson: { sessionId: retry.id } });
+      if (outcome === "operator selection") {
+        const revision = (await readIssue(issue.id)).workspaceBindingRevision;
+        await svc.selectTaskWorkspace({ companyId: issue.companyId, issueId: issue.id,
+          actor: { type: "board", source: "local_implicit", isInstanceAdmin: true },
+          selection: { kind: "existing", workspaceId: original.id }, expectedBindingRevision: revision, requestKey: "explicit selection" });
+      }
+      const restore = () => svc.restoreEmptyLocalRetryWorkspace({ companyId: issue.companyId, issueId: issue.id,
+        ...(outcome === "admission after lease release" ? {} : { failedRunId: retry.id }) });
+      if (outcome === "admission after lease release") {
+        expect(await restore()).toMatchObject({ executionWorkspaceId: attempt.persistedExecutionWorkspace!.id, holder: { runId: retry.id } });
+        await db.update(environmentLeases).set({ releasedAt: new Date(), status: "released" }).where(eq(environmentLeases.heartbeatRunId, retry.id));
+      }
+      const restored = await restore();
+      const task = await readIssue(issue.id);
+      if (outcome === "operator selection") {
+        expect(restored).toBe(false);
+        expect(task.workspacePendingSelection?.intent.selection).toEqual({ kind: "existing", workspaceId: original.id });
+        return;
+      }
+      const shouldRestore = outcome === "empty" || outcome === "admission after lease release";
+      const expected = shouldRestore ? original : attempt.persistedExecutionWorkspace!;
+      expect(task.executionWorkspaceId).toBe(expected.id);
+      expect(restored).toBe(shouldRestore);
+      const [session] = await db.select().from(agentTaskSessions).where(eq(agentTaskSessions.lastRunId, retry.id));
+      expect(session!.sessionParamsJson).toEqual(shouldRestore ? null : { sessionId: retry.id });
+      expect(await svc.restoreEmptyLocalRetryWorkspace({ companyId: issue.companyId, issueId: issue.id })).toBe(false);
+      expect(await svc.getStoredById(issue.companyId, attempt.persistedExecutionWorkspace!.id)).not.toBeNull();
+      expect(await readFile(join(dir, "order_state.json"), "utf8")).toBe("saved order");
+
+      input.task.freshWorkspace = null;
+      input.policy.useIsolatedTaskDirectory = false;
+      input.policy.issueExecutionWorkspaceSettings = task.executionWorkspaceSettings as typeof input.policy.issueExecutionWorkspaceSettings;
+      input.policy.effectiveExecutionWorkspaceMode = input.policy.requestedExecutionWorkspaceMode =
+        resolveExecutionWorkspaceMode({ projectPolicy: null, legacyUseProjectWorkspace: null,
+          issueSettings: input.policy.issueExecutionWorkspaceSettings });
+      input.config.mergedConfig = buildExecutionWorkspaceAdapterConfig({
+        agentConfig: {}, issueSettings: input.policy.issueExecutionWorkspaceSettings,
+        projectPolicy: null, legacyUseProjectWorkspace: null,
+        mode: input.policy.requestedExecutionWorkspaceMode,
+      });
+      input.task.issueRef = task;
+      await reuse(input, expected);
+      const next = await prepareHeartbeatWorkspace(db, input);
+      expect(next.executionWorkspace.strategy).toBe("project_primary");
+      expect(next.executionWorkspace.cwd).toBe(expected.cwd);
+      if (outcome === "contains work") expect(await readFile(join(next.executionWorkspace.cwd, "work.txt"), "utf8")).toBe("retry result");
+    });
 
   async function reuse(input: HeartbeatWorkspacePreparationInput, workspace: NonNullable<Awaited<ReturnType<typeof prepareHeartbeatWorkspace>>["persistedExecutionWorkspace"]>) {
     input.reuse.requestedShouldReuseExisting = true;

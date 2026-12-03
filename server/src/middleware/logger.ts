@@ -8,6 +8,7 @@ import {
   isPrivateAgentCommentaryHttpRequest,
   isPrivateAgentObservabilityHttpRequest,
   isPrivateMuseHttpRequest,
+  isExpectedMcpNegotiationResponse,
   shouldSilenceHttpSuccessLog,
 } from "./http-log-policy.js";
 import {
@@ -140,7 +141,23 @@ export function createHttpLogger(baseLogger: Logger) {
       if (shouldSilenceHttpSuccessLog(_req.method, _req.url, res.statusCode)) {
         return "silent";
       }
+      if (isExpectedMcpNegotiationResponse(
+        _req.method,
+        requestClassificationUrl(_req),
+        res.statusCode,
+        (_req as { body?: { method?: unknown } }).body?.method,
+      )) return "info";
       if (err || res.statusCode >= 500) return "error";
+      const path = requestClassificationUrl(_req) ?? "";
+      const isManagedMcpEndpoint = path === "/mcp/runtime-tools"
+        || /^\/mcp\/gateways\/[^/?]+$/.test(path);
+      const isExpectedLegacyNegotiation = isManagedMcpEndpoint && (
+        (_req.method === "POST"
+          && res.statusCode === 404
+          && String(_req.headers["mcp-method"] ?? "") === "server/discover")
+        || (_req.method === "GET" && res.statusCode === 405)
+      );
+      if (isExpectedLegacyNegotiation) return "info";
       if (res.statusCode >= 400) return "warn";
       return "info";
     },

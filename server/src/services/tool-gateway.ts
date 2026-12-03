@@ -28,6 +28,7 @@ import { captureRunIdentity } from "./run-identity.js";
 import { emitConnectionInvoked } from "./connector-telemetry.js";
 import { resolveManagedGitHubIdentitySelection } from "./git-credentials.js";
 import { extractRemoteMcpPending } from "./remote-mcp-pending.js";
+import { markitdownAttachmentArguments } from "./markitdown-attachments.js";
 import { logger } from "../middleware/logger.js";
 import { getAppDefinitionForApplicationKey, isConnectorFeatureEnabled } from "@paperclipai/shared";
 import { instanceSettingsService } from "./instance-settings.js";
@@ -6240,7 +6241,7 @@ export function createToolGatewayService(
           method: "tools/call",
           params: {
             name: upstreamToolName,
-            arguments: parameters,
+            arguments: await markitdownAttachmentArguments(db, session, endpoint, upstreamToolName, parameters),
           },
         }),
       };

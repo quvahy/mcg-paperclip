@@ -139,6 +139,7 @@ RUN find packages/paperclip-runner/runner packages/paperclip-runner/protocol -ty
 ARG PAPERCLIP_BUILD_COMMIT=""
 RUN pnpm --filter @paperclipai/ui build
 RUN pnpm --filter @paperclipai/plugin-sdk build
+RUN pnpm --filter @paperclipai/plugin-llm-wiki build
 # The server build runs scripts/write-build-stamp.mjs, which stamps the built
 # commit into dist/build-info.json. The build context has no .git, so the
 # script reads PAPERCLIP_BUILD_COMMIT instead. Docker exposes an ARG to the
@@ -184,10 +185,19 @@ WORKDIR /app
 RUN echo "cli-tools-epoch: ${CLI_TOOLS_CACHE_EPOCH}" \
   && npm install --global --omit=dev @anthropic-ai/claude-code@latest @openai/codex@latest opencode-ai @google/gemini-cli@latest @moonshot-ai/kimi-code@latest \
   && apt-get update \
-  && apt-get install -y --no-install-recommends openssh-client jq \
+  && apt-get install -y --no-install-recommends openssh-client jq python3-venv poppler-utils unzip libreoffice-writer fonts-liberation \
   && rm -rf /var/lib/apt/lists/* \
   && mkdir -p /paperclip \
   && chown node:node /paperclip
+
+RUN python3 -m venv /usr/local/lib/markitdown \
+  && /usr/local/lib/markitdown/bin/pip install --no-cache-dir markitdown-mcp==0.0.1a8 \
+  && ln -s /usr/local/lib/markitdown /opt/markitdown
+RUN set -eu; \
+  bwrap_path="$(find /usr/local/lib/node_modules/@openai/codex -type f -path '*/codex-resources/bwrap')"; \
+  test -x "$bwrap_path"; \
+  ln -s "$bwrap_path" /usr/local/bin/bwrap; \
+  bwrap --version
 
 COPY scripts/docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh

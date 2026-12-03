@@ -1,6 +1,39 @@
 import { enqueueSerialInput } from "./serial-input-queue.js";
+import { appendFileSync, closeSync, constants, openSync } from "node:fs";
+import { join } from "node:path";
+import { redactObservabilityDiagnostic } from "../drivers/agent-observability.js";
 
 const ACPX_BOOTSTRAP_COMMANDS = new Set(["initialize", "session.open"]);
+
+export function recordAcpxSessionOpenError(sessionId: unknown, error: Error): void {
+  try {
+    const detail = error.cause instanceof Error ? error.cause : error;
+    const clean = (value: unknown) => Buffer.from(
+      redactObservabilityDiagnostic(String(value ?? ""), process.env)
+        .replace(/sk-ant-[A-Za-z0-9_-]+/g, "[REDACTED]")
+        .replace(/Bearer\s+[^\s"']+/gi, "Bearer [REDACTED]"),
+    ).subarray(0, 2048).toString("utf8");
+    const logPath = join(process.env.PAPERCLIP_HOME ?? "/paperclip", "instances",
+      process.env.PAPERCLIP_INSTANCE_ID ?? "default", "runtime", "paperclip-runner", "acpx-session-errors.ndjson");
+    const line = JSON.stringify({
+      at: new Date().toISOString(),
+      sessionId: clean(sessionId),
+      code: acpxSidecarErrorCode(error),
+      message: clean(error.message),
+      cause: detail === error ? undefined : clean(detail.message),
+      stderr: clean((detail as Error & { stderrSummary?: unknown }).stderrSummary
+        ?? (error as Error & { stderrSummary?: unknown }).stderrSummary) || undefined,
+    }) + "\n";
+    const descriptor = openSync(logPath, constants.O_APPEND | constants.O_CREAT | constants.O_WRONLY | constants.O_NOFOLLOW, 0o600);
+    try {
+      appendFileSync(descriptor, line);
+    } finally {
+      closeSync(descriptor);
+    }
+  } catch {
+    process.stderr.write("[paperclip-acpx-sidecar] Could not write the session startup diagnostic.\n");
+  }
+}
 
 export function enqueueAcpxSidecarInput(
   pending: Promise<void>,

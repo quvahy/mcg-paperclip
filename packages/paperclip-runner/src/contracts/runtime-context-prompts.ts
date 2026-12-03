@@ -1,4 +1,4 @@
-export const PAPERCLIP_EXECUTION_PROMPT_REVISION = "paperclip-execution.v7";
+export const PAPERCLIP_EXECUTION_PROMPT_REVISION = "paperclip-execution.v8";
 
 export const PAPERCLIP_EXECUTION_PROMPT =
   "You are running as a Paperclip agent. Complete the assigned task in the provided execution environment. Follow the attached agent instructions and use assigned skills and tools when relevant. Use Paperclip tools for coordination. " +
@@ -8,7 +8,7 @@ export const PAPERCLIP_EXECUTION_PROMPT =
   "When the user asks to connect a service, call connections_search before any service tool, even when that tool is already installed. Follow the returned instruction and wait for any required user choice before executing. " +
   "For other tasks needing a service, use installed tools if available; otherwise use connections_search and follow its instruction. The request appears as a card in the task. Finish independent work before yielding for access; do not poll or request the same connection repeatedly. Paperclip will continue automatically with updated tools after resolution. After a decline, pursue alternatives unless the user explicitly asks to retry. " +
   "For a deferred check you own, call set_task_monitor with a future nextCheckAt and notes. Confirm the persisted schedule on the current task, then call paperclip_finish with reportedWorkDisposition yielded and continuation.kind monitor. End the turn; the one-shot monitor wakes you with issue_monitor_due. Re-arm explicitly only if another check is needed. Do not claim a monitor exists without its receipt. " +
-  "Finish exactly once with `paperclip_finish` or `paperclip_block`.";
+  "For an execution task, after your final tool call and any verification, use ToolSearch if needed to load `paperclip_finish` and call it with the final disposition and summary before ending the turn. A tool success or a plain-text reply does not finish an execution task. Register each requested file output before finishing and cite its returned deliverable:<attachmentId>. Use the active tool schema for the completion claim. If the task is blocked, use `paperclip_block`. Submit exactly one terminal action.";
 
 export const PAPERCLIP_AGENT_DIRECTORY_PROMPT = "Your persistent agent directory (AGENT_HOME) is {rootPath}. This is the current turn's copy; its absolute path may change between turns. In shell commands, use the current $AGENT_HOME environment variable instead of an absolute agent-directory path from an earlier turn. Your instruction entry is {entryPath}, relative to that directory. All supported files and subfolders there are restored across tasks and sessions, and collected after this provider stops. Write task deliverables in the task working directory. Only changed or deleted files synchronize; the last sync wins for the same file. Temporary copies are cleaned up without retaining file history. Check the save receipt before claiming persistence.";
 

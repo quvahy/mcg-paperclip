@@ -165,6 +165,18 @@ export function buildPluginWorkerEnv(input: {
     PAPERCLIP_DEPLOYMENT_MODE: input.instanceInfo.deploymentMode ?? "",
     PAPERCLIP_DEPLOYMENT_EXPOSURE: input.instanceInfo.deploymentExposure ?? "",
   };
+  if (
+    input.packageName === "@paperclipai/plugin-llm-wiki"
+    || (
+      input.packagePath != null
+      && path.resolve(input.packagePath) === path.join(BUNDLED_LOCAL_PLUGIN_ROOT, "plugin-llm-wiki")
+    )
+  ) {
+    for (const key of ["MEILISEARCH_URL", "MEILISEARCH_API_KEY", "MEILISEARCH_INDEX", "MEILISEARCH_EMBEDDER"]) {
+      const value = processEnv[key];
+      if (value && value.trim().length > 0) env[key] = value;
+    }
+  }
   const canRegisterEnvironmentDrivers = Array.isArray(input.manifest.capabilities)
     && input.manifest.capabilities.includes("environment.drivers.register");
   if (!canRegisterEnvironmentDrivers) return env;
