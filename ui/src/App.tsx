@@ -1,3 +1,4 @@
+import { ManagerAccessGate } from "./components/ManagerAccessGate";
 import { AgentChats } from "./pages/AgentChats";
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import type { ToolConnectionCredentialSource } from "@paperclipai/shared";
@@ -791,6 +792,7 @@ export function App() {
         <Route path="ux-lab/cross-issue-collaboration" element={<CrossIssueCollaborationUxLab />} />
 
         <Route element={<CloudAccessGate />}>
+          <Route element={<ManagerAccessGate />}>
           <Route element={<ShellConfigurationGate loaded={streamlinedUiLoaded} />}>
           <Route index element={<CompanyRootRedirect />} />
           <Route path="onboarding" element={<OnboardingRoutePage />} />
@@ -857,6 +859,7 @@ export function App() {
             {boardRoutes(streamlinedUiEnabled, combinedInboxTasksEnabled)}
           </Route>
           <Route path="*" element={<NotFoundPage scope="global" />} />
+          </Route>
           </Route>
         </Route>
       </Routes></Suspense>

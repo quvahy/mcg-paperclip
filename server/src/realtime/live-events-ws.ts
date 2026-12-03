@@ -1,3 +1,4 @@
+import { managerEventPayload } from "../lib/manager-access.js";
 import { skillAccessService } from "../services/skill-access.js";
 import { createHash } from "node:crypto";
 import type { IncomingMessage, Server as HttpServer } from "node:http";
@@ -286,17 +287,19 @@ export function setupLiveEventsWebSocketServer(
         }
         return event;
       }
+      let manager = false;
       if (context!.apiKeyId) {
         const active = await db.select({ id: agentApiKeys.id }).from(agentApiKeys)
           .where(and(eq(agentApiKeys.id, context!.apiKeyId), isNull(agentApiKeys.revokedAt))).limit(1);
         if (!active.length) return null;
       } else {
-        const membership = await db.select({ id: companyMemberships.id }).from(companyMemberships)
+        const membership = await db.select({ id: companyMemberships.id, membershipRole: companyMemberships.membershipRole }).from(companyMemberships)
           .where(and(eq(companyMemberships.companyId, context!.companyId), eq(companyMemberships.principalType, "user"),
             eq(companyMemberships.principalId, context!.actorId), eq(companyMemberships.status, "active"))).limit(1);
         const admin = context!.actor.source !== "cloud_tenant" && await db.select({ id: instanceUserRoles.id }).from(instanceUserRoles)
           .where(and(eq(instanceUserRoles.userId, context!.actorId), eq(instanceUserRoles.role, "instance_admin"))).limit(1).then(rows => rows.length > 0);
         if (!membership.length && !admin) return null;
+        manager = !admin && membership[0]?.membershipRole === "manager";
       }
       const payload = event.payload;
       const issueId = typeof payload.issueId === "string" ? payload.issueId
@@ -306,6 +309,10 @@ export function setupLiveEventsWebSocketServer(
           .where(and(eq(issues.id, issueId), eq(issues.companyId, event.companyId))).limit(1);
         if (!issue || !(await access.decide({ actor: context!.actor, action: "issue:read",
           resource: { type: "issue", companyId: event.companyId, issueId } })).allowed) return null;
+      }
+      if (manager) {
+        const filtered = managerEventPayload(event.type, payload, issueId);
+        return filtered ? { ...event, payload: filtered } : null;
       }
       if (["company_skill", "company_skill_source"].includes(String(payload.entityType)) && typeof payload.entityId === "string") {
         try {

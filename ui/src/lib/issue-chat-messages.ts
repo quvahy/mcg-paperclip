@@ -539,11 +539,11 @@ function authorNameForComment(
   agentMap?: Map<string, Agent>,
   currentUserId?: string | null,
   userLabelMap?: ReadonlyMap<string, string> | null,
-  options?: { isSystemNotice?: boolean },
+  options?: { isSystemNotice?: boolean; agentNameMap?: ReadonlyMap<string, string> },
 ) {
   const authorAgentId = effectiveCommentAuthorAgentId(comment);
   if (authorAgentId) {
-    return agentMap?.get(authorAgentId)?.name ?? (options?.isSystemNotice ? "Paperclip" : authorAgentId.slice(0, 8));
+    return agentMap?.get(authorAgentId)?.name ?? options?.agentNameMap?.get(authorAgentId) ?? (options?.isSystemNotice ? "Paperclip" : authorAgentId.slice(0, 8));
   }
   const authorUserId = comment.authorUserId ?? null;
   if (!authorUserId) return options?.isSystemNotice ? "Paperclip" : "You";
@@ -559,12 +559,13 @@ function formatStatusLabel(status: string) {
 function createCommentMessage(args: {
   comment: IssueChatComment;
   agentMap?: Map<string, Agent>;
+  agentNameMap?: ReadonlyMap<string, string>;
   currentUserId?: string | null;
   userLabelMap?: ReadonlyMap<string, string> | null;
   companyId?: string | null;
   projectId?: string | null;
 }): ThreadMessage {
-  const { comment, agentMap, currentUserId, userLabelMap, companyId, projectId } = args;
+  const { comment, agentMap, agentNameMap, currentUserId, userLabelMap, companyId, projectId } = args;
   const createdAt = toDate(comment.createdAt);
   const isSystemAuthor = comment.authorType === "system";
   // Presentation can route a comment to the system-notice renderer even when it
@@ -575,6 +576,7 @@ function createCommentMessage(args: {
   const renderAsSystemNotice = isSystemAuthor || comment.presentation?.kind === "system_notice";
   const authorAgentId = effectiveCommentAuthorAgentId(comment);
   const authorName = authorNameForComment(comment, agentMap, currentUserId, userLabelMap, {
+    agentNameMap,
     isSystemNotice: isSystemAuthor,
   });
   const custom = {
@@ -647,6 +649,7 @@ function createCommentMessage(args: {
 function createTimelineEventMessage(args: {
   event: IssueTimelineEvent;
   agentMap?: Map<string, Agent>;
+  agentNameMap?: ReadonlyMap<string, string>;
   currentUserId?: string | null;
   userLabelMap?: ReadonlyMap<string, string> | null;
 }) {
@@ -861,6 +864,7 @@ function createHistoricalTranscriptMessage(args: {
   transcript: readonly IssueChatTranscriptEntry[];
   hasOutput: boolean;
   agentMap?: Map<string, Agent>;
+  agentNameMap?: ReadonlyMap<string, string>;
 }) {
   const { run, transcript, hasOutput, agentMap } = args;
   const agentName = run.agentName ?? agentMap?.get(run.agentId)?.name ?? run.agentId.slice(0, 8);
@@ -1173,6 +1177,7 @@ export function buildIssueChatMessages(args: {
   companyId?: string | null;
   projectId?: string | null;
   agentMap?: Map<string, Agent>;
+  agentNameMap?: ReadonlyMap<string, string>;
   currentUserId?: string | null;
   userLabelMap?: ReadonlyMap<string, string> | null;
   issueStatus?: string | null;
@@ -1191,6 +1196,7 @@ export function buildIssueChatMessages(args: {
     companyId,
     projectId,
     agentMap,
+    agentNameMap,
     currentUserId,
     userLabelMap,
     issueStatus,
@@ -1203,7 +1209,7 @@ export function buildIssueChatMessages(args: {
     orderedMessages.push({
       createdAtMs: toTimestamp(comment.createdAt),
       order: 1,
-      message: createCommentMessage({ comment, agentMap, currentUserId, userLabelMap, companyId, projectId }),
+      message: createCommentMessage({ comment, agentMap, agentNameMap, currentUserId, userLabelMap, companyId, projectId }),
     });
   }
 

@@ -190,6 +190,49 @@ async function grantUserPermission(
 }
 
 describeEmbeddedPostgres("authorization service", () => {
+  it("enforces Manager skill restrictions for delegated agents even in shadow mode", async () => {
+    const company = await createCompany(db, "ManagerDelegation");
+    const agent = await createAgent(db, company.id);
+    const userId = await createUser(db);
+    await grantAgentPermission(db, company.id, agent.id, "skills:create");
+    await db.insert(companyMemberships).values({ companyId: company.id, principalType: "user", principalId: userId, membershipRole: "manager", status: "active" });
+    const previous = process.env.PAPERCLIP_RESPONSIBLE_USER_AUTHZ_MODE;
+    process.env.PAPERCLIP_RESPONSIBLE_USER_AUTHZ_MODE = "shadow";
+    try {
+      const auth = authorizationService(db);
+      const resource = { type: "company" as const, companyId: company.id };
+      for (const userContext of [{ onBehalfOfUserId: userId }, { authorizingUserId: userId }]) {
+        const actor = { type: "agent" as const, source: "agent_jwt" as const, agentId: agent.id, companyId: company.id, ...userContext };
+        expect((await auth.decide({ actor, action: "skill_config:update", resource })).allowed).toBe(false);
+      }
+    } finally {
+      if (previous === undefined) delete process.env.PAPERCLIP_RESPONSIBLE_USER_AUTHZ_MODE;
+      else process.env.PAPERCLIP_RESPONSIBLE_USER_AUTHZ_MODE = previous;
+    }
+  });
+  it.each(["session", "cloud_tenant"] as const)("limits %s Manager even with stale administrative grants", async source => {
+    const company = await createCompany(db, "manager");
+    const userId = await createUser(db);
+    await grantUserPermission(db, company.id, userId, "agents:configure");
+    await db.update(companyMemberships).set({ membershipRole: "manager" }).where(eq(companyMemberships.principalId, userId));
+    const auth = authorizationService(db);
+    const actor = { type: "board" as const, source, userId, companyIds: [company.id] };
+    const resource = { type: "company" as const, companyId: company.id };
+    for (const action of ["agent_config:read", "agent_config:update", "agent_instructions:update", "skill_config:update", "agents:create", "users:invite", "tools:admin", "runtime:manage", "secrets:read", "project:read"] as const) {
+      expect((await auth.decide({ actor, action, resource })).allowed, action).toBe(false);
+    }
+    expect((await auth.decide({ actor, action: "company_scope:read", resource })).allowed).toBe(true);
+    expect((await auth.decidePrincipalGrant({ companyId: company.id, principalType: "user", principalId: userId, action: "agents:configure", permissionKey: "agents:configure" })).allowed).toBe(false);
+    const issue = await createIssue(db, company.id, { assigneeUserId: userId });
+    const issueResource = { type: "issue" as const, companyId: company.id, issueId: issue.id, status: issue.status, assigneeAgentId: issue.assigneeAgentId, assigneeUserId: issue.assigneeUserId };
+    expect((await auth.decide({ actor, action: "issue:read", resource: issueResource })).allowed).toBe(true);
+    expect((await auth.decide({ actor, action: "issue:comment", resource: issueResource })).allowed).toBe(true);
+    expect((await auth.decide({ actor, action: "tasks:assign", resource: issueResource })).allowed).toBe(false);
+    expect((await auth.decide({ actor, action: "issue:mutate", resource: issueResource })).allowed).toBe(false);
+    const otherCompany = await createCompany(db, "manager-other");
+    expect((await auth.decide({ actor, action: "company_scope:read", resource: { type: "company", companyId: otherCompany.id } })).allowed).toBe(false);
+  });
+
   let db!: ReturnType<typeof createDb>;
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
@@ -1820,7 +1863,7 @@ describeEmbeddedPostgres("authorization service", () => {
     const auth = authorizationService(db);
     const request = { actor, action: "runtime:confirm_owner_stop" as const,
       resource: { type: "company" as const, companyId: company.id } };
-    for (const membershipRole of ["owner", "admin", "operator", "member", "viewer", null]) {
+    for (const membershipRole of ["owner", "admin", "operator", "manager", "member", "viewer", null]) {
       await db.update(companyMemberships).set({ membershipRole }).where(eq(companyMemberships.principalId, userId));
       expect((await auth.decide(request)).allowed, `role ${membershipRole}`).toBe(membershipRole === "owner" || membershipRole === "admin");
     }

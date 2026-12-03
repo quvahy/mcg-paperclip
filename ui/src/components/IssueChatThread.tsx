@@ -269,6 +269,7 @@ interface IssueChatMessageContext {
   feedbackDataSharingPreference: FeedbackDataSharingPreference;
   feedbackTermsUrl: string | null;
   agentMap?: Map<string, Agent>;
+  agentNameMap?: ReadonlyMap<string, string>;
   currentUserId?: string | null;
   userLabelMap?: ReadonlyMap<string, string> | null;
   userProfileMap?: ReadonlyMap<string, CompanyUserProfile> | null;
@@ -529,6 +530,7 @@ interface IssueChatComposerProps {
   suggestedAssigneeValue?: string;
   mentions?: MentionOption[];
   agentMap?: Map<string, Agent>;
+  agentNameMap?: ReadonlyMap<string, string>;
   /** Whether an agent run is currently in flight, so the composer can preview an interrupt. */
   hasActiveRun?: boolean;
   currentUserId?: string | null;
@@ -610,6 +612,7 @@ interface IssueChatThreadProps {
   projectId?: string | null;
   issueStatus?: string;
   agentMap?: Map<string, Agent>;
+  agentNameMap?: ReadonlyMap<string, string>;
   currentUserId?: string | null;
   userLabelMap?: ReadonlyMap<string, string> | null;
   userProfileMap?: ReadonlyMap<string, CompanyUserProfile> | null;
@@ -1157,6 +1160,7 @@ function formatInteractionActorLabel(args: {
   agentId?: string | null;
   userId?: string | null;
   agentMap?: Map<string, Agent>;
+  agentNameMap?: ReadonlyMap<string, string>;
   currentUserId?: string | null;
   userLabelMap?: ReadonlyMap<string, string> | null;
 }) {
@@ -5794,6 +5798,7 @@ export function IssueChatThread({
   issueAssigneeAgentId = null,
   agentMap,
   currentUserId,
+  agentNameMap,
   userLabelMap,
   userProfileMap,
   onVote,
@@ -5982,6 +5987,7 @@ export function IssueChatThread({
         companyId,
         projectId,
         agentMap,
+        agentNameMap,
         currentUserId,
         userLabelMap,
         issueStatus,
@@ -5999,6 +6005,7 @@ export function IssueChatThread({
       companyId,
       projectId,
       agentMap,
+      agentNameMap,
       currentUserId,
       userLabelMap,
       issueStatus,

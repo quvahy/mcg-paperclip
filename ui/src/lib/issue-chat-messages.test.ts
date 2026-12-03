@@ -1808,3 +1808,11 @@ describe("AI recovery presentation", () => {
     expect(messages[0]?.metadata.custom).toMatchObject({ kind: "interaction" });
   });
 });
+
+
+describe("Manager chat authors", () => {
+  it("shows agent names without loading agent configuration", () => {
+    const messages = buildIssueChatMessages({ comments: [createComment({ authorAgentId: "agent-manager-test", authorUserId: null, body: "Reply" })], agentNameMap: new Map([["agent-manager-test", "Рабочий агент"]]), timelineEvents: [], linkedRuns: [], liveRuns: [] });
+    expect(JSON.stringify(messages)).toContain("Рабочий агент");
+  });
+});

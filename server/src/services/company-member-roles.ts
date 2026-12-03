@@ -5,6 +5,7 @@ const HUMAN_COMPANY_MEMBERSHIP_ROLES: HumanCompanyMembershipRole[] = [
   "owner",
   "admin",
   "operator",
+  "manager",
   "viewer",
 ];
 
@@ -73,6 +74,8 @@ export function grantsForHumanRole(
         { permissionKey: "audit:view_agent_actions", scope: null },
         { permissionKey: "commentary:view", scope: null },
       ];
+    case "manager":
+      return [{ permissionKey: "tasks:assign", scope: null }];
     case "viewer":
       return [{ permissionKey: "commentary:view", scope: null }];
   }

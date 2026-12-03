@@ -28,6 +28,7 @@ export type CloudInstanceHealthStatus = {
 export type HealthStatus = {
   status: "ok" | "starting";
   version?: string;
+  development?: boolean;
   /** Commit of the running server; null when build metadata is unavailable. */
   commit?: string | null;
   deploymentMode?: "local_trusted" | "authenticated";

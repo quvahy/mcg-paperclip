@@ -1,3 +1,4 @@
+import { managerMayAct, managerMayDelegate } from "../lib/manager-access.js";
 import { and, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@paperclipai/db";
 import { withHumanDirectedWork } from "./human-directed-work.js";
@@ -718,6 +719,7 @@ function activeResponsibleUserCanAuthorizeAgentGrantedSkillChange(
     membership &&
     membership.status === "active" &&
     membership.membershipRole !== "viewer" &&
+    membership.membershipRole !== "manager" &&
     agentDecision.allowed &&
     (agentDecision.reason === "allow_direct_change" || agentDecision.reason === "allow_consented_change") &&
     agentDecision.grant?.principalType === "agent" &&
@@ -964,6 +966,10 @@ function createAuthorizationService(db: Db | DbTransaction, readSnapshot?: ReadA
         reason: "deny_missing_membership",
         explanation: `${input.principalType} principal ${input.principalId} is not an active member of company ${input.companyId}.`,
       });
+    }
+
+    if (input.principalType === "user" && membership.membershipRole === "manager" && input.permissionKey !== "tasks:assign") {
+      return deny({ action: input.action, reason: "deny_missing_grant", explanation: "Manager cannot acquire administrative grants." });
     }
 
     const grant = await findGrant(input.companyId, input.principalType, input.principalId, input.permissionKey);
@@ -2000,6 +2006,10 @@ function createAuthorizationService(db: Db | DbTransaction, readSnapshot?: ReadA
           explanation: "Allowed because the actor is an instance admin.",
         });
       }
+      const managerMembership = await getActiveMembership(companyId, "user", input.actor.userId ?? "");
+      if (managerMembership?.membershipRole === "manager" && !managerMayAct(input.action, input.resource.type === "issue" ? input.resource.issueId : null)) {
+        return deny({ action: input.action, reason: "deny_missing_grant", explanation: "Manager access is limited to tasks and chats." });
+      }
       if (input.action === "runtime:confirm_owner_stop") {
         const membership = await getActiveMembership(companyId, "user", input.actor.userId ?? "");
         if (membership?.membershipRole === "owner" || membership?.membershipRole === "admin") {
@@ -2684,6 +2694,8 @@ function createAuthorizationService(db: Db | DbTransaction, readSnapshot?: ReadA
         ? "RESPONSIBLE_USER_UNAUTHORIZED"
         : "RESPONSIBLE_USER_UNAVAILABLE";
 
+    if (snapshot.userExists && snapshot.activeMembership?.membershipRole === "manager" && managerMayDelegate(input.action)) return agentDecision;
+
     if (
       activeResponsibleUserCanAuthorizeAgentGrantedSkillChange(
         input.action,
@@ -2750,7 +2762,7 @@ function createAuthorizationService(db: Db | DbTransaction, readSnapshot?: ReadA
       responsibleUserId,
     }, "responsible-user authorization intersection denied");
 
-    return input.action !== "agent_instructions:update" && responsibleUserAuthzShadowMode() ? agentDecision : denied;
+    return snapshot.activeMembership?.membershipRole !== "manager" && input.action !== "agent_instructions:update" && responsibleUserAuthzShadowMode() ? agentDecision : denied;
   }
 
   async function applyAuthorizingUserIntersection(
@@ -2769,6 +2781,7 @@ function createAuthorizationService(db: Db | DbTransaction, readSnapshot?: ReadA
     // External authority always uses current membership, without the request's
     // responsible-user memo or rollout exceptions for agent-owned grants.
     const snapshot = await loadResponsibleUserSnapshot(companyId, authorizingUserId);
+    if (snapshot.userExists && snapshot.activeMembership?.membershipRole === "manager" && managerMayDelegate(input.action)) return agentDecision;
     const userDecision = snapshot.userExists && snapshot.activeMembership
       ? await decideBase({
           ...input,

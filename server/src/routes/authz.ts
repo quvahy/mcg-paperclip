@@ -1,3 +1,4 @@
+import { assertManagerRequest } from "../lib/manager-access.js";
 import type { Request, Response } from "express";
 import type { SecretBindingTargetType } from "@paperclipai/shared";
 import { forbidden, HttpError, unauthorized } from "../errors.js";
@@ -74,6 +75,7 @@ export function assertInstanceAdmin(req: Request) {
 
 export function assertCompanyAccess(req: Request, companyId: string) {
   assertAuthenticated(req);
+  assertManagerRequest(req, companyId);
   if (req.actor.type === "agent" && req.actor.companyId !== companyId) {
     throw forbidden("Agent key cannot access another company");
   }
@@ -158,7 +160,9 @@ export function hasCompanyAccess(req: Request, companyId: string): boolean {
   if (req.actor.type === "none") return false;
   if (req.actor.type === "agent") return req.actor.companyId === companyId;
   if (req.actor.source === "local_implicit") return true;
-  return (req.actor.companyIds ?? []).includes(companyId);
+  if (!(req.actor.companyIds ?? []).includes(companyId)) return false;
+  assertManagerRequest(req, companyId);
+  return true;
 }
 
 /**

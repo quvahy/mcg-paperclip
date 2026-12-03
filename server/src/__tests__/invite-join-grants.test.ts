@@ -65,6 +65,9 @@ describe("agentJoinGrantsFromDefaults", () => {
 });
 
 describe("human invite roles", () => {
+  it("cannot elevate Manager through custom invite grants", () => {
+    expect(humanJoinGrantsFromDefaults({ human: { grants: [{ permissionKey: "agents:configure", scope: null }] } }, "manager")).toEqual(grantsForHumanRole("manager"));
+  });
   it("maps owner to the full management grant set", () => {
     expect(grantsForHumanRole("owner")).toEqual([
       { permissionKey: "agents:create", scope: null },

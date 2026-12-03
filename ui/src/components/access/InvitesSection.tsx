@@ -13,6 +13,12 @@ import { Badge } from "@/components/ui/badge";
 
 const inviteRoleOptions = [
   {
+    value: "manager",
+    label: "Manager",
+    description: "Задачи и чаты своей компании.",
+    gets: "Создание задач и переписка без доступа к настройкам, агентам и промптам.",
+  },
+  {
     value: "viewer",
     label: "Viewer",
     description: "Can view organization work and follow along.",
@@ -50,7 +56,7 @@ export function InvitesSection() {
   const { selectedCompanyId } = useCompany();
   const { pushToast } = useToast();
   const queryClient = useQueryClient();
-  const [humanRole, setHumanRole] = useState<"owner" | "admin" | "operator" | "viewer">("operator");
+  const [humanRole, setHumanRole] = useState<"owner" | "admin" | "operator" | "manager" | "viewer">("operator");
   const [latestInviteUrl, setLatestInviteUrl] = useState<string | null>(null);
   const [latestInviteCopied, setLatestInviteCopied] = useState(false);
   const latestInviteInputRef = useRef<HTMLInputElement | null>(null);

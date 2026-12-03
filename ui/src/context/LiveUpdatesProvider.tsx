@@ -1860,6 +1860,7 @@ function handleLiveEvent(
   }
 
   if (event.type === "activity.logged") {
+    if (String(payload.action).startsWith("company_member.")) void queryClient.invalidateQueries({ queryKey: queryKeys.access.currentBoardAccess });
     invalidateActivityQueries(
       queryClient,
       expectedCompanyId,

@@ -63,6 +63,7 @@ export function humanJoinGrantsFromDefaults(
   permissionKey: (typeof PERMISSION_KEYS)[number];
   scope: Record<string, unknown> | null;
 }> {
+  if (membershipRole === "manager") return grantsForHumanRole(membershipRole);
   const grants = grantsFromDefaults(defaultsPayload, "human");
   if (grants.length === 0) return grantsForHumanRole(membershipRole);
   if (!grants.some((grant) => grant.permissionKey === "commentary:view")) {
