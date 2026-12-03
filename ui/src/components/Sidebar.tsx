@@ -270,7 +270,7 @@ export function Sidebar({ children }: { children?: ReactNode }) {
           />
         </SidebarSection>
 
-        {streamlinedUiEnabled ? (
+        {streamlinedUiEnabled && !manager ? (
           <SidebarSection
             label={tUI("Org")}
             collapsible={{ open: organizationOpen, onOpenChange: setOrganizationOpen }}
@@ -282,14 +282,14 @@ export function Sidebar({ children }: { children?: ReactNode }) {
           </SidebarSection>
         ) : null}
 
-        {children ?? (streamlinedUiEnabled ? <SidebarAgents streamlined /> : null)}
+        {!manager && (children ?? (streamlinedUiEnabled ? <SidebarAgents streamlined /> : null))}
 
         {streamlinedUiEnabled ? (
           <SidebarRecentTasks companyId={selectedCompanyId} liveIssueIds={liveIssueIds} />
         ) : (
           <>
             <SidebarProjects />
-            <SidebarAgents />
+            {!manager && <SidebarAgents />}
             {!manager && <SidebarSection
               label={tUI("Organization")}
               collapsible={{ open: organizationOpen, onOpenChange: setOrganizationOpen }}

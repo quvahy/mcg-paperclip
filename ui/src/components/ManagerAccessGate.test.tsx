@@ -28,11 +28,11 @@ describe("Manager application boundary", () => {
     expect(html).not.toContain("Настройки");
     expect(html).not.toContain("Промпты");
   });
-  it.each(["/MCG/settings", "/MCG/agents/new", "/MCG/skills", "/settings"])("redirects protected direct URL %s", pathname => {
+  it.each(["/MCG/agents", "/MCG/agents/all", "/MCG/agents/agent-id", "/MCG/settings", "/MCG/agents/new", "/MCG/skills", "/settings"])("redirects protected direct URL %s", pathname => {
     state.pathname = pathname;
     expect(renderToStaticMarkup(<ManagerAccessGate />)).toContain("Redirect: /MCG/issues");
   });
-  it.each(["/MCG/issues", "/MCG/issues/MCG-1", "/MCG/projects", "/MCG/projects/p/issues", "/MCG/agents/all", "/MCG/workspaces"])("keeps native workspace route %s", pathname => {
+  it.each(["/MCG/issues", "/MCG/issues/MCG-1", "/MCG/projects", "/MCG/projects/p/issues", "/MCG/workspaces"])("keeps native workspace route %s", pathname => {
     state.pathname = pathname;
     expect(renderToStaticMarkup(<ManagerAccessGate />)).toContain("Full application");
   });

@@ -359,8 +359,8 @@ export function CommandPalette() {
             <Hexagon className="mr-2 h-4 w-4" />{tUI("Projects")}</CommandItem>
           {!manager && <CommandItem onSelect={() => go("/goals")}>
             <Target className="mr-2 h-4 w-4" />{tUI("Goals")}</CommandItem>}
-          <CommandItem onSelect={() => go("/agents")}>
-            <Bot className="mr-2 h-4 w-4" />{tUI("Agents")}</CommandItem>
+          {!manager && <CommandItem onSelect={() => go("/agents")}>
+            <Bot className="mr-2 h-4 w-4" />{tUI("Agents")}</CommandItem>}
           {!manager && <CommandItem onSelect={() => go("/costs")}>
             <DollarSign className="mr-2 h-4 w-4" />{tUI("Costs")}</CommandItem>}
           {!manager && <CommandItem onSelect={() => go("/activity")}>
@@ -396,7 +396,7 @@ export function CommandPalette() {
           </>
         )}
 
-        {agents.length > 0 && (
+        {!manager && agents.length > 0 && (
           <>
             <CommandSeparator />
             <CommandGroup heading={tUI("Agents")}>
