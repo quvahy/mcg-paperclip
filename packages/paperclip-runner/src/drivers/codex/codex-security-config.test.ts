@@ -14,6 +14,19 @@ import {
 } from "./codex-security-config.js";
 
 describe("Codex security configuration", () => {
+  it("removes native file, shell, network and subagent tools only for Manager invocations", () => {
+    const source = { PAPERCLIP_MANAGER_RESTRICTED: "1", PAPERCLIP_RUNNER_NETWORK_ACCESS: "enabled", PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "1" };
+    const args = createIsolatedCodexAppServerArgs(source);
+    expect(args).toContain("features.shell_tool=false");
+    expect(args).toContain("features.unified_exec=false");
+    expect(args).toContain("features.multi_agent=false");
+    expect(args).toContain("features.apps=false");
+    expect(args).not.toContain("--dangerously-bypass-approvals-and-sandbox");
+    expect(args).toContain("permissions.paperclip-runner-workspace-only.network.enabled=false");
+    const normal = createIsolatedCodexAppServerArgs({});
+    expect(normal).not.toContain("features.shell_tool=false");
+    expect(createSecuredCodexThreadParams("/workspace", "default", true, false, source).config).toMatchObject({ "features.shell_tool": false, "features.multi_agent": false, web_search: "disabled" });
+  });
   it("uses the same actual pinned executable for native defaults and direct evals without a global Codex PATH", () => {
     const command = resolvePinnedCodexCommand();
     expect(evalProviderTransportOptions("codex").codexCommand).toBe(command);

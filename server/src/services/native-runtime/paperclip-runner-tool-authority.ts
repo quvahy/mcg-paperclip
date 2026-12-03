@@ -1,3 +1,4 @@
+import { isManagerRun, managerToolAllowed, assertManagerToolAllowed } from "../manager-run-policy.js";
 import { priorRecoveryApiReceipt } from "../recovery-effect-receipts.js";
 import { DELIVERY_QUEUES, notifyDeliveryWork } from "../delivery-work-notifications.js";
 import { caseHandoffService } from "../case-handoffs.js";
@@ -173,6 +174,7 @@ type Binding = {
   externalAuthorizingUserId?: string;
   /** Grok retains its provider apps; this release exposes first-party Paperclip tools only. */
   firstPartyOnly?: boolean;
+  managerRestricted?: boolean;
   /** Operator-approved Dot attachment access, pinned when the turn opens. */
   taskAttachmentRead?: boolean;
   runtimeContext?: NativeRuntimeContextSnapshot;
@@ -329,7 +331,7 @@ export class PaperclipRunnerToolAuthority {
     const all = [...connectionTools, ...assignedTools, ...definitions]
       .filter(tool => workMode !== "skill_test" || nativeSkillTestToolAllowed(String(tool.name))
         || this.binding.assignedMcpTools?.has(String(tool.name)) || tool.name === READ_TOOL_RESULT);
-    return this.binding.museRuntime ? all.filter(definition => MUSE_NATIVE_OPERATIONS.has(String(definition.name))) : all;
+    return this.binding.managerRestricted ? all.filter(definition => managerToolAllowed(String(definition.name))) : this.binding.museRuntime ? all.filter(definition => MUSE_NATIVE_OPERATIONS.has(String(definition.name))) : all;
   }
 
   async execute(call: {
@@ -338,6 +340,10 @@ export class PaperclipRunnerToolAuthority {
     arguments: unknown;
   }): Promise<unknown> {
     const admitted = await this.#boundContext();
+    if (this.binding.managerRestricted || await isManagerRun(this.db, this.binding)) {
+      if (!this.binding.managerRestricted) throw forbidden("Manager messages require a separate protected session", { code: "MANAGER_SESSION_ISOLATION_REQUIRED" });
+      assertManagerToolAllowed(call.tool);
+    }
     // Assigned MCP calls retain the gateway's own run-scoped grants and approvals.
     if (!this.binding.assignedMcpTools?.has(call.tool) && call.tool !== READ_TOOL_RESULT)
       assertNativeSkillTestTool(this.#apiScope(admitted), call.tool);
@@ -416,7 +422,7 @@ export class PaperclipRunnerToolAuthority {
       if (call.tool === "get_identity") {
         const { actor, run } = await this.#boundContext();
         const [person] = run.responsibleUserId ? await this.db.select({ id: authUsers.id, name: authUsers.name }).from(authUsers).where(eq(authUsers.id, run.responsibleUserId)) : [];
-        return { agent: redactedActor(actor), responsibleUser: person ?? null, permissions: actor.permissions, tools: this.definitions().map(tool => tool.name) };
+        return { agent: redactedActor(actor), responsibleUser: person ?? null, permissions: this.binding.managerRestricted ? {} : actor.permissions, tools: this.definitions().map(tool => tool.name) };
       }
       if (call.tool === "list_people") return this.db.select({ id: authUsers.id, name: authUsers.name, role: companyMemberships.membershipRole }).from(companyMemberships)
         .innerJoin(authUsers, eq(authUsers.id, companyMemberships.principalId))
@@ -706,7 +712,7 @@ export class PaperclipRunnerToolAuthority {
             status: context.run.status,
             invocationSource: context.run.invocationSource,
           },
-          connectionGuidance: CONNECTION_INTENT_AGENT_GUIDANCE,
+          connectionGuidance: this.binding.managerRestricted ? undefined : CONNECTION_INTENT_AGENT_GUIDANCE,
           acceptedPlan: await this.#acceptedPlan(context.run.contextSnapshot, context.issue),
           sourcePlanApproval: await this.#sourcePlanApproval(context),
           childReviewOutcomes: await this.#readableChildReviewOutcomes(context.run),

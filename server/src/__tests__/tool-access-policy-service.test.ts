@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   activityLog,
+  authUsers,
+  companyMemberships,
   agents,
   companies,
   companySecrets,
@@ -230,6 +232,8 @@ describeEmbeddedPostgres("tool access policy service", () => {
     await db.delete(activityLog);
     await db.delete(heartbeatRuns);
     await db.delete(agents);
+    await db.delete(companyMemberships);
+    await db.delete(authUsers);
     await db.delete(companies);
   });
 
@@ -714,6 +718,20 @@ describeEmbeddedPostgres("tool access policy service", () => {
     });
   });
 
+  it("denies external MCP calls for Manager-origin runs while preserving the previous policy for other roles", async () => {
+    const company = await createCompany(db), agent = await createAgent(db, company.id), userId = randomUUID();
+    const { connection } = await createTool(db, company.id);
+    const run = await createRun(db, company.id, agent.id);
+    const input = { companyId: company.id, actor: { actorType: "agent" as const, actorId: agent.id, agentId: agent.id }, runContext: { heartbeatRunId: run.id }, request: { connectionId: connection.id, toolName: "send_email" } };
+    const policy = toolAccessPolicyService(db);
+    const baseline = await policy.decide(input);
+    await db.insert(authUsers).values({ id: userId, name: "Manager tool test", email: `${userId}@example.invalid`, createdAt: new Date(), updatedAt: new Date() });
+    await db.insert(companyMemberships).values({ companyId: company.id, principalType: "user", principalId: userId, membershipRole: "manager", status: "active" });
+    await db.update(heartbeatRuns).set({ responsibleUserId: userId }).where(eq(heartbeatRuns.id, run.id));
+    expect(await policy.decide(input)).toMatchObject({ allowed: false, reasonCode: "deny_policy_block" });
+    await db.update(companyMemberships).set({ membershipRole: "operator" }).where(eq(companyMemberships.principalId, userId));
+    expect(await policy.decide(input)).toMatchObject({ allowed: baseline.allowed, reasonCode: baseline.reasonCode });
+  });
   it("rejects agent-supplied run context that belongs to another agent", async () => {
     const company = await createCompany(db);
     const actorAgent = await createAgent(db, company.id);

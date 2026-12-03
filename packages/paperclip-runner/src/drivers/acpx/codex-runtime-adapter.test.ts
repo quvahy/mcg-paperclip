@@ -332,6 +332,31 @@ describe("Codex ACPX runtime adapter", () => {
     await port.close({ reason: "test finished" });
   });
 
+  it("does not delegate Manager native-tool permission requests to any approval handler", async () => {
+    const runtime = fakeRuntime();
+    const pending = pendingExtensionTurn("manager-test");
+    vi.mocked(runtime.startTurn).mockReturnValue(pending.turn);
+    const command = fakeCommand();
+    vi.mocked(command.spawn).mockReturnValue(fakeChild());
+    let exit!: () => void;
+    const providerExit = new Promise<void>(resolve => { exit = resolve; });
+    let created!: AcpRuntimeOptions;
+    const options = openOptions(command);
+    options.launchEnvironment = { ...options.launchEnvironment, PAPERCLIP_MANAGER_RESTRICTED: "1" };
+    options.permissionMode = "approve-all";
+    const port = await openCodexAcpxRuntime(options, { createRegistry: () => registry(), createStore: () => store(), awaitProviderOwnership: providerOwnershipEstablished, awaitProviderExit: () => providerExit, createRuntime: value => { created = value; return runtimeWithProvider(runtime, value); } });
+    const handler = vi.fn().mockResolvedValue({ outcome: "allow_once" });
+    const turn = port.startTurn({ text: "Check", requestId: "manager-test", onPermissionRequest: handler });
+    await turn.promptStarted;
+    const result = await created.onPermissionRequest!({ sessionId: "backend-1", raw: { sessionId: "backend-1" }, inferredKind: "read" } as never, { signal: new AbortController().signal });
+    expect(result).toEqual({ outcome: "reject_once" });
+    expect(handler).not.toHaveBeenCalled();
+    pending.settle();
+    await turn.result;
+    exit();
+    await port.close({ reason: "test finished" });
+  });
+
   it("installs per-connection policy authority only for Copilot and rejects native commands before a turn starts", async () => {
     for (const agent of ["copilot", "codex", "claude", "grok"] as const) {
       const runtime = fakeRuntime();

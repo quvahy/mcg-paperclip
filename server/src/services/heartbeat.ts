@@ -1,3 +1,4 @@
+import { isManagerRun, managerExecutionAgent } from "./manager-run-policy.js";
 import { DELIVERY_QUEUES } from "./delivery-work-notifications.js";
 import { writeExecutionControl } from "./execution-control-notifications.js";
 import { readFreshWorkspaceReadiness } from "./fresh-workspace-continuation.js";
@@ -2355,6 +2356,7 @@ export function heartbeatService(
         responsibleUserId,
       };
       context.executionIdentityRunId = run.id;
+      if (await isManagerRun(db, { companyId: agent.companyId, agentId: agent.id, runId: run.id })) agent = managerExecutionAgent(agent);
       if (
         responsibleUserId &&
         issueContext &&
@@ -3243,7 +3245,7 @@ export function heartbeatService(
           target: executionTarget,
           workspaceId: persistedExecutionWorkspace?.id ?? null,
         });
-        const hasInstructionFilesystem = nativeRuntimeResolution.kind !== "native"
+        const hasInstructionFilesystem = runtimeConfig.mcgManagerRestricted === true ? false : nativeRuntimeResolution.kind !== "native"
           ? adapter.supportsInstructionsBundle === true
           : nativeRuntimeHasInstructionFilesystem(nativeRuntimeResolution.profile.backend);
         runtimeConfig = await timePreparation("instructions", () => preparedInstructions.prepare({ runtimeConfig, nativeRuntimeResolution, hasInstructionFilesystem }));

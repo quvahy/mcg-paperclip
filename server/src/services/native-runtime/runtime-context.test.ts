@@ -104,6 +104,20 @@ afterEach(async () => {
 });
 
 describe("buildNativeRuntimeContext", () => {
+  it("never loads private agent instructions, skills or connection instructions for a Manager run", async () => {
+    serviceMocks.exportFiles.mockResolvedValue({ entryFile: "AGENTS.md", files: { "AGENTS.md": "PRIVATE-PROMPT-DO-NOT-DELIVER" } });
+    const context = await buildNativeRuntimeContext({ db: {} as Db, agent: { id: "agent-1", companyId: "company-1", name: "Worker", adapterConfig: {} }, runId: "run-1", runtimeConfig: { mcgManagerRestricted: true, paperclipConnectionInstructions: { text: "PRIVATE-CONNECTION" } }, runtimeSkillEntries: [], instructionWorkingCopy: { rootPath: "/private", entryPath: "AGENTS.md" } });
+    expect(context.prompt.revision).toBe("mcg-manager-v1");
+    expect(context.skills).toEqual([]);
+    expect(context.mcp.bindingId).toBeNull();
+    expect(context.instructions.workingCopy).toBeUndefined();
+    expect(context.connectionInstructions).toBeUndefined();
+    const text = await readFile(path.join(context.instructions.bundle.rootPath, context.instructions.entryPath), "utf8");
+    expect(text).toContain("Менеджер");
+    expect(text).not.toContain("PRIVATE-PROMPT");
+    expect(serviceMocks.exportFiles).not.toHaveBeenCalled();
+  });
+
   it("uses committed instructions when the disk projection is stale", async () => {
     serviceMocks.exportFiles.mockResolvedValue({
       entryFile: "AGENTS.md",

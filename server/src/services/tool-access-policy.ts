@@ -1,3 +1,4 @@
+import { isManagerRun } from "./manager-run-policy.js";
 import { createHash } from "node:crypto";
 import { boundRunIssueIdSql } from "./run-task-binding.js";
 import { and, asc, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
@@ -1394,6 +1395,9 @@ export function toolAccessPolicyService(db: Db) {
     const loaded = await loadContext(input, cache);
     if (!loaded.ok) return loaded.decision;
     const { ctx, redaction } = loaded;
+    if (ctx.heartbeatRunId && await isManagerRun(db, { companyId: ctx.companyId, runId: ctx.heartbeatRunId, ...(ctx.agentId ? { agentId: ctx.agentId } : {}) })) {
+      return decision("deny", "deny_policy_block", "External tools and internal files are unavailable to Manager runs.", [], [], { redactionPlan: redaction.redactionPlan });
+    }
     // A final handoff rechecks current permissions for work already admitted by
     // the gateway. Its own last consumed slot cannot reject that same work.
     // Only durable consumption of an unchanged rule retains that slot; new or

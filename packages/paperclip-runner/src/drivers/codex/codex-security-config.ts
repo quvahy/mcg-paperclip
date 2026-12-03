@@ -259,8 +259,8 @@ export function createIsolatedCodexAppServerArgs(
   source ??= process.env;
   const gitRoots = gitFilesystemRoots(source);
   readOnlyRoots = [...new Set([...readOnlyRoots, ...codexNetworkReadOnlyRoots(source)])];
-  const networkAccess = codexNetworkAccess(source);
-  const externalRunnerSandbox = usesExternalRunnerSandbox(source);
+  const networkAccess = source.PAPERCLIP_MANAGER_RESTRICTED !== "1" && codexNetworkAccess(source);
+  const externalRunnerSandbox = source.PAPERCLIP_MANAGER_RESTRICTED !== "1" && usesExternalRunnerSandbox(source);
   const inheritedGitHubKeys = [
     ...githubCredentialEnvironmentKeys(source),
     ...configuredEnvironmentKeys(explicitSource),
@@ -351,6 +351,10 @@ export function createIsolatedCodexAppServerArgs(
     ...(commandEnv.length > 0
       ? ["-c", `shell_environment_policy.set={${commandEnv}}`]
       : []),
+    ...(source.PAPERCLIP_MANAGER_RESTRICTED === "1" ? [
+      ...["shell_tool", "unified_exec", "js_repl", "code_mode", "code_mode_host", "computer_use", "browser_use", "browser_use_external", "view_image", "skill_search", "skill_mcp_dependency_install", "workspace_dependencies", "apps", "plugins", "multi_agent", "memories"].flatMap(name => ["-c", `features.${name}=false`]),
+      "-c", 'web_search="disabled"', "-c", "project_doc_max_bytes=0",
+    ] : []),
     "--disable",
     "image_generation",
     ...(externalRunnerSandbox
@@ -375,7 +379,25 @@ export function createSecuredCodexThreadParams(
       : CODEX_SKILLLESS_PERMISSION_PROFILE;
   return {
     cwd: workingDirectory,
-    config: usesPreconfiguredHome(source) ? { "skills.include_instructions": true, include_collaboration_mode_instructions: includeCollaborationModeInstructions } : collaborationThreadConfig(
+    config: source.PAPERCLIP_MANAGER_RESTRICTED === "1" ? {
+      ...SKILLLESS_BASE_CONFIG,
+      "features.shell_tool": false,
+      "features.unified_exec": false,
+      "features.js_repl": false,
+      "features.code_mode": false,
+      "features.code_mode_host": false,
+      "features.computer_use": false,
+      "features.browser_use": false,
+      "features.browser_use_external": false,
+      "features.view_image": false,
+      "features.skill_search": false,
+      "features.skill_mcp_dependency_install": false,
+      "features.workspace_dependencies": false,
+      "web_search": "disabled",
+      "project_doc_max_bytes": 0,
+      "skills.include_instructions": false,
+      include_collaboration_mode_instructions: false,
+    } : usesPreconfiguredHome(source) ? { "skills.include_instructions": true, include_collaboration_mode_instructions: includeCollaborationModeInstructions } : collaborationThreadConfig(
       includeCollaborationModeInstructions,
       includeSkillInstructions,
     ),

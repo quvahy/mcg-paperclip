@@ -1,3 +1,4 @@
+import { MANAGER_RUN_INSTRUCTIONS, MANAGER_RUN_POLICY_REVISION } from "../manager-run-policy.js";
 import { measureRunPhase } from "../execution-preparation-timing.js";
 import { spekoToolsForSession } from "../voice/speko-agent-tools.js";
 import { githubBotConnectionIdsForRun } from "../chat-github-tools.js";
@@ -253,6 +254,13 @@ export async function resolveNativeRuntimeMcpSnapshot(input: { db: Db; agent: Pi
 
 export async function buildNativeRuntimeContext(input: { db: Db; agent: RuntimeAgent; runId: string; runtimeConfig: Record<string, unknown>; runtimeSkillEntries: PaperclipSkillEntry[]; instructionWorkingCopy?: { rootPath: string; entryPath: string; kind?: "agent_files" } }): Promise<NativeRuntimeContextSnapshot> {
   const preconfigured = input.runtimeConfig.homeMode === "preconfigured";
+  if (input.runtimeConfig.mcgManagerRestricted === true) {
+    const instructionText = `${MANAGER_RUN_INSTRUCTIONS}\nРоль рабочего агента: ${input.agent.name}`;
+    const instructions = { entryPath: "MANAGER.md", bundle: await materializeAsset([{ path: "MANAGER.md", content: Buffer.from(instructionText), mode: 0o444 }]) };
+    const text = `${PAPERCLIP_EXECUTION_PROMPT}\n\n${MANAGER_RUN_INSTRUCTIONS}`;
+    const snapshot = { prompt: { revision: MANAGER_RUN_POLICY_REVISION, text, digest: sha256(text) }, instructions, skills: [], mcp: { assignmentSetId: "manager:no-external-tools", digest: sha256("manager:no-external-tools"), bindingId: null } };
+    return parseNativeRuntimeContext({ ...snapshot, aggregateDigest: canonicalNativeRuntimeContextDigest(snapshot) });
+  }
   const emptyMcpDigest = sha256("preconfigured");
   const [instructions, skills, mcp] = await Promise.all([
     measureRunPhase("runtime_context.instructions", () => materializeInstructionBundle(input.db, input.agent, input.instructionWorkingCopy?.kind === "agent_files")),

@@ -1,3 +1,4 @@
+import { isManagerRun } from "../services/manager-run-policy.js";
 import type { RequestHandler } from "express";
 import { eq } from "drizzle-orm";
 import { issues, issueAttachments, agents, projects, type Db } from "@paperclipai/db";
@@ -8,6 +9,13 @@ import { assertManagerRequest, managerPath, managerPayloadAllowed, managerReques
 export function managerAccessMiddleware(db: Db): RequestHandler {
   return async (req, res, next) => {
     try {
+      if (/^\/api\//i.test(req.originalUrl) && req.actor.type === "agent" && req.actor.runId && req.actor.companyId && await isManagerRun(db, { companyId: req.actor.companyId, runId: req.actor.runId, agentId: req.actor.agentId ?? undefined })) {
+        const path = managerPath(req);
+        if (!managerRequestAllowed(req.method, path) || !managerPayloadAllowed(req.method, path, req.body)) throw forbidden("Manager run cannot access internal configuration or files");
+        const json = res.json.bind(res);
+        res.json = body => json(res.statusCode < 400 ? managerResponse(path, body) : body);
+        return next();
+      }
       if (!/^\/api\//i.test(req.originalUrl) || req.actor.type !== "board" || req.actor.isInstanceAdmin || req.actor.source === "local_implicit") return next();
       const memberships = req.actor.memberships?.filter(m => m.status === "active") ?? [];
       if (!memberships.some(m => m.membershipRole === "manager")) return next();

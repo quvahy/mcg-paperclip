@@ -1,3 +1,4 @@
+import { isManagerRun, MANAGER_RUN_POLICY_REVISION } from "../manager-run-policy.js";
 import { DELIVERY_QUEUES } from "../delivery-work-notifications.js";
 import { writeExecutionControl } from "../execution-control-notifications.js";
 import { notifyExecutionRunWork } from "../execution-control-notifications.js";
@@ -11735,7 +11736,14 @@ async function createRunnerdBackendWithinSessionClaim(
     ? await input.db.select({ config: agents.adapterConfig }).from(agents).where(and(
         eq(agents.id, input.execution.binding.agentId), eq(agents.companyId, input.execution.binding.companyId),
       )).limit(1).then(rows => rows[0]) : undefined;
+  const managerRestricted = await isManagerRun(input.db, input.execution.binding);
+  if (managerRestricted && (!("runtimeContext" in input.execution) || input.execution.runtimeContext.prompt.revision !== MANAGER_RUN_POLICY_REVISION)) throw new Error("MANAGER_SESSION_ISOLATION_REQUIRED");
+  if (managerRestricted) {
+    if (!runnerEnvironment) throw new Error("MANAGER_RUNTIME_ENVIRONMENT_REQUIRED");
+    runnerEnvironment.PAPERCLIP_MANAGER_RESTRICTED = "1";
+  }
   const authority = new PaperclipRunnerToolAuthority(input.db, {
+    managerRestricted,
     casesEnabled: input.casesEnabled === true,
     ...(nativeReview ? { nativeReview } : {}),
     connectorAssignments,

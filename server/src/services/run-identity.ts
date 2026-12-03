@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   agentWakeupRequests,
+  companyMemberships,
   heartbeatRuns,
   heartbeatRunEvents,
   issueComments,
@@ -323,6 +324,10 @@ export async function prepareSteeredIdentity(
   ) {
     throw conflict("Steering targets a different or inactive execution");
   }
+  const [managerMembership] = await executor.select({ id: companyMemberships.id }).from(companyMemberships).where(and(
+    eq(companyMemberships.companyId, input.companyId), eq(companyMemberships.principalType, "user"), eq(companyMemberships.principalId, responsibleUserId), eq(companyMemberships.membershipRole, "manager"), eq(companyMemberships.status, "active"),
+  )).limit(1);
+  if (managerMembership && (run.runnerProfileJson as any)?.nativeExecutionInput?.runtimeContext?.prompt?.revision !== "mcg-manager-v1") throw conflict("Manager message requires a fresh protected session", { code: "MANAGER_SESSION_ISOLATION_REQUIRED" });
   return append(executor, {
     companyId: input.companyId,
     runId: input.runId,

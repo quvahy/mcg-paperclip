@@ -93,6 +93,11 @@ describe("ACPX launch environment", () => {
     expect(createSanitizedAcpxSpawnInput({ [name]: "bound-secret" }, agent).env[name]).toBe("bound-secret");
   });
 
+  it("preserves the explicit Manager restriction without reading an ambient role flag", () => {
+    vi.stubEnv("PAPERCLIP_MANAGER_RESTRICTED", "1");
+    expect(createSanitizedAcpxSpawnInput({}, "claude").env.PAPERCLIP_MANAGER_RESTRICTED).toBeUndefined();
+    expect(createSanitizedAcpxSpawnInput({ PAPERCLIP_MANAGER_RESTRICTED: "1" }, "claude").env.PAPERCLIP_MANAGER_RESTRICTED).toBe("1");
+  });
   it("drops alternate credentials, provider injection and configuration overrides", () => {
     const source = {
       CURSOR_API_KEY: "cursor-key", CURSOR_AUTH_TOKEN: "cursor-token", COPILOT_GITHUB_TOKEN: "copilot-key",

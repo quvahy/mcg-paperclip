@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { agentWakeupRequests, agents, companies, createDb, heartbeatRuns, heartbeatRunEvents, issueComments, issueThreadInteractions, issues, secretAccessEvents } from "@paperclipai/db";
+import { agentWakeupRequests, agents, authUsers, companyMemberships, companies, createDb, heartbeatRuns, heartbeatRunEvents, issueComments, issueThreadInteractions, issues, secretAccessEvents } from "@paperclipai/db";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { acceptSteeredIdentity, captureRunIdentity, initializeRunIdentity, listRunIdentityContexts, rejectSteeredIdentity, reserveSteeredIdentity } from "../services/run-identity.js";
 
@@ -29,6 +29,18 @@ const support = await getEmbeddedPostgresTestSupport();
     }
     return { companyId, agentId, issueId, runId, messageIds };
   }
+  it("keeps Manager messages out of an unprotected provider session", async () => {
+    const input = await seed();
+    const userId = "B";
+    await db.insert(authUsers).values({ id: userId, name: "Manager", email: "manager@example.invalid", createdAt: new Date(), updatedAt: new Date() });
+    await db.insert(companyMemberships).values({ companyId: input.companyId, principalType: "user", principalId: userId, membershipRole: "manager", status: "active" });
+    await initializeRunIdentity(db, { ...input, messageIds: [input.messageIds[0]], responsibleUserId: "A", cause: "instruction" });
+    await expect(reserveSteeredIdentity(db, { ...input, messageId: input.messageIds[1] })).rejects.toThrow("fresh protected session");
+    expect((await captureRunIdentity(db, input)).context?.responsibleUserId).toBe("A");
+    expect((await db.select().from(issueComments).where(eq(issueComments.id, input.messageIds[1])))[0]?.body).toBe("Instruction");
+    await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeExecutionInput: { runtimeContext: { prompt: { revision: "mcg-manager-v1" } } } } }).where(eq(heartbeatRuns.id, input.runId));
+    expect((await reserveSteeredIdentity(db, { ...input, messageId: input.messageIds[1] }))?.responsibleUserId).toBe(userId);
+  });
   it("retains mixed-author delivery order without rewriting task ownership", async () => {
     const input = await seed();
     await initializeRunIdentity(db, { ...input, responsibleUserId: "owner", cause: "queued" });
