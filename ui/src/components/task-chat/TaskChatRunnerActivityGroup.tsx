@@ -1,4 +1,4 @@
-import { tUI } from "../../i18n/ui-text";
+import { tUI, tEnum, tSystemUI } from "../../i18n/ui-text";
 import { useId, useState } from "react";
 import { completedActivitySummary } from "./completed-activity-summary";
 import {
@@ -220,7 +220,7 @@ function ActivityDetails({ item }: { item: Activity }) {
   if (item.kind === "marker")
     return (
       <p className="whitespace-pre-wrap break-words">
-        {item.detail ?? item.label}
+        {tSystemUI(item.detail ?? item.label)}
       </p>
     );
   return (
@@ -233,7 +233,7 @@ function ActivityDetails({ item }: { item: Activity }) {
           {item.detail}
         </pre>
       ) : null}
-      {item.decision ? <p>{tUI("Permission ")}{item.decision}</p> : null}
+      {item.decision ? <p>{tUI("Permission ")}{tEnum(item.decision)}</p> : null}
       {item.diff ? (
         <p className="break-all font-mono">
           {item.diff.path} · +{item.diff.added} −{item.diff.removed}
@@ -327,7 +327,7 @@ export function TaskChatRunnerActivityGroup({
   const latest = activities.at(-1);
   const summary = completedActivitySummary(activities);
   const SummaryIcon = summary.icon;
-  const countLabel = `${activities.length} ${activities.length === 1 ? "activity" : "activities"}`;
+  const countLabel = tUI("{{count}} activities", { count: activities.length });
   return (
     <section
       className="flex min-w-0 flex-col gap-2"
@@ -355,7 +355,7 @@ export function TaskChatRunnerActivityGroup({
             onClick={() => setExpanded(!expanded)}
             aria-expanded={expanded}
             aria-controls={expanded ? historyId : undefined}
-            aria-label={`${expanded ? "Collapse" : "Expand"} ${item.active ? countLabel : `${summary.fullLabel.toLowerCase()} (${countLabel})`}`}
+            aria-label={`${tUI(expanded ? "Collapse" : "Expand")} ${item.active ? countLabel : `${tUI(summary.fullLabel).toLowerCase()} (${countLabel})`}`}
           >
             {!item.active ? (
               <span
@@ -365,7 +365,7 @@ export function TaskChatRunnerActivityGroup({
                 <span className="flex size-5 shrink-0 items-center justify-center">
                   <SummaryIcon className="size-3.5" aria-hidden="true" />
                 </span>
-                <span className="truncate" title={summary.fullLabel}>
+                <span className="truncate" title={tUI(summary.fullLabel)}>
                   {tUI(summary.label)}
                 </span>
               </span>

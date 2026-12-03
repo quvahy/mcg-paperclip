@@ -72,11 +72,15 @@ describe("native runtime context files", () => {
     try {
       const codex = runtimeInput(temporaryRoot, ".codex/AGENTS.md");
       expect(nativeSystemInstructions(codex)).toContain("Codex global.");
+      expect(nativeTaskConstraints(codex)).toContain("Codex global.");
+      writeFileSync(join(temporaryRoot, ".codex", "AGENTS.md"), "Все видимые пояснения пиши по-русски.\n");
+      expect(nativeTaskConstraints(codex)).toContain("Все видимые пояснения пиши по-русски.");
       const claude = {
         ...codex,
         provider: { kind: "acpx", agent: "claude" },
       } as unknown as NativeExecutionInput;
       expect(nativeSystemInstructions(claude)).toContain("Claude global.");
+      expect(nativeTaskConstraints(claude)).toContain("Claude global.");
       const pi = {
         ...codex,
         provider: { kind: "acpx", agent: "pi" },

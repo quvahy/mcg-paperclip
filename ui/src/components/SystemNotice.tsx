@@ -1,4 +1,4 @@
-import { tUI, tEnum } from "../i18n/ui-text";
+import { tUI, tEnum, tSystemUI, uiLocale } from "../i18n/ui-text";
 import { useId, useState, type ReactNode } from "react";
 import {
   ChevronDown,
@@ -101,7 +101,7 @@ const TONE_TOKENS: Record<SystemNoticeTone, ToneTokens> = {
 
 function formatTimestamp(ts: string) {
   try {
-    return new Date(ts).toLocaleString(undefined, {
+    return new Date(ts).toLocaleString(uiLocale(), {
       month: "short",
       day: "numeric",
       hour: "numeric",
@@ -116,13 +116,13 @@ function MetadataRow({ row, tone }: { row: SystemNoticeMetadataRow; tone: ToneTo
   return (
     <div className="grid grid-cols-(--gtc-8) gap-x-3 gap-y-0.5 px-3 py-1.5 text-xs">
       <div className="truncate text-(length:--text-micro) font-medium uppercase tracking-(--tracking-label) text-muted-foreground">
-        {row.label}
+        {tSystemUI(row.label)}
       </div>
       <div className="min-w-0 break-words text-foreground/90">
         {(() => {
           switch (row.kind) {
             case "text":
-              return <span>{row.value}</span>;
+              return <span>{tSystemUI(row.value)}</span>;
             case "code":
               return (
                 <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-(length:--text-micro) text-foreground/80">
@@ -225,7 +225,7 @@ export function SystemNoticeMetadataSections({
         <div key={sectionIdx} className="py-1.5 first:pt-2 last:pb-2">
           {section.title ? (
             <div className="px-3 pb-1 pt-0.5 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-              {section.title}
+              {tSystemUI(section.title)}
             </div>
           ) : null}
           <div>
@@ -267,7 +267,7 @@ export function SystemNotice({
   return (
     <section
       role="status"
-      aria-label={resolvedLabel}
+      aria-label={tSystemUI(resolvedLabel)}
       className={cn(
         "relative w-full overflow-hidden rounded-lg border text-sm shadow-(--shadow-extract-8)",
         tokens.container,
@@ -286,7 +286,7 @@ export function SystemNotice({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow)">
-            <span className={tokens.label}>{resolvedLabel}</span>
+            <span className={tokens.label}>{tSystemUI(resolvedLabel)}</span>
             {source ? (
               <>
                 <span className="text-muted-foreground/60" aria-hidden>·</span>

@@ -20,7 +20,7 @@ export function AgentSelect({
   agents,
   value,
   onChange,
-  placeholder = "Select agent…",
+  placeholder = tUI("Select agent…"),
   emptyMessage = "No agents yet.",
   disabled = false,
   triggerClassName,

@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tSystemUI } from "../i18n/ui-text";
 import type {
   IssueCommentMetadata,
   IssueCommentMetadataRow,
@@ -96,7 +96,7 @@ export function systemNoticeLabelForTone(
   presentationTitle?: string | null,
 ): string {
   const trimmed = presentationTitle?.trim();
-  if (trimmed && trimmed.length > 0) return trimmed;
+  if (trimmed && trimmed.length > 0) return tSystemUI(trimmed);
   return TONE_LABEL[tone];
 }
 

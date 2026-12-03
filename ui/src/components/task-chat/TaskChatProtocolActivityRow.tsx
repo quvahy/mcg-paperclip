@@ -1,4 +1,4 @@
-import { tUI, tEnum } from "../../i18n/ui-text";
+import { tUI, tEnum, tSystemUI } from "../../i18n/ui-text";
 import { useId, useState, type ReactNode } from "react";
 import {
   Check,
@@ -52,7 +52,7 @@ function DetailList({ details }: { details: readonly TaskChatProtocolDetail[] })
       {details.map((detail) => (
         <div className="grid min-w-0 grid-cols-1 gap-0.5 sm:grid-cols-(--gtc-task-chat-details) sm:gap-3" key={`${detail.label}:${detail.value}`}>
           <dt className="text-muted-foreground">{tUI(detail.label)}</dt>
-          <dd className={cn("min-w-0 break-words text-foreground", detail.mono && "font-mono")}>{detail.value}</dd>
+          <dd className={cn("min-w-0 break-words text-foreground", detail.mono && "font-mono")}>{detail.mono ? detail.value : tSystemUI(detail.value)}</dd>
         </div>
       ))}
     </dl>
@@ -189,7 +189,7 @@ function WorkspaceChangeDetails({ item }: { item: TaskChatWorkspaceChangeItem })
             <span className="min-w-0 flex-1 truncate font-mono text-foreground" title={file.previousPath ? `${file.previousPath} → ${file.path}` : file.path}>
               {file.previousPath ? `${file.previousPath} → ${file.path}` : file.path}
             </span>
-            <span className="shrink-0 capitalize text-muted-foreground">{file.operation.replaceAll("_", " ")}</span>
+            <span className="shrink-0 capitalize text-muted-foreground">{tEnum(file.operation)}</span>
             {file.additions != null || file.deletions != null ? (
               <span className="shrink-0 font-mono text-(length:--text-micro) text-muted-foreground">
                 {file.additions == null ? "" : `+${file.additions}`} {file.deletions == null ? "" : `−${file.deletions}`}
@@ -265,7 +265,7 @@ export function TaskChatProtocolActivityDetails({ item, neutral = false }: { ite
     const href = safeActivityHref(item.href);
     return href ? <a href={href} className="text-foreground underline">{item.title}</a> : <p>{item.title}</p>;
   }
-  return <>{item.surface === "provider_activity" && item.summary ? <p className="whitespace-pre-wrap break-words">{item.summary}</p> : null}{detail}</>;
+  return <>{item.surface === "provider_activity" && item.summary ? <p className="whitespace-pre-wrap break-words">{tSystemUI(item.summary)}</p> : null}{detail}</>;
 }
 
 function itemStatus(item: TaskChatProtocolItem): "running" | "completed" | "failed" | "interrupted" | "informational" {
@@ -292,7 +292,7 @@ export function TaskChatProtocolActivityRow({ item }: { item: TaskChatProtocolIt
           <NoticeIcon className="size-(--sz-protocol-notice-icon) shrink-0" aria-hidden data-testid="task-chat-protocol-activity-icon" />
           <span className="font-medium">{severity === "error" ? tUI("Error") : severity === "info" ? tUI("Provider update") : tUI("Warning")}</span>
         </div>
-        <p className="min-w-0 whitespace-pre-wrap break-words text-foreground">{summary}</p>
+        <p className="min-w-0 whitespace-pre-wrap break-words text-foreground">{tSystemUI(summary)}</p>
         {item.details.some(detail => detail.label !== "Summary") ? (
           <details className="text-muted-foreground">
             <summary className="cursor-pointer">{tUI("Details")}</summary>

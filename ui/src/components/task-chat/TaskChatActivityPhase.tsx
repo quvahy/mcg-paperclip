@@ -95,7 +95,7 @@ export function TaskChatActivityPhase({
         <button
           type="button"
           aria-expanded={open}
-          aria-label={tUI("{{value0}} activity: {{value1}}", { value0: (open ? "Collapse" : "Expand"), value1: (item.summary) })}
+          aria-label={tUI("{{value0}} activity: {{value1}}", { value0: tUI(open ? "Collapse" : "Expand"), value1: tUI(item.summary) })}
           onClick={() => setOpen((value) => !value)}
           className={cn(
             runnerAppearance
@@ -125,7 +125,7 @@ export function TaskChatActivityPhase({
               aria-hidden
             />
           )}
-          <span className="min-w-0 break-words">{item.summary}</span>
+          <span className="min-w-0 break-words">{tUI(item.summary)}</span>
           {runnerAppearance ? (
             <ChevronRight
               className={cn(

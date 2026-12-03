@@ -92,9 +92,9 @@ export function SidePanelLauncher({
   trigger,
   open: controlledOpen,
   onOpenChange,
-  title = "Open a side panel tab",
-  description = "Choose a view or resource to open.",
-  placeholder = "Search tabs and resources…",
+  title = tUI("Open a side panel tab"),
+  description = tUI("Choose a view or resource to open."),
+  placeholder = tUI("Search tabs and resources…"),
   emptyMessage = "No matching tabs or resources.",
   className,
 }: SidePanelLauncherProps) {

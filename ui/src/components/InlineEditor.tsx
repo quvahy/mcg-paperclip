@@ -61,7 +61,7 @@ export function InlineEditor({
   onSave,
   as: Tag = "span",
   className,
-  placeholder = "Click to edit...",
+  placeholder = tUI("Click to edit..."),
   multiline = false,
   nullable = false,
   imageUploadHandler,

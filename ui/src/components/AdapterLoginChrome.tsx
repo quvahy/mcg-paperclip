@@ -359,8 +359,8 @@ export function OnboardingCardField({
   onSubmit,
   onPaste,
   disabled,
-  label = "Authorization code",
-  placeholder = "Paste authorization code here",
+  label = tUI("Authorization code"),
+  placeholder = tUI("Paste authorization code here"),
   masked = false,
   autoFocus = false,
 }: {

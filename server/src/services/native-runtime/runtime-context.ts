@@ -253,6 +253,7 @@ export async function resolveNativeRuntimeMcpSnapshot(input: { db: Db; agent: Pi
 }
 
 export async function buildNativeRuntimeContext(input: { db: Db; agent: RuntimeAgent; runId: string; runtimeConfig: Record<string, unknown>; runtimeSkillEntries: PaperclipSkillEntry[]; instructionWorkingCopy?: { rootPath: string; entryPath: string; kind?: "agent_files" } }): Promise<NativeRuntimeContextSnapshot> {
+  // The harness applies language per turn, independently of task and role instructions.
   const preconfigured = input.runtimeConfig.homeMode === "preconfigured";
   if (input.runtimeConfig.mcgManagerRestricted === true) {
     const instructionText = `${MANAGER_RUN_INSTRUCTIONS}\nРоль рабочего агента: ${input.agent.name}`;

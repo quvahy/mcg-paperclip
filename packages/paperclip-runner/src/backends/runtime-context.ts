@@ -68,6 +68,7 @@ export function nativeSystemInstructions(input: NativeExecutionInput): string {
 export function nativeTaskConstraints(input: NativeExecutionInput): string[] {
   // Keep the discovery/ordering rule in each turn. The completion tools own
   // reporting, rejection feedback, approval handling and final-response details.
+  const languageInstructions = input.provider ? globalHarnessInstructions(input) : "";
   const finalResponseConstraint =
     "Obtain one accepted result from paperclip_finish or paperclip_block before writing the complete user-facing final response. Follow that tool's reporting and final-response instructions. If blocked, explain why work cannot continue, name the owner and give the unblock action.";
   const answeredQuestions = Array.isArray(input.interactionResponses)
@@ -138,6 +139,7 @@ export function nativeTaskConstraints(input: NativeExecutionInput): string[] {
       : null;
   if (!("runtimeContext" in input)) {
     return [
+      ...(languageInstructions ? [languageInstructions] : []),
       "Do not discover or invoke skills.",
       "Do not call a control-plane API.",
       ...(answeredQuestionConstraint ? [answeredQuestionConstraint] : []),
@@ -145,6 +147,7 @@ export function nativeTaskConstraints(input: NativeExecutionInput): string[] {
     ];
   }
   return [
+    ...(languageInstructions ? [languageInstructions] : []),
     "Use only the assigned skills and provider-native tools.",
     ...(input.runtimeContext.instructions.workingCopy ? [
       input.runtimeContext.instructions.workingCopy.kind === "agent_files"

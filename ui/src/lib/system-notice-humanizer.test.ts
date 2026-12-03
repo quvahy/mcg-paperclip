@@ -64,7 +64,7 @@ describe("humanizeSystemNotice", () => {
         "- Recovery owner: [Dana the Manager](/PAP/agents/agent-9)\n" +
         "- Next action: the recovery owner should restore a live execution path.",
     });
-    expect(result.title).toBe("Task paused — waiting on Dana the Manager");
+    expect(result.title).toBe("Task paused - waiting on Dana the Manager");
     expect(result.tone).toBe("warning");
   });
 
@@ -74,7 +74,7 @@ describe("humanizeSystemNotice", () => {
         "Paperclip automatically retried dispatch, but it still has no live execution path. " +
         "Moving it to `blocked` so it is visible for intervention.",
     });
-    expect(result.title).toBe("Task paused — waiting on a recovery owner");
+    expect(result.title).toBe("Task paused - waiting on a recovery owner");
   });
 
   it("falls back to System update plus a truncated first sentence", () => {

@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tSystemUI } from "../i18n/ui-text";
 import type { IssueCommentPresentation } from "@paperclipai/shared";
 import type { SystemNoticeTone } from "../components/SystemNotice";
 
@@ -16,7 +16,6 @@ export interface HumanizedSystemNotice {
   detail?: string;
 }
 
-const FALLBACK_TITLE = "System update";
 const DETAIL_MAX_CHARS = 80;
 
 /** Failure code the recovery comments embed as "Latest retry failure: `code`". */
@@ -51,7 +50,7 @@ export function humanizeSystemNotice(input: {
   const presentationTitle = input.presentation?.title?.trim();
   const presentationTone = input.presentation?.tone;
   if (presentationTitle) {
-    return { title: presentationTitle, tone: presentationTone ?? "neutral" };
+    return { title: tSystemUI(presentationTitle), tone: presentationTone ?? "neutral" };
   }
 
   const body = input.body ?? "";
@@ -79,15 +78,15 @@ export function humanizeSystemNotice(input: {
     const owner = recoveryOwnerName(body);
     return {
       title: owner
-        ? `Task paused — waiting on ${owner}`
-        : "Task paused — waiting on a recovery owner",
+        ? tUI("Task paused - waiting on {{owner}}", { owner })
+        : tUI("Task paused - waiting on a recovery owner"),
       tone: presentationTone ?? "warning",
     };
   }
 
   return {
-    title: FALLBACK_TITLE,
+    title: tUI("System update"),
     tone: presentationTone ?? "neutral",
-    detail: firstSentence(body),
+    detail: firstSentence(tSystemUI(body)),
   };
 }

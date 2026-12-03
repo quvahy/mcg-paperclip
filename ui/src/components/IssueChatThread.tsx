@@ -1,5 +1,5 @@
 import { useManagerRole } from "@/hooks/useManagerRole";
-import { tUI, tEnum } from "../i18n/ui-text";
+import { tUI, tEnum, tSystemUI } from "../i18n/ui-text";
 import { resolveIssueChatHumanAuthor } from "@/lib/issue-chat-human-author";
 import { useCurrentWorkspaceRetry, useWorkspaceBaseRefRecovery, useWorkspaceRetry } from "./WorkspaceBaseRefRecovery";
 import { WorkspaceBaseRefRecoveryNotice } from "./WorkspaceBaseRefRecoveryNotice";
@@ -3498,7 +3498,7 @@ function SystemNoticeCommentContent({
         softBreaks
         onImageClick={onImageClick}
       >
-        {bodyText}
+        {tSystemUI(bodyText)}
       </MarkdownBody>
     ),
     timestamp: toValidIsoString(message.createdAt),

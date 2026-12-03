@@ -1,3 +1,4 @@
+import { tUI } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,7 @@ export function CollectionToolbar({
   actions,
   feedback,
   className,
-  ariaLabel = "Collection controls",
+  ariaLabel = tUI("Collection controls"),
 }: CollectionToolbarProps) {
   return (
     <div

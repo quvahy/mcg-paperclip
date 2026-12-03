@@ -88,7 +88,7 @@ export function SecretBindingPicker({
   value,
   onChange,
   label = "Secret",
-  placeholder = "Select secret",
+  placeholder = tUI("Select secret"),
   allowVersionSelector = true,
   emptyHint = "No matching secrets. Create one to bind it here.",
   className,

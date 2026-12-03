@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import {
   useEffect,
   useLayoutEffect,
@@ -62,8 +63,8 @@ export function FoldCurtain({
   children,
   collapsedHeight: explicitCollapsedHeight,
   activationBuffer = 120,
-  moreLabel = "Show more",
-  lessLabel = "Show less",
+  moreLabel = tUI("Show more"),
+  lessLabel = tUI("Show less"),
   className,
   contentClassName,
   toggleClassName,

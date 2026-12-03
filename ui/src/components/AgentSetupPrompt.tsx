@@ -67,9 +67,9 @@ function readLogoPositions(group: HTMLSpanElement | null) {
 /** A small handoff to the user's agent, with an inspectable prompt and local copy feedback. */
 export function AgentSetupPrompt({
   prompt,
-  title = "Agent setup",
-  description = "Paste this into your agent to take care of setup.",
-  label = "Set up with an agent",
+  title = tUI("Agent setup"),
+  description = tUI("Paste this into your agent to take care of setup."),
+  label = tUI("Set up with an agent"),
   variant = "outline",
   side = "top",
   align = "start",

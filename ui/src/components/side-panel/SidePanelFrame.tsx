@@ -34,7 +34,7 @@ export function SidePanelFrame({
   open = true,
   maximized = false,
   resizing = false,
-  label = "Side panel",
+  label = tUI("Side panel"),
   headerSize = "default",
   className,
   bodyClassName,
