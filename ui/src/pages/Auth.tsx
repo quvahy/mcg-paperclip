@@ -10,10 +10,10 @@ import { tenantSignInReturnPath } from "@/lib/cloudLinks";
 import { queryKeys } from "../lib/queryKeys";
 import { getRememberedInvitePath } from "../lib/invite-memory";
 import { Button } from "@/components/ui/button";
-import { AsciiArtAnimation } from "@/components/AsciiArtAnimation";
 import { PaperclipLoading } from "@/components/AnimatedPaperclipIcon";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { PaperclipLockup } from "../components/PaperclipLockup";
+import { MaxCrLogo } from "../components/MaxCrLogo";
+import cleanroomImage from "../assets/maxcr/cleanroom.webp";
 
 type AuthMode = "sign_in" | "sign_up";
 
@@ -27,6 +27,12 @@ export function AuthPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const errorId = "auth-error";
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "MAX CR";
+    return () => { document.title = previousTitle; };
+  }, []);
 
   const nextPath = useMemo(
     () => tenantSignInReturnPath(searchParams.get("next") || getRememberedInvitePath() || "/"),
@@ -102,18 +108,17 @@ export function AuthPage() {
 
   return (
     <div className="fixed inset-0 flex bg-background">
-      <div className="absolute top-4 right-4 z-10">
+      <div className="absolute top-5 right-5 z-10 rounded-full border border-border/60 bg-background/90 p-1 shadow-sm backdrop-blur-md">
         <ThemeToggle />
       </div>
-      {/* Left half — form */}
       <div className="w-full md:w-1/2 flex flex-col overflow-y-auto">
-        <div className="w-full max-w-md mx-auto my-auto px-8 py-12">
-          <div className="mb-8">
-            <PaperclipLockup className="h-5 w-auto" />
+        <div className="w-full max-w-md mx-auto my-auto px-8 py-16 lg:px-6">
+          <div className="mb-12">
+            <MaxCrLogo className="h-auto w-56 max-w-full text-foreground" />
           </div>
 
-          <h1 className="text-xl font-semibold">
-            {mode === "sign_in" ? tUI("Sign in to Paperclip") : tUI("Create your Paperclip account")}
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {mode === "sign_in" ? tUI("Sign in to MAX CR") : tUI("Create your MAX CR account")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "sign_in"
@@ -195,7 +200,7 @@ export function AuthPage() {
               type="submit"
               disabled={mutation.isPending}
               aria-disabled={!canSubmit || mutation.isPending}
-              className={`w-full ${!canSubmit && !mutation.isPending ? "opacity-50" : ""}`}
+              className={`h-11 w-full bg-cyan-600 text-white hover:bg-cyan-700 focus-visible:ring-cyan-500 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 ${!canSubmit && !mutation.isPending ? "opacity-50" : ""}`}
             >
               {mutation.isPending
                 ? tUI("Working…")
@@ -221,9 +226,10 @@ export function AuthPage() {
         </div>
       </div>
 
-      {/* Right half — ASCII art animation (hidden on mobile) */}
-      <div className="hidden md:block w-1/2 overflow-hidden">
-        <AsciiArtAnimation />
+      <div aria-hidden="true" className="relative hidden w-1/2 overflow-hidden border-l border-border/50 md:block">
+        <img src={cleanroomImage} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-center brightness-110 saturate-75 dark:brightness-90 dark:saturate-100" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/30 via-transparent to-transparent dark:from-background/60" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
       </div>
     </div>
   );
