@@ -1,7 +1,8 @@
+import { MaxCrIcon } from "@/components/MaxCrIcon";
 import { tUI } from "../i18n/ui-text";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Globe, Paperclip } from "lucide-react";
+import { Globe } from "lucide-react";
 import { Link, useParams } from "@/lib/router";
 import type { McpConnection, McpConnectionRequest, McpDotPairingPreview } from "@paperclipai/shared";
 import { deriveInitials, Identity } from "@/components/Identity";
@@ -38,7 +39,7 @@ export function McpDevicePage({ initialCode }: { initialCode?: string } = {}) {
   const [code, setCode] = useState(initialCode ?? new URLSearchParams(window.location.search).get("user_code") ?? "");
   const [submitted, setSubmitted] = useState(code);
   if (submitted) return <McpConnectRequest key={submitted} id={submitted} device onEditCode={() => setSubmitted("")} />;
-  return <div className="mx-auto max-w-xl py-10"><Card className="space-y-4 p-6"><div className="flex items-center gap-3"><Paperclip className="size-8 shrink-0" /><h1 className="min-w-0 text-xl font-semibold">{tUI("Connect your assistant to Paperclip")}</h1></div>
+  return <div className="mx-auto max-w-xl py-10"><Card className="space-y-4 p-6"><div className="flex items-center gap-3"><MaxCrIcon className="size-8 shrink-0" /><h1 className="min-w-0 text-xl font-semibold">{tUI("Connect your assistant to Paperclip")}</h1></div>
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); setSubmitted(code.trim()); }}>
       <label htmlFor="device-code" className="text-sm">{tUI("Enter the code shown by your assistant")}</label>
       <Input id="device-code" autoComplete="off" value={code} onChange={event => setCode(event.target.value)} required maxLength={12} />
@@ -85,12 +86,12 @@ function McpConnectRequest({ id, device = false, agentPairingOnly = false, onEdi
     mutationFn: () => api.post<{ redirectUrl: string }>(`${requestPrefix}/${encodeURIComponent(id)}/dot-pairing`, { pairingCode: pairingCode.trim() }),
     onSuccess: ({ redirectUrl }) => { setPairingCode(""); window.location.assign(redirectUrl); },
   });
-  if (deviceResult) return <div className="mx-auto max-w-xl py-10"><Card className="block space-y-4 p-6"><Paperclip className="size-8" /><h1 className="text-xl font-semibold">{deviceResult === "approved" ? tUI("Access approved") : tUI("Connection declined")}</h1><p className="text-sm">{deviceResult === "approved" ? tUI("Return to your assistant. It will finish connecting automatically.") : tUI("No access was granted. You can start a new connection from your assistant.")}</p><Button variant="outline" asChild><Link to="/">{tUI("Back to Paperclip")}</Link></Button></Card></div>;
+  if (deviceResult) return <div className="mx-auto max-w-xl py-10"><Card className="block space-y-4 p-6"><MaxCrIcon className="size-8" /><h1 className="text-xl font-semibold">{deviceResult === "approved" ? tUI("Access approved") : tUI("Connection declined")}</h1><p className="text-sm">{deviceResult === "approved" ? tUI("Return to your assistant. It will finish connecting automatically.") : tUI("No access was granted. You can start a new connection from your assistant.")}</p><Button variant="outline" asChild><Link to="/">{tUI("Back to Paperclip")}</Link></Button></Card></div>;
   const returnPath = device ? `/mcp-device?user_code=${encodeURIComponent(id)}` : `${agentPairingOnly ? "/dot-connect" : "/mcp-connect"}/${id}`;
   return <div className="mx-auto max-w-xl py-10">
     <Card className="block space-y-4 p-6">
       <div className="flex items-center gap-3">
-        <Paperclip className="size-8 shrink-0 text-foreground" role="img" aria-label={tUI("Paperclip")} />
+        <MaxCrIcon className="size-8 shrink-0 text-foreground" role="img" aria-label="MAX Clean Room" />
         <h1 className="min-w-0 break-words text-xl font-semibold">{tUI("Connect ")}<bdi>{assistantName}</bdi>{tUI(" to Paperclip")}</h1>
       </div>
       {clientOrigin && <ClientOrigin key={clientOrigin} origin={clientOrigin} />}
