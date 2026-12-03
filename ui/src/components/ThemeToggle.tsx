@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ const MENU_ACTION_DESCRIPTION = "Toggle the app appearance.";
 export function ThemeToggle({ className, variant = "icon", onAfterToggle }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+  const label = isDark ? tUI("Switch to light mode") : tUI("Switch to dark mode");
   const Icon = isDark ? Sun : Moon;
 
   function handleClick() {

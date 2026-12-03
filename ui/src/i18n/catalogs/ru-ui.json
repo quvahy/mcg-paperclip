@@ -3749,7 +3749,7 @@
   "Create new secret…": "Создать новый секрет…",
   "Create new skill": "Создать новый навык",
   "Create new task": "Создать новую задачу",
-  "Create one": "Создать один",
+  "Create one": "Создать аккаунт",
   "Create one dedicated Discord application and bot for this Paperclip agent.": "Создайте одно специальное приложение Discord и бот для этого агента Paperclip.",
   "Create one here": "Создайте его здесь",
   "Create or attach the connector in Vercel": "Создайте или прикрепите соединитель в Vercel",
@@ -9952,7 +9952,7 @@
   "Sign in to another account": "Войдите в другую учетную запись.",
   "Sign in to continue": "Войдите, чтобы продолжить",
   "Sign in to manage skills.": "Войдите в систему, чтобы управлять навыками.",
-  "Sign in to Paperclip": "Войдите в систему Paperclip.",
+  "Sign in to Paperclip": "Вход в Paperclip",
   "Sign in to Paperclip Cloud": "Войдите в облако Paperclip.",
   "Sign in to Paperclip to link your Slack account. Refresh this page after signing in.": "Войдите в Paperclip, чтобы связать свою учетную запись Slack. Обновите эту страницу после входа в систему.",
   "Sign in to replace": "Войдите, чтобы заменить",
@@ -12249,5 +12249,7 @@
   "Search for a command to run...": "Найдите команду для выполнения...",
   "Authenticated private": "С входом, приватный доступ",
   "Authenticated public": "С входом, публичный доступ",
-  "Local trusted": "Локальный доверенный режим"
+  "Local trusted": "Локальный доверенный режим",
+  "Switch to light mode": "Включить светлую тему",
+  "Switch to dark mode": "Включить тёмную тему"
 }

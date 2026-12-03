@@ -12249,5 +12249,7 @@
   "Search for a command to run...": "Search for a command to run...",
   "Authenticated private": "Authenticated private",
   "Authenticated public": "Authenticated public",
-  "Local trusted": "Local trusted"
+  "Local trusted": "Local trusted",
+  "Switch to light mode": "Switch to light mode",
+  "Switch to dark mode": "Switch to dark mode"
 }
