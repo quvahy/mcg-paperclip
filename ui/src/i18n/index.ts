@@ -3,9 +3,12 @@ import { initReactI18next, useTranslation as useReactI18nextTranslation } from "
 
 import { DEFAULT_LOCALE, i18nextResources, supportedLocales } from "./locales";
 
+import enUI from "./catalogs/en-ui.json";
+import ruUI from "./catalogs/ru-ui.json";
+
 const i18nextOptions: InitOptions = {
-  resources: i18nextResources,
-  lng: DEFAULT_LOCALE,
+  resources: { ...i18nextResources, en: { ...i18nextResources.en, ui: enUI }, ru: { ...i18nextResources.ru, ui: ruUI } },
+  lng: "ru",
   fallbackLng: DEFAULT_LOCALE,
   supportedLngs: supportedLocales,
   defaultNS: "translation",

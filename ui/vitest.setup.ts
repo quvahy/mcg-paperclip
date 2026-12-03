@@ -1,3 +1,8 @@
+import { i18n } from "./src/i18n";
+
+// Existing business tests retain their English copy contract; RU has dedicated tests.
+void i18n.changeLanguage("en");
+
 const storageEntries = new Map<string, string>();
 
 function installStorageMock(target: Record<string, unknown>) {
