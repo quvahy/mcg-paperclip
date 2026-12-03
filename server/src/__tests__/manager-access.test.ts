@@ -71,6 +71,13 @@ describe("Manager role", () => {
     expect(() => assertManagerRequest(req, "a")).toThrow("Manager access");
     expect(() => assertManagerRequest(req, "b")).not.toThrow();
   });
+  it("rejects project settings after resolving a shortname in mixed company roles", () => {
+    const req = { actor: { type: "board", source: "session", memberships: [{ companyId: "a", status: "active", membershipRole: "manager" }, { companyId: "b", status: "active", membershipRole: "operator" }] }, method: "PATCH", originalUrl: "/api/projects/project-name?companyId=a", body: { env: { secret: "value" } } } as Express.Request;
+    expect(() => assertManagerRequest(req, "a")).toThrow("Manager access");
+    expect(() => assertManagerRequest(req, "b")).not.toThrow();
+    req.body = { name: "Project", description: "Ordinary project work" };
+    expect(() => assertManagerRequest(req, "a")).not.toThrow();
+  });
   it("does not authorize administrative work through delegated agents", () => {
     for (const action of ["agents:configure", "agent_config:read", "agent_instructions:update", "skill_config:update", "tools:manage_connections", "users:invite", "secrets:read"]) {
       expect(managerMayAct(action), action).toBe(false);

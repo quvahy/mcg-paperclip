@@ -1,5 +1,5 @@
 import { managerMayAct, managerMayDelegate } from "../lib/manager-access.js";
-import { and, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import type { Db } from "@paperclipai/db";
 import { withHumanDirectedWork } from "./human-directed-work.js";
 import { hasOwnerChatInstructionAuthority } from "./owner-chat-instruction-authority.js";
@@ -561,9 +561,20 @@ function issuePrivacyPrincipal(actor: AuthorizationActor) {
   return null;
 }
 
+// Managers collaborate on every task and project in their active company.
+function managerCompanyReadCondition(actor: AuthorizationActor, companyId: SQLWrapper): SQL<boolean> {
+  if (actor.type !== "board" || !actor.userId) return sql<boolean>`false`;
+  return sql<boolean>`exists (select 1 from ${companyMemberships} manager_membership
+    where manager_membership.company_id = ${companyId}
+      and manager_membership.principal_type = 'user'
+      and manager_membership.principal_id = ${actor.userId}
+      and manager_membership.status = 'active'
+      and manager_membership.membership_role = 'manager')`;
+}
+
 function projectPrivacyPrincipalCondition(actor: AuthorizationActor): SQL<boolean> {
   const principal = issuePrivacyPrincipal(actor);
-  return sql<boolean>`(${projects.visibility} = 'open' or ${principal ? sql`exists (
+  return sql<boolean>`(${projects.visibility} = 'open' or ${managerCompanyReadCondition(actor, projects.companyId)} or ${principal ? sql`exists (
     select 1 from ${projectAccessMembers} m where m.company_id = ${projects.companyId}
       and m.project_id = ${projects.id} and m.subject_type = ${principal.type}
       and m.subject_id = ${principal.id})` : sql`false`})`;
@@ -605,7 +616,7 @@ function issuePrivacyPrincipalCondition(actor: AuthorizationActor): SQL<boolean>
     where p.id = n.project_id and p.company_id = n.company_id and p.visibility = 'private'
       and m.subject_type = ${principal.type} and m.subject_id = ${principal.id}
   )` : sql`false`;
-  return sql<boolean>`exists (
+  return sql<boolean>`(${managerCompanyReadCondition(actor, issues.companyId)} or exists (
     with recursive privacy_ancestors as (
       select p.id, p.company_id, p.privacy_parent_issue_id, p.visibility, p.project_id,
         p.responsible_user_id, p.created_by_user_id, p.assignee_user_id, p.assignee_agent_id
@@ -624,7 +635,7 @@ function issuePrivacyPrincipalCondition(actor: AuthorizationActor): SQL<boolean>
           and private_project.company_id = restricted.company_id
         where restricted.visibility = 'private' or private_project.visibility = 'private'
       )
-  )`;
+  ))`;
 }
 
 function issuePrivacyCondition(actor: AuthorizationActor): SQL<boolean> {

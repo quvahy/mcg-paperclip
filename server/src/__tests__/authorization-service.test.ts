@@ -24,6 +24,9 @@ import {
 import {
   authorizationService,
   canActorReadIssuePrivacy,
+  canActorReadProjectPrivacy,
+  issueReadSqlCondition,
+  projectReadSqlCondition,
   issuePrivacyMode,
   type AuthorizationActor,
 } from "../services/authorization.js";
@@ -210,6 +213,47 @@ describeEmbeddedPostgres("authorization service", () => {
       else process.env.PAPERCLIP_RESPONSIBLE_USER_AUTHZ_MODE = previous;
     }
   });
+  it.each(["session", "cloud_tenant"] as const)("gives %s Manager every task and project only in their active company", async source => {
+    const company = await createCompany(db, "ManagerShared");
+    const otherCompany = await createCompany(db, "ManagerOther");
+    const userId = await createUser(db);
+    const creatorId = await createUser(db);
+    await db.insert(companyMemberships).values([
+      { companyId: company.id, principalType: "user", principalId: userId, membershipRole: "manager", status: "active" },
+      { companyId: otherCompany.id, principalType: "user", principalId: userId, membershipRole: "operator", status: "active" },
+    ]);
+    const ownProject = await createProject(db, company.id, "Own", "private");
+    const foreignProject = await createProject(db, otherCompany.id, "Foreign", "private");
+    const rootId = randomUUID();
+    const root = await createIssue(db, company.id, { id: rootId, visibility: "private", privacyRootIssueId: rootId, createdByUserId: creatorId, projectId: ownProject.id });
+    const child = await createIssue(db, company.id, { parentId: root.id, privacyParentIssueId: root.id, createdByUserId: creatorId, projectId: ownProject.id });
+    const foreign = await createIssue(db, otherCompany.id, { visibility: "private", createdByUserId: creatorId, projectId: foreignProject.id });
+    const actor: AuthorizationActor = { type: "board", source, userId };
+    const auth = authorizationService(db);
+    for (const issue of [root, child]) {
+      expect(await canActorReadIssuePrivacy(db, actor, issue)).toBe(true);
+      for (const action of ["issue:read", "issue:comment", "issue:mutate"] as const) {
+        expect((await auth.decide({ actor, action, resource: { type: "issue", companyId: company.id, issueId: issue.id, status: issue.status, assigneeAgentId: issue.assigneeAgentId, assigneeUserId: issue.assigneeUserId } })).allowed, action).toBe(true);
+      }
+    }
+    expect(await canActorReadProjectPrivacy(db, actor, ownProject)).toBe(true);
+    expect((await auth.decide({ actor, action: "project:read", resource: { type: "project", companyId: company.id, projectId: ownProject.id } })).allowed).toBe(true);
+    expect(await canActorReadIssuePrivacy(db, actor, foreign)).toBe(false);
+    expect(await canActorReadProjectPrivacy(db, actor, foreignProject)).toBe(false);
+    const visibleIssues = await db.select({ id: issues.id }).from(issues).where(await issueReadSqlCondition(db, actor));
+    expect(visibleIssues.map(row => row.id)).toEqual(expect.arrayContaining([root.id, child.id]));
+    expect(visibleIssues.map(row => row.id)).not.toContain(foreign.id);
+    const visibleProjects = await db.select({ id: projects.id }).from(projects).where(await projectReadSqlCondition(db, actor));
+    expect(visibleProjects.map(row => row.id)).toContain(ownProject.id);
+    expect(visibleProjects.map(row => row.id)).not.toContain(foreignProject.id);
+    await db.update(companyMemberships).set({ membershipRole: "operator" }).where(and(eq(companyMemberships.companyId, company.id), eq(companyMemberships.principalId, userId)));
+    expect(await canActorReadIssuePrivacy(db, actor, root)).toBe(false);
+    expect(await canActorReadProjectPrivacy(db, actor, ownProject)).toBe(false);
+    await db.update(companyMemberships).set({ membershipRole: "manager", status: "suspended" }).where(and(eq(companyMemberships.companyId, company.id), eq(companyMemberships.principalId, userId)));
+    expect(await canActorReadIssuePrivacy(db, actor, root)).toBe(false);
+    expect(await canActorReadProjectPrivacy(db, actor, ownProject)).toBe(false);
+  });
+
   it.each(["session", "cloud_tenant"] as const)("limits %s Manager even with stale administrative grants", async source => {
     const company = await createCompany(db, "manager");
     const userId = await createUser(db);

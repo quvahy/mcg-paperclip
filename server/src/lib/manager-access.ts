@@ -45,7 +45,8 @@ export function assertManagerRequest(req: Request, companyId: string) {
   if (req.actor.type !== "board" || req.actor.isInstanceAdmin || req.actor.source === "local_implicit") return;
   const membership = req.actor.memberships?.find(m => m.companyId === companyId && m.status === "active");
   if (membership?.membershipRole !== "manager") return;
-  if (!managerRequestAllowed(req.method, managerPath(req))) throw forbidden("Manager access is limited to tasks, projects and agent conversations");
+  const path = managerPath(req);
+  if (!managerRequestAllowed(req.method, path) || req.method === "PATCH" && !managerPayloadAllowed(req.method, path, req.body)) throw forbidden("Manager access is limited to tasks, projects and agent conversations");
   if (req.res) req.res.locals.managerCompanyId = companyId;
 }
 
