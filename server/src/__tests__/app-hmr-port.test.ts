@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import {
   listenViteHmrServer,
   resolveViteHmrHost,
+  resolveViteHmrClientPort,
   resolveViteHmrPort,
   resolveViteHmrProtocol,
 } from "../app.ts";
@@ -55,5 +56,16 @@ describe("listenViteHmrServer", () => {
     await new Promise<void>((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());
     });
+  });
+});
+
+describe("resolveViteHmrClientPort", () => {
+  it("supports HTTPS proxies without changing the internal listener", () => {
+    expect(resolveViteHmrClientPort("443", 13100)).toBe(443);
+    expect(resolveViteHmrClientPort(undefined, 13100)).toBe(13100);
+    expect(resolveViteHmrClientPort("", 13100)).toBe(13100);
+    for (const value of ["0", "65536", "443.5", "bad"]) {
+      expect(() => resolveViteHmrClientPort(value, 13100)).toThrow(/port/);
+    }
   });
 });

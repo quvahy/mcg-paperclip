@@ -1,0 +1,33 @@
+# Run editable host sources in the existing runtime image, preserving server-owned env.
+services:
+  paperclip:
+    build: !reset null
+    command: ["pnpm", "dev:once"]
+    stop_grace_period: 60s
+    environment:
+      PAPERCLIP_DEV_PRESERVE_DEPLOYMENT: "true"
+      PAPERCLIP_UI_DEV_MIDDLEWARE: "true"
+      __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: maxcr.online
+      PAPERCLIP_MIGRATION_PROMPT: "never"
+      PAPERCLIP_MIGRATION_AUTO_APPLY: "false"
+      PAPERCLIP_VITE_HMR_PROTOCOL: "wss"
+      PAPERCLIP_VITE_HMR_CLIENT_PORT: "443"
+      PAPERCLIP_VITE_HMR_PATH: /__paperclip_hmr
+      PAPERCLIP_RUNNER_BINARY: /app/packages/paperclip-runner/dist/bin/paperclip-runnerd
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /app
+    volumes: !override
+      - /opt/mcg-paperclip:/app
+      - /opt/paperclip/data:/paperclip
+      - type: bind
+        source: /mnt/mcg-shared
+        target: /shared
+        bind:
+          propagation: rslave
+      - mcg_wiki:/paperclip/wiki
+
+volumes:
+  mcg_wiki:
+    external: true
+    name: mcg_wiki

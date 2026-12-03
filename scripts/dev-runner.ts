@@ -186,7 +186,9 @@ if (mode === "watch") {
   env.PAPERCLIP_MIGRATION_AUTO_APPLY ??= "true";
 }
 
-if (tailscaleAuth || bindMode) {
+if (env.PAPERCLIP_DEV_PRESERVE_DEPLOYMENT === "true") {
+  console.log("[paperclip] source mode: preserving configured deployment, exposure and authentication");
+} else if (tailscaleAuth || bindMode) {
   const effectiveBind = bindMode ?? "lan";
   if (tailscaleAuth) {
     console.log("[paperclip] note: --tailscale-auth/--authenticated-private are legacy aliases for --bind lan");

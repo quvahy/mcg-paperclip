@@ -259,6 +259,15 @@ export function resolveViteHmrPort(serverPort: number): number {
   return derivePaperclipViteHmrPort(serverPort);
 }
 
+export function resolveViteHmrClientPort(value: string | undefined, fallback: number): number {
+  if (!value?.trim()) return fallback;
+  const port = Number(value);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("PAPERCLIP_VITE_HMR_CLIENT_PORT must be a port between 1 and 65535");
+  }
+  return port;
+}
+
 export function resolveViteHmrHost(bindHost: string): string | undefined {
   const normalized = bindHost.trim().toLowerCase();
   if (
@@ -1224,7 +1233,8 @@ export async function createApp(
           ...(hmrHost ? { host: hmrHost } : {}),
           ...(hmrProtocol ? { protocol: hmrProtocol } : {}),
           port: hmrPort,
-          clientPort: hmrPort,
+          clientPort: resolveViteHmrClientPort(process.env.PAPERCLIP_VITE_HMR_CLIENT_PORT, hmrPort),
+          ...(process.env.PAPERCLIP_VITE_HMR_PATH ? { path: process.env.PAPERCLIP_VITE_HMR_PATH } : {}),
         },
         allowedHosts: privateHostnameGateEnabled
           ? Array.from(privateHostnameAllowSet)
