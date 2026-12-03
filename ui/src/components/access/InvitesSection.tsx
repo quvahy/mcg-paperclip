@@ -1,4 +1,4 @@
-import { tUI } from "../../i18n/ui-text";
+import { tUI, tEnum, uiLocale } from "../../i18n/ui-text";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
@@ -211,7 +211,7 @@ export function InvitesSection() {
                       ) : null}
                     </span>
                     <span className="block max-w-2xl text-sm text-muted-foreground">{option.description}</span>
-                    <span className="block text-sm text-foreground">{option.gets}</span>
+                    <span className="block text-sm text-foreground">{tUI(option.gets)}</span>
                   </span>
                 </label>
               );
@@ -309,7 +309,7 @@ export function InvitesSection() {
                         ) : null}
                       </td>
                       <td className="px-5 py-3 align-top text-muted-foreground">
-                        {new Date(invite.createdAt).toLocaleString()}
+                        {new Date(invite.createdAt).toLocaleString(uiLocale())}
                       </td>
                       <td className="px-5 py-3 align-top">
                         {invite.relatedJoinRequestId ? (
@@ -355,11 +355,11 @@ export function InvitesSection() {
 }
 
 function formatInviteState(state: "active" | "accepted" | "expired" | "revoked") {
-  return state.charAt(0).toUpperCase() + state.slice(1);
+  return tUI(state.charAt(0).toUpperCase() + state.slice(1), { context: "invite" });
 }
 
 function formatInviteAudience(invite: Awaited<ReturnType<typeof accessApi.listInvites>>["invites"][number]) {
-  if (invite.allowedJoinTypes === "agent") return "Agent";
-  if (invite.allowedJoinTypes === "both") return invite.humanRole ? `Human or agent · ${invite.humanRole}` : "Human or agent";
-  return invite.humanRole ?? "Human";
+  if (invite.allowedJoinTypes === "agent") return tUI("Agent");
+  if (invite.allowedJoinTypes === "both") return invite.humanRole ? tUI("Human or agent · {{role}}", { role: tEnum(invite.humanRole) }) : tUI("Human or agent");
+  return invite.humanRole ? tEnum(invite.humanRole) : tUI("Human");
 }

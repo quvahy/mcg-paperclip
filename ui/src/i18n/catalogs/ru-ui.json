@@ -9046,7 +9046,7 @@
   "Revision history": "История изменений",
   "Revision saved. The instruction file still needs to be rebuilt from the saved revision.": "Версия сохранена. Файл инструкций все равно необходимо перестроить из сохраненной версии.",
   "Revisions": "Изменения",
-  "Revoke": "Отзыв",
+  "Revoke": "Отозвать",
   "Revoke {{value0}}": "Отозвать {{value0}}",
   "Revoke connection": "Отменить соединение",
   "Revoke identity": "Отозвать личность",
@@ -12253,5 +12253,15 @@
   "Switch to light mode": "Включить светлую тему",
   "Switch to dark mode": "Включить тёмную тему",
   "Sign in to MAX CR": "Вход в MAX CR",
-  "Create your MAX CR account": "Создать аккаунт MAX CR"
+  "Create your MAX CR account": "Создать аккаунт MAX CR",
+  "View-only organization membership.": "Доступ к организации только для просмотра.",
+  "Full editing and audit access. Cannot approve join requests or manage member permissions.": "Полный доступ к редактированию и журналу действий. Нельзя одобрять запросы на вступление и управлять правами участников.",
+  "Can create agents, invite users, assign tasks, and approve join requests.": "Может создавать агентов, приглашать пользователей, назначать задачи и одобрять запросы на вступление.",
+  "Everything in Admin, plus managing members.": "Все права администратора, а также управление участниками.",
+  "Human or agent": "Пользователь или агент",
+  "Human or agent · {{role}}": "Пользователь или агент · {{role}}",
+  "Active_invite": "Действует",
+  "Accepted_invite": "Принято",
+  "Expired_invite": "Срок истёк",
+  "Revoked_invite": "Отозвано"
 }

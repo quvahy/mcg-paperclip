@@ -12253,5 +12253,15 @@
   "Switch to light mode": "Switch to light mode",
   "Switch to dark mode": "Switch to dark mode",
   "Sign in to MAX CR": "Sign in to MAX CR",
-  "Create your MAX CR account": "Create your MAX CR account"
+  "Create your MAX CR account": "Create your MAX CR account",
+  "View-only organization membership.": "View-only organization membership.",
+  "Full editing and audit access. Cannot approve join requests or manage member permissions.": "Full editing and audit access. Cannot approve join requests or manage member permissions.",
+  "Can create agents, invite users, assign tasks, and approve join requests.": "Can create agents, invite users, assign tasks, and approve join requests.",
+  "Everything in Admin, plus managing members.": "Everything in Admin, plus managing members.",
+  "Human or agent": "Human or agent",
+  "Human or agent · {{role}}": "Human or agent · {{role}}",
+  "Active_invite": "Active",
+  "Accepted_invite": "Accepted",
+  "Expired_invite": "Expired",
+  "Revoked_invite": "Revoked"
 }

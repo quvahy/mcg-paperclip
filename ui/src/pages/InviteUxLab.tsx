@@ -539,7 +539,7 @@ function CompanyInvitesPreview() {
                       ) : null}
                     </span>
                     <span className="block max-w-2xl text-sm text-muted-foreground">{option.description}</span>
-                    <span className="block text-sm text-foreground">{option.gets}</span>
+                    <span className="block text-sm text-foreground">{tUI(option.gets)}</span>
                   </span>
                 </label>
               ))}
