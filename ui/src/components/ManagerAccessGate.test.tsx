@@ -21,17 +21,24 @@ vi.mock("@tanstack/react-query", () => ({
 
 describe("Manager application boundary", () => {
   beforeEach(() => { state.role = "manager"; state.pathname = "/MCG/tasks"; state.admin = false; state.loading = false; });
-  it("shows company tasks and chat controls without administrative navigation", () => {
+  it("retains the native application instead of rendering a separate manager workspace", () => {
     const html = renderToStaticMarkup(<ManagerAccessGate />);
-    expect(html).toContain("Новая задача");
-    expect(html).toContain("Задачи компании");
-    expect(html).not.toContain("Full application");
+    expect(html).toContain("Full application");
+    expect(html).not.toContain("Задачи компании");
     expect(html).not.toContain("Настройки");
     expect(html).not.toContain("Промпты");
   });
-  it.each(["/MCG/settings", "/MCG/agents/new", "/MCG/skills", "/settings", "/MCG/projects"])("redirects protected direct URL %s", pathname => {
+  it.each(["/MCG/settings", "/MCG/agents/new", "/MCG/skills", "/settings"])("redirects protected direct URL %s", pathname => {
     state.pathname = pathname;
-    expect(renderToStaticMarkup(<ManagerAccessGate />)).toContain("Redirect: /MCG/tasks");
+    expect(renderToStaticMarkup(<ManagerAccessGate />)).toContain("Redirect: /MCG/issues");
+  });
+  it.each(["/MCG/issues", "/MCG/issues/MCG-1", "/MCG/projects", "/MCG/projects/p/issues", "/MCG/agents/all", "/MCG/workspaces"])("keeps native workspace route %s", pathname => {
+    state.pathname = pathname;
+    expect(renderToStaticMarkup(<ManagerAccessGate />)).toContain("Full application");
+  });
+  it.each(["/MCG/company/settings", "/MCG/artifacts", "/MCG/apps", "/MCG/projects/p/configuration", "/MCG/projects/p/budget"])("blocks administrative route %s", pathname => {
+    state.pathname = pathname;
+    expect(renderToStaticMarkup(<ManagerAccessGate />)).toContain("Redirect: /MCG/issues");
   });
   it.each(["owner", "admin", "operator", "viewer"])("preserves the native application for %s", role => {
     state.role = role;

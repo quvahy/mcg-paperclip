@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../i18n/ui-text";
 import { usePrimaryAgentPresentation } from "./primary-agent/PrimaryAgentPresentation";
 import { useWorkspaceIsolationControls } from "@/hooks/useWorkspaceIsolationControls";
@@ -283,6 +284,7 @@ export function NewIssueDialog() {
   const visualViewportLayout = useVisualViewportLayout(newIssueOpen);
   const dialogBodyRef = useRef<HTMLDivElement>(null);
   const { companies, selectedCompanyId: effectiveCompanyId } = useCompany();
+  const manager = useManagerRole(effectiveCompanyId);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { pushToast } = useToastActions();
@@ -890,12 +892,25 @@ export function NewIssueDialog() {
     };
     // An explicit board create is a new task even when its title already exists.
     // Reuse the request key only for retries of the same submitted draft.
-    const fingerprint = JSON.stringify(createData);
+    const taskData = manager ? {
+      companyId: createData.companyId, stagedFiles: createData.stagedFiles,
+      title: createData.title, description: createData.description,
+      status: createData.status, priority: createData.priority, workMode: "standard" as const,
+      ...(effectivePrivate ? { visibility: "private" as const } : {}),
+      ...(selectedAssigneeAgentId ? { assigneeAgentId: selectedAssigneeAgentId } : {}),
+      ...(selectedAssigneeUserId ? { assigneeUserId: selectedAssigneeUserId } : {}),
+      ...(projectId ? { projectId } : {}),
+      ...(newIssueDefaults.parentId ? { parentId: newIssueDefaults.parentId } : {}),
+      ...(newIssueDefaults.goalId ? { goalId: newIssueDefaults.goalId } : {}),
+      ...(requestedProjectWorkspaceId ? { projectWorkspaceId: requestedProjectWorkspaceId } : {}),
+      ...(contextualWorkspaceId ? { executionWorkspaceId: contextualWorkspaceId } : {}),
+    } : createData;
+    const fingerprint = JSON.stringify(taskData);
     if (createRequestRef.current?.fingerprint !== fingerprint) {
       createRequestRef.current = { fingerprint, idempotencyKey: createUuid() };
     }
     await createIssue.mutateAsync({
-      ...createData,
+      ...taskData,
       allowDuplicate: true,
       idempotencyKey: createRequestRef.current.idempotencyKey,
       navigateOnCreate: newIssueDefaults.navigateOnCreate === true,
@@ -1172,8 +1187,8 @@ export function NewIssueDialog() {
         >
           <TaskChatPresentationProvider mode={streamlinedUiEnabled ? "streamlined" : "production"}>
             <TaskChatComposer
-              workMode={workMode}
-              onWorkModeChange={setWorkMode}
+              workMode={manager ? "standard" : workMode}
+              onWorkModeChange={manager ? undefined : setWorkMode}
               disabled={createIssue.isPending || !effectiveCompanyId}
               placeholder={tUI("Describe a task…")}
               mobile={isMobile}

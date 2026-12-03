@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../i18n/ui-text";
 import {
   Inbox,
@@ -59,6 +60,7 @@ export function Sidebar({ children }: { children?: ReactNode }) {
   const [workOpen, setWorkOpen] = useState(true);
   const [organizationOpen, setOrganizationOpen] = useState(true);
   const { selectedCompanyId, selectedCompany } = useCompany();
+  const manager = useManagerRole(selectedCompanyId);
   const { collapsed, peeking } = useSidebar();
   const { enabled: streamlinedUiEnabled } = useStreamlinedUiEnabled();
   const rail = collapsed && !peeking;
@@ -101,8 +103,8 @@ export function Sidebar({ children }: { children?: ReactNode }) {
   const combinedInboxTasks = streamlinedUiEnabled && experimentalSettings?.enableCombinedInboxTasks === true;
   const showWorkspacesLink = !chatRail && experimentalSettings?.enableIsolatedWorkspaces === true;
   const showStatusCards = experimentalSettings?.enableStatusCards === true;
-  const goalsLinkPending = experimentalSettings === undefined;
-  const showGoalsLink = experimentalSettings?.enableGoalsSidebarLink === true;
+  const goalsLinkPending = !manager && experimentalSettings === undefined;
+  const showGoalsLink = !manager && experimentalSettings?.enableGoalsSidebarLink === true;
   // Decisions (attention home) is an experimental surface (PAP-13481): the nav
   // item is hidden entirely until the flag is enabled (same no-flash pattern as
   // showWorkspacesLink — it defaults hidden, so no placeholder is needed).
@@ -114,7 +116,7 @@ export function Sidebar({ children }: { children?: ReactNode }) {
     refetchInterval: 60_000,
   });
   const attentionCount = attentionBadgeCount(attentionFeed);
-  const showCases = experimentalSettings?.enableCases === true;
+  const showCases = !manager && experimentalSettings?.enableCases === true;
   // Conference Room Chat flag (PAP-136/PAP-137): the Conference Room nav item
   // is a new surface, hidden entirely while the flag is off (same no-flash
   // pattern as showWorkspacesLink above).
@@ -173,6 +175,7 @@ export function Sidebar({ children }: { children?: ReactNode }) {
               width; a nav row also keeps search reachable from the
               collapsed rail, where the old header icon was dropped entirely.
               Cmd/Ctrl+K remains the keyboard path (command palette). */}
+          {!manager && <>
           <SidebarNavItem to="/search" label={tUI("Search")} icon={Search} />
           <SidebarNavItem to="/dashboard" label={tUI("Dashboard")} icon={LayoutDashboard} liveCount={liveRunCount} />
           {!combinedInboxTasks ? (
@@ -202,6 +205,7 @@ export function Sidebar({ children }: { children?: ReactNode }) {
           {conferenceRoomChatEnabled ? (
             <SidebarNavItem to="/board-chat" label={tUI("Conference Room")} icon={MessagesSquare} />
           ) : null}
+          </>}
         </div>
 
         <SidebarSection label={tUI("Work")} collapsible={{ open: workOpen, onOpenChange: setWorkOpen }}>
@@ -232,8 +236,8 @@ export function Sidebar({ children }: { children?: ReactNode }) {
               <SidebarStarredProjects />
             </>
           ) : null}
-          <SidebarNavItem to="/routines" label={tUI("Routines")} icon={Repeat} />
-          <SidebarNavItem to="/artifacts" label={tUI("Artifacts")} icon={Package} />
+          {!manager && <SidebarNavItem to="/routines" label={tUI("Routines")} icon={Repeat} />}
+          {!manager && <SidebarNavItem to="/artifacts" label={tUI("Artifacts")} icon={Package} />}
           {showCases ? (
             <SidebarNavItem to="/cases" label={tUI("Cases")} icon={Layers} textBadge="beta" />
           ) : null}
@@ -272,9 +276,9 @@ export function Sidebar({ children }: { children?: ReactNode }) {
             collapsible={{ open: organizationOpen, onOpenChange: setOrganizationOpen }}
           >
             <SidebarNavItem to="/agents" label={tUI("Agents")} icon={Users} />
-            <SidebarNavItem to="/skills" label={tUI("Skills")} icon={Boxes} />
-            <SidebarNavItem to="/apps" label={tUI("Connectors")} icon={Unplug} />
-            <SidebarNavItem to="/activity" label={tUI("Audit")} icon={History} />
+            {!manager && <SidebarNavItem to="/skills" label={tUI("Skills")} icon={Boxes} />}
+            {!manager && <SidebarNavItem to="/apps" label={tUI("Connectors")} icon={Unplug} />}
+            {!manager && <SidebarNavItem to="/activity" label={tUI("Audit")} icon={History} />}
           </SidebarSection>
         ) : null}
 
@@ -286,18 +290,18 @@ export function Sidebar({ children }: { children?: ReactNode }) {
           <>
             <SidebarProjects />
             <SidebarAgents />
-            <SidebarSection
+            {!manager && <SidebarSection
               label={tUI("Organization")}
               collapsible={{ open: organizationOpen, onOpenChange: setOrganizationOpen }}
             >
               <SidebarNavItem to="/org" label={tUI("Org")} icon={Network} />
-              <SidebarNavItem to="/apps" label={tUI("Connectors")} icon={Unplug} />
+              {!manager && <SidebarNavItem to="/apps" label={tUI("Connectors")} icon={Unplug} />}
               <SidebarNavItem to="/timeline" label={tUI("Timeline")} icon={GanttChartSquare} />
               <SidebarNavItem to="/costs" label={tUI("Costs")} icon={DollarSign} />
-              <SidebarNavItem to="/activity" label={tUI("Activity")} icon={History} />
+              {!manager && <SidebarNavItem to="/activity" label={tUI("Activity")} icon={History} />}
               <SidebarNavItem to="/activity/commentary" label={tUI("Commentary")} icon={History} />
               <SidebarNavItem to="/company/settings" label={tUI("Settings")} icon={Settings} />
-            </SidebarSection>
+            </SidebarSection>}
           </>
         )}
 

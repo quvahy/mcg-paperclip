@@ -1,3 +1,5 @@
+import { useOptionalCompany } from "@/context/CompanyContext";
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../i18n/ui-text";
 import { useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -125,6 +127,7 @@ export function SidebarAccountMenu({
   forceExpanded = false,
   shadow,
 }: SidebarAccountMenuProps) {
+  const manager = useManagerRole(useOptionalCompany()?.selectedCompanyId);
   const cloud = useCloudInstance();
   const isCloud = Boolean(cloud);
   // Invites live on the Members page (or in Cloud's People settings). Hide the
@@ -141,7 +144,7 @@ export function SidebarAccountMenu({
   const canInviteMembers = useCanInviteCompanyMembers(!isCloud);
   const inviteHref = isCloud ? cloudInviteUrl : canInviteMembers ? INVITES_PATH : null;
   const showInvite =
-    hiddenSettingsLoaded &&
+    !manager && hiddenSettingsLoaded &&
     inviteHref !== null &&
     !hidesCompanyPage(hiddenSettings, "company.members") &&
     !hidesCompanyPage(hiddenSettings, "company.invites");
@@ -204,12 +207,12 @@ export function SidebarAccountMenu({
           >
             {/* The profile link is a stretched overlay so the staging SHA anchor can sit beside the email without nesting anchors. */}
             <FlyoutHeader data-flyout-profile data-marquee-surface className="relative flex h-(--profile-popover-header-height) shrink-0 items-center gap-2.5 px-3.5">
-              <Link
+              {!manager && <Link
                 to={profileHref}
                 aria-label={tUI("View profile")}
                 onClick={closeNavigationChrome}
                 className="absolute inset-0 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              />
+              />}
               <Avatar className="pointer-events-none relative size-9">
                 {session?.user.image ? <AvatarImage src={session.user.image} alt={displayName} /> : null}
                 <AvatarFallback className="text-xs text-foreground">{initials}</AvatarFallback>
@@ -236,12 +239,12 @@ export function SidebarAccountMenu({
             </FlyoutHeader>
 
             <FlyoutOptions className="flex flex-1 flex-col gap-0.5 border-t border-border px-2.5 pb-2.5 pt-2">
-              <MenuAction
+              {!manager && <MenuAction
                 label={tUI("Settings")}
                 icon={Settings}
                 href="/company/settings"
                 onClick={closeNavigationChrome}
-              />
+              />}
               {showInvite && inviteHref ? (
                 <MenuAction
                   label={tUI("Invite")}

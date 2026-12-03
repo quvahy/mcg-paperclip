@@ -1,3 +1,4 @@
+import { useManagerRole } from "./useManagerRole";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { accessApi } from "../api/access";
@@ -178,9 +179,10 @@ export function useReadInboxItems() {
 }
 
 export function useInboxBadge(companyId: string | null | undefined) {
+  const manager = useManagerRole(companyId);
   const locallyArchivedIssueIds = useLocalInboxArchiveIssueIds(companyId);
   const { dismissed: dismissedAlerts } = useDismissedInboxAlerts();
-  const { dismissedAtByKey } = useInboxDismissals(companyId);
+  const { dismissedAtByKey } = useInboxDismissals(manager ? null : companyId);
   const { data: session } = useQuery({
     queryKey: queryKeys.auth.session,
     queryFn: () => authApi.getSession(),
@@ -189,7 +191,7 @@ export function useInboxBadge(companyId: string | null | undefined) {
   const { data: approvals = [] } = useQuery({
     queryKey: queryKeys.approvals.list(companyId!),
     queryFn: () => approvalsApi.list(companyId!),
-    enabled: !!companyId,
+    enabled: !!companyId && !manager,
   });
 
   const { data: joinRequests = [] } = useQuery({
@@ -204,7 +206,7 @@ export function useInboxBadge(companyId: string | null | undefined) {
         throw err;
       }
     },
-    enabled: !!companyId,
+    enabled: !!companyId && !manager,
     retry: false,
   });
 
@@ -213,12 +215,12 @@ export function useInboxBadge(companyId: string | null | undefined) {
     companyId,
     resourceKey: "dashboard",
     queryKey: dashboardQueryKey,
-    enabled: !!companyId,
+    enabled: !!companyId && !manager,
   });
   const { data: dashboard, dataUpdatedAt: dashboardUpdatedAt } = useQuery({
     queryKey: dashboardQueryKey,
     queryFn: () => dashboardApi.summary(companyId!),
-    enabled: !!companyId,
+    enabled: !!companyId && !manager,
   });
   usePublishSharedQueryData(sharedDashboard, dashboard, dashboardUpdatedAt);
 
@@ -227,7 +229,7 @@ export function useInboxBadge(companyId: string | null | undefined) {
     companyId,
     resourceKey: "inbox-badge:mine-issues",
     queryKey: mineIssuesQueryKey,
-    enabled: !!companyId,
+    enabled: !!companyId && !manager,
   });
   const { data: mineIssuesRaw = [], dataUpdatedAt: mineIssuesUpdatedAt } = useQuery({
     queryKey: mineIssuesQueryKey,
@@ -238,7 +240,7 @@ export function useInboxBadge(companyId: string | null | undefined) {
         status: INBOX_ISSUE_STATUSES,
         limit: INBOX_BADGE_ISSUE_LIMIT,
       }),
-    enabled: !!companyId,
+    enabled: !!companyId && !manager,
     refetchOnWindowFocus: false,
     staleTime: INBOX_BADGE_HOT_PATH_STALE_MS,
   });
@@ -253,7 +255,7 @@ export function useInboxBadge(companyId: string | null | undefined) {
   const { data: heartbeatRuns = [] } = useQuery({
     queryKey: [...queryKeys.heartbeats(companyId!), "limit", INBOX_BADGE_HEARTBEAT_RUN_LIMIT],
     queryFn: () => heartbeatsApi.list(companyId!, undefined, INBOX_BADGE_HEARTBEAT_RUN_LIMIT, { summary: true }),
-    enabled: !!companyId,
+    enabled: !!companyId && !manager,
     refetchOnWindowFocus: false,
     staleTime: INBOX_BADGE_HOT_PATH_STALE_MS,
   });

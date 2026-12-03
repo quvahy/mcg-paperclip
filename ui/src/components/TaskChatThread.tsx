@@ -495,6 +495,7 @@ function durableInputLabel(
 export function TaskChatThread(props: TaskChatThreadProps) {
   const { enabled: streamlinedUiEnabled } = useStreamlinedUiEnabled();
   const {
+    enableLiveTranscriptPolling = true,
     initialHistoryPending = false,
     initialHistoryError = false,
     onRetryInitialHistory,
@@ -895,6 +896,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
 
   // Every run we might need a transcript for (history + live), deduped by id.
   const runs = useMemo<RunTranscriptSource[]>(() => {
+    if (!enableLiveTranscriptPolling) return [];
     const map = new Map<string, RunTranscriptSource>();
     for (const r of linkedRuns ?? []) {
       map.set(r.runId, {
@@ -928,7 +930,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
       });
     }
     return [...map.values()];
-  }, [linkedRuns, liveRuns, activeRun]);
+  }, [linkedRuns, liveRuns, activeRun, enableLiveTranscriptPolling]);
 
   const nativeRuns = useMemo(
     () => runs.filter((run) => run.runtimeMode === "native"),

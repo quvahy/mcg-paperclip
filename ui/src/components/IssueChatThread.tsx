@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI, tEnum } from "../i18n/ui-text";
 import { resolveIssueChatHumanAuthor } from "@/lib/issue-chat-human-author";
 import { useCurrentWorkspaceRetry, useWorkspaceBaseRefRecovery, useWorkspaceRetry } from "./WorkspaceBaseRefRecovery";
@@ -4611,6 +4612,7 @@ const IssueChatComposer = forwardRef<
   },
   forwardedRef,
 ) {
+  const manager = useManagerRole(companyId);
   const stopControl = useComposerStop(onStop, stopPending);
   const restoredRecovery = useMemo(() => {
     const key = sharedDraftKey && loadDraftRecoveryKey(sharedDraftKey);
@@ -4715,6 +4717,7 @@ const IssueChatComposer = forwardRef<
     effectiveSuggestedAssigneeValue,
   );
   const [runSettings, setRunSettings] = useState<ComposerRunSettings | null>(null);
+  useEffect(() => { if (manager) setRunSettings(null); }, [manager]);
   useEffect(() => setRunSettings(null), [draftKey, currentAssigneeValue]);
   const [noAssigneeDialogOpen, setNoAssigneeDialogOpen] = useState(false);
   const [dismissedCoachToken, setDismissedCoachToken] = useState<string | null>(
@@ -5532,7 +5535,7 @@ const IssueChatComposer = forwardRef<
             testId="issue-chat-composer-work-mode-chip" />
         </div>
 
-        {enableReassign && reassignOptions.length > 0 && companyId && agentMap ? (
+        {enableReassign && reassignOptions.length > 0 && companyId && agentMap && !manager ? (
           <ComposerRunSettingsPicker
             companyId={companyId}
             assigneeValue={reassignTarget}

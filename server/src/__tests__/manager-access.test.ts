@@ -25,16 +25,18 @@ describe("Manager role", () => {
     ["POST", "/issues/i/comments"], ["GET", "/issues/i/comments"], ["GET", "/companies/c/agents"],
     ["POST", "/companies/c/issues/i/attachments"], ["GET", "/attachments/a/content"],
     ["POST", "/issues/i/interactions/q/respond"], ["GET", "/cli-auth/me"],
+    ["GET", "/companies/c/projects"], ["GET", "/projects/p"], ["POST", "/companies/c/projects"], ["PATCH", "/projects/p"], ["GET", "/agents/a"], ["PATCH", "/issues/i"], ["GET", "/issues/i/tree-control/state"],
+    ["GET", "/companies/c/resource-memberships/me"], ["PUT", "/companies/c/resource-memberships/me/agents/a"],
   ])("allows native chat request %s %s", (method, path) => expect(managerRequestAllowed(method, path)).toBe(true));
   it.each([
-    ["GET", "/agents/a"], ["GET", "/companies/c/secrets"], ["GET", "/companies/c/skills"],
-    ["POST", "/companies/c/agents"], ["PATCH", "/issues/i"], ["DELETE", "/issues/i"],
+    ["GET", "/companies/c/secrets"], ["GET", "/companies/c/skills"],
+    ["POST", "/companies/c/agents"], ["DELETE", "/issues/i"],
     ["GET", "/issues/i/workspace-files"], ["GET", "/heartbeat-runs/r/log"],
-    ["GET", "/companies/c/members"], ["POST", "/issues/i/interactions/q/accept"], ["GET", "/new-api"],
+    ["GET", "/companies/c/members"], ["GET", "/agents/a/configuration"], ["PATCH", "/agents/a"], ["POST", "/projects/p/workspaces"], ["GET", "/companies/c/artifacts"], ["GET", "/instance/settings"], ["POST", "/issues/i/interactions/q/accept"], ["GET", "/new-api"],
   ])("denies non-chat request %s %s", (method, path) => expect(managerRequestAllowed(method, path)).toBe(false));
   it("rejects configuration and attribution smuggled through task creation or comments", () => {
     expect(managerPayloadAllowed("POST", "/companies/c/issues", { title: "Task", status: "backlog", assigneeAgentId: "a" })).toBe(true);
-    for (const key of ["executionPolicy", "assigneeAdapterOverrides", "responsibleUserId", "createdByUserId", "harnessKind", "projectId"]) {
+    for (const key of ["executionPolicy", "assigneeAdapterOverrides", "responsibleUserId", "createdByUserId", "harnessKind"]) {
       expect(managerPayloadAllowed("POST", "/companies/c/issues", { title: "Task", [key]: {} }), key).toBe(false);
     }
     for (const key of ["onBehalfOfUserId", "authorType", "metadata", "presentation", "interrupt", "resume"]) {
@@ -42,13 +44,30 @@ describe("Manager role", () => {
     }
     expect(managerPayloadAllowed("POST", "/issues/i/comments", { body: "hello", clientRequestId: "id", attachmentIds: ["a"], reopen: true })).toBe(true);
   });
+  it("allows task/project work while denying configuration and privileges in mutations", () => {
+    expect(managerRequestAllowed("PUT", "/issues/i/documents/plan")).toBe(true);
+    expect(managerPayloadAllowed("PUT", "/issues/i/documents/plan", { format: "markdown", body: "Plan", baseRevisionId: null })).toBe(true);
+    expect(managerPayloadAllowed("PUT", "/issues/i/documents/plan", { body: "Plan", createdByUserId: "owner" })).toBe(false);
+    expect(managerPayloadAllowed("PATCH", "/issues/i", { assigneeAgentId: "a", projectId: "p", status: "in_progress" })).toBe(true);
+    expect(managerPayloadAllowed("POST", "/companies/c/projects", { name: "Project", status: "planned" })).toBe(true);
+    expect(managerPayloadAllowed("PUT", "/companies/c/resource-memberships/me/agents/a", { starred: true })).toBe(true);
+    for (const key of ["executionPolicy", "assigneeAdapterOverrides", "responsibleUserId", "createdByUserId", "watchdog"]) {
+      expect(managerPayloadAllowed("PATCH", "/issues/i", { [key]: {} }), key).toBe(false);
+    }
+    for (const key of ["workspace", "repositoryIds", "executionWorkspacePolicy", "env", "visibility", "privacyOwnerUserId"]) {
+      expect(managerPayloadAllowed("PATCH", "/projects/p", { [key]: {} }), key).toBe(false);
+    }
+    expect(managerResponse("/projects/p", { id: "p", name: "Project", env: { secret: "value" }, executionWorkspacePolicy: {} })).toEqual({ id: "p", name: "Project", workspaces: [], primaryWorkspace: null });
+    expect(managerResponse("/projects/p", { id: "p", workspaces: [{ id: "w", name: "Main", cwd: "/private", runtimeConfig: { secret: true } }] })).toEqual({ id: "p", workspaces: [{ id: "w", name: "Main" }], primaryWorkspace: null });
+    expect(managerResponse("/instance/settings/experimental", { enableAgentChat: false, enableStreamlinedUi: true, internalFlag: "private" })).toEqual({ enableAgentChat: false, enableStreamlinedUi: true });
+  });
   it("projects data without runtime configuration, grants or internal agent instructions", () => {
     expect(managerResponse("/companies/c/agents", [{ id: "a", name: "Agent", adapterConfig: { prompt: "secret" }, runtimeConfig: {}, permissions: {} }])).toEqual([{ id: "a", name: "Agent" }]);
     expect(managerResponse("/issues/i", { id: "i", title: "Task", executionPolicy: {}, assigneeAdapterOverrides: {} })).toEqual({ id: "i", title: "Task" });
     expect(managerResponse("/issues/i/comments", [{ id: "m", body: "Reply", metadata: { prompt: "secret" } }])).toEqual([{ id: "m", body: "Reply" }]);
   });
   it("enforces the resolved resource company without restricting other memberships", () => {
-    const req = { actor: { type: "board", source: "session", memberships: [{ companyId: "a", status: "active", membershipRole: "manager" }, { companyId: "b", status: "active", membershipRole: "operator" }] }, method: "GET", originalUrl: "/api/agents/id" } as Express.Request;
+    const req = { actor: { type: "board", source: "session", memberships: [{ companyId: "a", status: "active", membershipRole: "manager" }, { companyId: "b", status: "active", membershipRole: "operator" }] }, method: "GET", originalUrl: "/api/agents/id/configuration" } as Express.Request;
     expect(() => assertManagerRequest(req, "a")).toThrow("Manager access");
     expect(() => assertManagerRequest(req, "b")).not.toThrow();
   });
@@ -61,7 +80,9 @@ describe("Manager role", () => {
     expect(managerMayDelegate("tools:use")).toBe(true);
     expect(managerMayDelegate("project:write_workspace")).toBe(true);
     expect(managerMayAct("project:write_workspace")).toBe(false);
-    expect(managerMayAct("tasks:assign", "existing-task")).toBe(false);
+    expect(managerMayAct("tasks:assign", "existing-task")).toBe(true);
+    expect(managerMayAct("issue:mutate", "existing-task")).toBe(true);
+    expect(managerMayAct("project:read")).toBe(true);
   });
 });
 

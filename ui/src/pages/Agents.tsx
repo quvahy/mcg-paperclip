@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../i18n/ui-text";
 import { PrimaryAgentIndicator } from "@/components/primary-agent/PrimaryAgentPresentation";
 import { AgentBulkRoster } from "@/components/agents/AgentBulkRoster";
@@ -190,7 +191,8 @@ export function Agents({ initialView = "list" }: { initialView?: AgentsView } = 
   const [query, setQuery] = useState("");
   const agentChat = useAgentChatEnabled();
   const { selectedCompanyId } = useCompany();
-  const { openNewAgent } = useDialogActions();
+  const manager = useManagerRole(selectedCompanyId);
+  const { openNewAgent, openNewIssue } = useDialogActions();
   const { setBreadcrumbs } = useBreadcrumbs();
   const navigate = useNavigate();
   const location = useLocation();
@@ -199,7 +201,7 @@ export function Agents({ initialView = "list" }: { initialView?: AgentsView } = 
   const pathSegment = location.pathname.split("/").pop() ?? "all";
   const requestedTab: FilterTab = isFilterTab(pathSegment) ? pathSegment : "all";
   const [view, setView] = useState<AgentsView>(() => streamlinedUiEnabled ? initialView : "org");
-  const forceListView = !streamlinedUiEnabled && isMobile;
+  const forceListView = manager || !streamlinedUiEnabled && isMobile;
   const effectiveView: AgentsView = forceListView ? "list" : view;
 
   useEffect(() => {
@@ -209,9 +211,9 @@ export function Agents({ initialView = "list" }: { initialView?: AgentsView } = 
   const { data: instanceSettings } = useQuery({
     queryKey: queryKeys.instance.settings,
     queryFn: () => instanceSettingsApi.get(),
-    enabled: !!selectedCompanyId,
+    enabled: !!selectedCompanyId && !manager,
   });
-  const builtInAgentsEnabled = instanceSettings?.experimental.enableBuiltInAgents === true;
+  const builtInAgentsEnabled = !manager && instanceSettings?.experimental.enableBuiltInAgents === true;
   const tab: FilterTab = "all";
   const { data: builtInAgents } = useQuery({
     queryKey: queryKeys.builtInAgents.list(selectedCompanyId!),
@@ -241,7 +243,7 @@ export function Agents({ initialView = "list" }: { initialView?: AgentsView } = 
     enabled: !!selectedCompanyId && effectiveView === "org",
   });
 
-  const environmentsEnabled = instanceSettings?.experimental.enableEnvironments === true;
+  const environmentsEnabled = !manager && instanceSettings?.experimental.enableEnvironments === true;
 
   const { data: environments } = useQuery({
     queryKey: queryKeys.environments.list(selectedCompanyId!),
@@ -391,6 +393,7 @@ export function Agents({ initialView = "list" }: { initialView?: AgentsView } = 
         )}
         trailing={
           <div className="flex items-center gap-3">
+            {manager && <Button variant="outline" size="sm" onClick={event => { event.preventDefault(); event.stopPropagation(); openNewIssue({ assigneeAgentId: agent.id }); }}>{tUI("New Task")}</Button>}
             {agentChat.enabled && <Button variant="ghost" size="sm" onClick={event => { event.preventDefault(); event.stopPropagation(); navigate(`/chats/${agentRouteRef(agent)}`); }}>{tUI("Chat")}</Button>}
             <div className="hidden sm:flex items-center gap-3">
               {liveRunByAgent.has(agent.id) && (
@@ -416,7 +419,7 @@ export function Agents({ initialView = "list" }: { initialView?: AgentsView } = 
       effectiveView === "org" && "h-full min-h-0",
     )}>
       <AgentsToolbar query={query} onQueryChange={setQuery} view={effectiveView} onViewChange={setView}
-        hideViewToggle={forceListView} onNewAgent={openNewAgent} />
+        hideViewToggle={forceListView} onNewAgent={manager ? undefined : openNewAgent} />
 
       <div className={cn("min-h-0 space-y-4", effectiveView === "org" && "flex flex-1 flex-col")}>
       {error && <p className="text-sm text-destructive">{error.message}</p>}
@@ -425,14 +428,14 @@ export function Agents({ initialView = "list" }: { initialView?: AgentsView } = 
         <EmptyState
           icon={Bot}
           message={tUI("Create your first agent to get started.")}
-          action="New Agent"
-          onAction={openNewAgent}
+          action={manager ? undefined : "New Agent"}
+          onAction={manager ? undefined : openNewAgent}
         />
       )}
 
       {/* List view */}
       {effectiveView === "list" && agents && agents.length > 0 && (
-        <AgentBulkRoster key={selectedCompanyId} companyId={selectedCompanyId}
+        manager ? <div className="space-y-1">{filtered.map(renderAgentRow)}</div> : <AgentBulkRoster key={selectedCompanyId} companyId={selectedCompanyId}
           agents={agents.filter(agent => !HIDDEN_AGENT_STATUSES.has(agent.status))}
           visibleAgents={filtered} renderAgent={renderAgentRow} />
       )}

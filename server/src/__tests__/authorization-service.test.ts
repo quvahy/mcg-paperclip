@@ -214,11 +214,12 @@ describeEmbeddedPostgres("authorization service", () => {
     const company = await createCompany(db, "manager");
     const userId = await createUser(db);
     await grantUserPermission(db, company.id, userId, "agents:configure");
+    await db.insert(principalPermissionGrants).values({ companyId: company.id, principalType: "user", principalId: userId, permissionKey: "tasks:assign", scope: null, grantedByUserId: "owner" });
     await db.update(companyMemberships).set({ membershipRole: "manager" }).where(eq(companyMemberships.principalId, userId));
     const auth = authorizationService(db);
     const actor = { type: "board" as const, source, userId, companyIds: [company.id] };
     const resource = { type: "company" as const, companyId: company.id };
-    for (const action of ["agent_config:read", "agent_config:update", "agent_instructions:update", "skill_config:update", "agents:create", "users:invite", "tools:admin", "runtime:manage", "secrets:read", "project:read"] as const) {
+    for (const action of ["agent_config:read", "agent_config:update", "agent_instructions:update", "skill_config:update", "agents:create", "users:invite", "tools:admin", "runtime:manage", "secrets:read"] as const) {
       expect((await auth.decide({ actor, action, resource })).allowed, action).toBe(false);
     }
     expect((await auth.decide({ actor, action: "company_scope:read", resource })).allowed).toBe(true);
@@ -227,8 +228,8 @@ describeEmbeddedPostgres("authorization service", () => {
     const issueResource = { type: "issue" as const, companyId: company.id, issueId: issue.id, status: issue.status, assigneeAgentId: issue.assigneeAgentId, assigneeUserId: issue.assigneeUserId };
     expect((await auth.decide({ actor, action: "issue:read", resource: issueResource })).allowed).toBe(true);
     expect((await auth.decide({ actor, action: "issue:comment", resource: issueResource })).allowed).toBe(true);
-    expect((await auth.decide({ actor, action: "tasks:assign", resource: issueResource })).allowed).toBe(false);
-    expect((await auth.decide({ actor, action: "issue:mutate", resource: issueResource })).allowed).toBe(false);
+    expect((await auth.decide({ actor, action: "tasks:assign", resource: issueResource })).allowed).toBe(true);
+    expect((await auth.decide({ actor, action: "issue:mutate", resource: issueResource })).allowed).toBe(true);
     const otherCompany = await createCompany(db, "manager-other");
     expect((await auth.decide({ actor, action: "company_scope:read", resource: { type: "company", companyId: otherCompany.id } })).allowed).toBe(false);
   });

@@ -9,7 +9,7 @@ export interface AgentsToolbarProps {
   view: "list" | "org";
   onViewChange: (value: "list" | "org") => void;
   hideViewToggle?: boolean;
-  onNewAgent: () => void;
+  onNewAgent?: () => void;
 }
 
 /** Shared roster search, view controls and actions for the page and stories. */
@@ -21,9 +21,9 @@ export function AgentsToolbar({ query, onQueryChange, view, onViewChange, hideVi
           <Button type="button" size="icon-sm" variant={view === "list" ? "secondary" : "ghost"} className="design-toolbar-icon" onClick={() => onViewChange("list")} title={tUI("List view")} aria-label={tUI("List view")} aria-pressed={view === "list"}><List aria-hidden /></Button>
           <Button type="button" size="icon-sm" variant={view === "org" ? "secondary" : "ghost"} className="design-toolbar-icon" onClick={() => onViewChange("org")} title={tUI("Org chart view")} aria-label={tUI("Org chart view")} aria-pressed={view === "org"}><Network aria-hidden /></Button>
       </div>}
-      <div className="design-toolbar-actions">
+      {onNewAgent && <div className="design-toolbar-actions">
         <Button size="sm" variant="outline" data-toolbar-primary onClick={onNewAgent}><Plus aria-hidden />{tUI("New Agent")}</Button>
-      </div>
+      </div>}
     </div>
   </div>;
 }

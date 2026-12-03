@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../i18n/ui-text";
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -194,14 +195,15 @@ function BuiltinCompanyMenu({ open: controlledOpen, onOpenChange, showChevron = 
 
   // Keep invitation links hidden until the operator policy is known.
   const { hidden: hiddenSettings, loaded: hiddenSettingsLoaded } = useHiddenSettings();
+  const manager = useManagerRole(selectedCompany?.id);
   const showInvitePeople =
-    hiddenSettingsLoaded &&
+    !manager && hiddenSettingsLoaded &&
     !hidesCompanyPage(hiddenSettings, "company.members") &&
     !hidesCompanyPage(hiddenSettings, "company.invites");
   const switcherNoun = "organization";
   const currentName = selectedCompany?.name ?? null;
   // Managed hosts forbid local company creation. Their extension owns that action.
-  const companyCreationManaged = Boolean(useCloudInstance());
+  const companyCreationManaged = Boolean(useCloudInstance()) || manager;
 
   const signOutMutation = useSignOut({ onSignedOut: closeNavigationChrome });
 

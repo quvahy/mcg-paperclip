@@ -1,4 +1,3 @@
-import { useManagerRole } from "./useManagerRole";
 import { useContext } from "react";
 import type { InstanceExperimentalSettings } from "@paperclipai/shared";
 import { QueryClient, QueryClientContext, useQuery } from "@tanstack/react-query";
@@ -30,12 +29,11 @@ function getDetachedClient(): QueryClient {
  */
 export function useCombinedInboxTasksEnabled(): { enabled: boolean; loaded: boolean } {
   const contextClient = useContext(QueryClientContext);
-  const manager = useManagerRole();
   const query = useQuery(
     {
       queryKey: queryKeys.instance.experimentalSettings,
       queryFn: () => instanceSettingsApi.getExperimental(),
-      enabled: contextClient != null && !manager,
+      enabled: contextClient != null,
     },
     contextClient ?? getDetachedClient(),
   );
@@ -44,6 +42,6 @@ export function useCombinedInboxTasksEnabled(): { enabled: boolean; loaded: bool
 
   return {
     enabled: resolveCombinedInboxTasksEnabled(query.data),
-    loaded: manager || query.isFetched,
+    loaded: query.isFetched,
   };
 }

@@ -1,3 +1,5 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
+import { useOptionalCompany } from "@/context/CompanyContext";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { IssueWorkMode } from "@paperclipai/shared";
 
@@ -76,6 +78,7 @@ const DialogStateContext = createContext<DialogStateValue | null>(null);
 const DialogActionsContext = createContext<DialogActionsValue | null>(null);
 
 export function DialogProvider({ children }: { children: ReactNode }) {
+  const manager = useManagerRole(useOptionalCompany()?.selectedCompanyId);
   const [newIssueOpen, setNewIssueOpen] = useState(false);
   const [newIssueDefaults, setNewIssueDefaults] = useState<NewIssueDefaults>({});
   const [newProjectOpen, setNewProjectOpen] = useState(false);
@@ -106,8 +109,8 @@ export function DialogProvider({ children }: { children: ReactNode }) {
 
   const openNewGoal = useCallback((defaults: NewGoalDefaults = {}) => {
     setNewGoalDefaults(defaults);
-    setNewGoalOpen(true);
-  }, []);
+    if (!manager) setNewGoalOpen(true);
+  }, [manager]);
 
   const closeNewGoal = useCallback(() => {
     setNewGoalOpen(false);
@@ -115,17 +118,18 @@ export function DialogProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const openNewAgent = useCallback(() => {
-    setNewAgentOpen(true);
-  }, []);
+    if (!manager) setNewAgentOpen(true);
+  }, [manager]);
 
   const closeNewAgent = useCallback(() => {
     setNewAgentOpen(false);
   }, []);
 
   const openOnboarding = useCallback((options: OnboardingOptions = {}) => {
+    if (manager) return;
     setOnboardingOptions(options);
     setOnboardingOpen(true);
-  }, []);
+  }, [manager]);
 
   const closeOnboarding = useCallback(() => {
     setOnboardingOpen(false);

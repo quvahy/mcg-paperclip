@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../../i18n/ui-text";
 import { isLockedIssueStub } from "@/components/LockedIssueChip";
 import { IssuePullRequestLinks } from "../IssuePullRequestLinks";
@@ -249,6 +250,7 @@ export function IssueProperties({
   const policyAvailable = policyResult.success;
   const executionPolicy = policyResult.success ? policyResult.data : null;
   const { selectedCompanyId } = useCompany();
+  const manager = useManagerRole(issue.companyId);
   const { isMobile } = useSidebar();
   const queryClient = useQueryClient();
   const companyId = issue.companyId ?? selectedCompanyId;
@@ -735,7 +737,7 @@ export function IssueProperties({
   const assigneeAdapterType = assignee?.adapterType ?? null;
   const assigneeAdapterOverrides = issue.assigneeAdapterOverrides ?? null;
   const showAssigneeAdapterOptions = assigneeAdapterOverrides !== null;
-  const supportsAssigneeOverrides = Boolean(
+  const supportsAssigneeOverrides = !manager && Boolean(
     assigneeAdapterType && (ISSUE_OVERRIDE_ADAPTER_TYPES.has(assigneeAdapterType) || copilotCatalog),
   );
   const assigneeOverrideLane = overrideLane(assigneeAdapterOverrides);
@@ -2350,7 +2352,7 @@ export function IssueProperties({
           {assigneeContent}
         </PropertyPicker>
 
-        {showAssigneeAdapterOptions ? (
+        {showAssigneeAdapterOptions && !manager ? (
           <PropertyPicker
             inline={inline}
             label={tUI("Model")}
@@ -2576,7 +2578,7 @@ export function IssueProperties({
         />
       </PropertySection>
 
-      <PropertySection title={tUI("Execution")} streamlined={streamlinedPropertiesEnabled}>
+      {!manager && <PropertySection title={tUI("Execution")} streamlined={streamlinedPropertiesEnabled}>
         {/* Read-only: agents set the policy, the board does not. */}
         {reviewPolicyBadge ? (
           <PropertyRow label={tUI("Approvals")}>
@@ -2694,9 +2696,9 @@ export function IssueProperties({
         >
           {watchdogContent}
         </PropertyPicker>
-      </PropertySection>
+      </PropertySection>}
 
-      {workspacePickerEligible || hasWorkspaceRuntimeControls || issue.currentExecutionWorkspace?.branchName || issue.currentExecutionWorkspace?.cwd || issue.executionWorkspaceId ? (
+      {!manager && (workspacePickerEligible || hasWorkspaceRuntimeControls || issue.currentExecutionWorkspace?.branchName || issue.currentExecutionWorkspace?.cwd || issue.executionWorkspaceId) ? (
         <PropertySection title={tUI("Workspace")} streamlined={streamlinedPropertiesEnabled}>
           {workspacePickerEligible ? (
             <PropertyPicker

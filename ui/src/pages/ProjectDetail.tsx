@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../i18n/ui-text";
 import { useShowAgentCreatedTasks } from "../hooks/useShowAgentCreatedTasks";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
@@ -349,6 +350,7 @@ export function ProjectDetail() {
     return companies.find((company) => company.issuePrefix.toUpperCase() === requestedPrefix)?.id ?? null;
   }, [companies, companyPrefix]);
   const lookupCompanyId = routeCompanyId ?? selectedCompanyId ?? undefined;
+  const manager = useManagerRole(lookupCompanyId);
   const canFetchProject = routeProjectRef.length > 0 && (isUuidLike(routeProjectRef) || Boolean(lookupCompanyId));
   const activeRouteTab = routeProjectRef ? resolveProjectTab(location.pathname, routeProjectRef) : null;
   const pluginTabFromSearch = useMemo(() => {
@@ -388,7 +390,7 @@ export function ProjectDetail() {
     slotTypes: ["detailTab"],
     entityType: "project",
     companyId: resolvedCompanyId,
-    enabled: !!resolvedCompanyId,
+    enabled: !!resolvedCompanyId && !manager,
   });
   const pluginTabItems = useMemo(
     () => pluginDetailSlots.map((slot) => ({
@@ -494,7 +496,7 @@ export function ProjectDetail() {
   const { data: budgetOverview } = useQuery({
     queryKey: queryKeys.budgets.overview(resolvedCompanyId ?? "__none__"),
     queryFn: () => budgetsApi.overview(resolvedCompanyId!),
-    enabled: !!resolvedCompanyId,
+    enabled: !!resolvedCompanyId && !manager,
     refetchInterval: 30_000,
     staleTime: 5_000,
   });
@@ -662,7 +664,7 @@ export function ProjectDetail() {
   // Redirect bare /projects/:id to cached tab or default /issues
   if (routeProjectRef && activeTab === null) {
     let cachedTab: string | null = null;
-    if (project?.id) {
+    if (project?.id && !manager) {
       try { cachedTab = localStorage.getItem(`paperclip:project-tab:${project.id}`); } catch {}
     }
     if (cachedTab === "overview") {
@@ -800,13 +802,13 @@ export function ProjectDetail() {
         </div>
       </div>
 
-      <SummarySlotCard
+      {!manager && <SummarySlotCard
         companyId={resolvedCompanyId}
         scopeKind="project"
         scopeId={project.id}
         title={tUI("Project summary")}
         description={tUI("Summarizer keeps the latest project status, next step, and operator-needed items here.")}
-      />
+      />}
 
       <PluginSlotOutlet
         slotTypes={["toolbarButton", "contextMenuItem"]}
@@ -846,8 +848,7 @@ export function ProjectDetail() {
 
             ...(project.managedByPlugin ? [{ value: "plugin-operations", label: tUI("Plugin operations") }] : []),
             ...(showWorkspacesTab ? [{ value: "workspaces", label: tUI("Workspaces") }] : []),
-            { value: "configuration", label: tUI("Configuration") },
-            { value: "budget", label: tUI("Budget") },
+            ...(!manager ? [{ value: "configuration", label: tUI("Configuration") }, { value: "budget", label: tUI("Budget") }] : []),
             ...pluginTabItems.map((item) => ({
               value: item.value,
               label: item.label,

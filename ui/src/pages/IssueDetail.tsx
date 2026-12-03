@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../i18n/ui-text";
 import { useTaskRetry } from "../hooks/useTaskRetry";
 import { grokBotApi } from "@/api/grokBot";
@@ -1455,6 +1456,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
   externalReferences,
   linkCaseReferences,
 }: IssueDetailChatTabProps) {
+  const manager = useManagerRole(companyId);
   // Preserve master's Classic Task Interface seam: Streamlined UI changes the
   // TaskChatThread presentation but never swaps it for IssueChatThread.
   const { classicTaskInterfaceEnabled, streamlinedTaskDetailEnabled } =
@@ -2507,6 +2509,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
         >
           <EmailThreadProvider companyId={companyId} issueId={issueId}>
           <ThreadComponent
+            enableLiveTranscriptPolling={!manager}
             executionBlocked={executionBlocked}
             interruption={interruption}
             retryPreparing={retryPreparing}
@@ -2664,7 +2667,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
             onDismissInteraction={onDismissInteraction}
             onSubmitInteractionVerdicts={onSubmitInteractionVerdicts}
             issueWorkMode={issueWorkMode}
-            onWorkModeChange={onWorkModeChange}
+            onWorkModeChange={manager ? undefined : onWorkModeChange}
             stopPending={grokWork ? stopGrokWork.isPending : stopResponsePending}
             onCancelRun={
               grokWork && interruptibleIssueRun ? () => stopGrokWork.mutateAsync(interruptibleIssueRun).then(() => undefined) : interruptibleIssueRun && onStopResponse
@@ -3081,6 +3084,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   const draftIssue = useMemo(() => conversation ? agentChatDraft(conversation.agent, draftWorkMode) : undefined, [conversation?.agent, draftWorkMode]);
   const pendingDraftWorkMode = useRef<IssueWorkMode | null>(null);
   const { companies, selectedCompanyId } = useCompany();
+  const manager = useManagerRole(selectedCompanyId);
   // Classic Task Interface remains the sole task-chat-vs-pre-chat switch from
   // master. Streamlined UI only layers the new task-detail presentation onto
   // master's default task-chat shell.
@@ -3564,15 +3568,15 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     retry: false,
   });
   const canManageTreeControl = Boolean(
-    selectedCompanyId && boardAccess?.companyIds?.includes(selectedCompanyId),
+    !manager && selectedCompanyId && boardAccess?.companyIds?.includes(selectedCompanyId),
   );
-  const canResolveBoardRecoveryAction = canBoardResolveRecoveryAction(
+  const canResolveBoardRecoveryAction = !manager && canBoardResolveRecoveryAction(
     selectedCompanyId,
     boardAccess,
   );
   // The break-glass override reconcile is `runtime:manage`-gated server-side, not gated on the
   // recovery-resolution permission — so hide its affordance behind the matching client check.
-  const canManageBoardRuntime = canBoardManageRuntime(
+  const canManageBoardRuntime = !manager && canBoardManageRuntime(
     selectedCompanyId,
     boardAccess,
   );
@@ -3584,7 +3588,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   const { data: instanceGeneralSettings } = useQuery({
     queryKey: queryKeys.instance.generalSettings,
     queryFn: () => instanceSettingsApi.getGeneral(),
-    enabled: !!issueId,
+    enabled: !!issueId && !manager,
     retry: false,
   });
   const { data: instanceExperimentalSettings } = useQuery({
@@ -5192,7 +5196,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           assigneeAgentId: reassignment.assigneeAgentId,
           assigneeUserId: reassignment.assigneeUserId,
         } : {}),
-        ...(runSettings || reassignment ? {
+        ...(!manager && (runSettings || reassignment) ? {
           assigneeAdapterOverrides: runSettings
             ? mergeComposerRunSettings(
                 issue?.assigneeAdapterOverrides,
@@ -5688,7 +5692,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         label: conversationAgent.name,
         leading: <AgentAvatar agent={conversationAgent} size={24} />,
         leadingKey: `agent:${conversationAgent.id}:${JSON.stringify(conversationAgent.appearance)}`,
-        trailing: <Button variant="ghost" size="icon-xs" asChild aria-label={tUI("Configure {{value0}}", { value0: (conversationAgent.name) })}><Link to={agentDetailHref(conversationAgent.id, "runtime")}><ChatSettings /></Link></Button>,
+        trailing: manager ? undefined : <Button variant="ghost" size="icon-xs" asChild aria-label={tUI("Configure {{value0}}", { value0: (conversationAgent.name) })}><Link to={agentDetailHref(conversationAgent.id, "runtime")}><ChatSettings /></Link></Button>,
         trailingKey: `configure:${conversationAgent.id}`,
       }]);
       return;

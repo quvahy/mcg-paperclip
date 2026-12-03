@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI, tEnum } from "../i18n/ui-text";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { useCombinedInboxTasksEnabled } from "@/hooks/useCombinedInboxTasksEnabled";
@@ -96,6 +97,7 @@ export function CommandPalette() {
   const navigate = useNavigate();
   const location = useLocation();
   const { selectedCompanyId } = useCompany();
+  const manager = useManagerRole(selectedCompanyId);
   const { openNewIssue, openNewAgent } = useDialogActions();
   const { isMobile, setSidebarOpen } = useSidebar();
   const searchQuery = query.trim();
@@ -180,7 +182,7 @@ export function CommandPalette() {
   }
 
   function goFullSearch() {
-    go(buildFullSearchPath(searchQuery, parserContext));
+    go(manager ? `/issues?q=${encodeURIComponent(searchQuery)}` : buildFullSearchPath(searchQuery, parserContext));
   }
 
   const agentName = (id: string | null) => {
@@ -331,13 +333,13 @@ export function CommandPalette() {
               <FileCode2 className="mr-2 h-4 w-4" />{tUI("Open file in this issue...")}<span className="ml-auto text-xs text-muted-foreground">g f</span>
             </CommandItem>
           )}
-          <CommandItem
+          {!manager && <CommandItem
             onSelect={() => {
               setOpen(false);
               openNewAgent();
             }}
           >
-            <Plus className="mr-2 h-4 w-4" />{tUI("Create new agent")}</CommandItem>
+            <Plus className="mr-2 h-4 w-4" />{tUI("Create new agent")}</CommandItem>}
           <CommandItem onSelect={() => go("/projects")}>
             <Plus className="mr-2 h-4 w-4" />{tUI("Create new project")}</CommandItem>
         </CommandGroup>
@@ -345,24 +347,24 @@ export function CommandPalette() {
         <CommandSeparator />
 
         <CommandGroup heading={tUI("Pages")}>
-          <CommandItem onSelect={() => go("/dashboard")}>
-            <LayoutDashboard className="mr-2 h-4 w-4" />{tUI("Dashboard")}</CommandItem>
-          <CommandItem onSelect={() => go(combinedInboxTasksEnabled ? "/issues?view=mine" : "/inbox")}>
+          {!manager && <CommandItem onSelect={() => go("/dashboard")}>
+            <LayoutDashboard className="mr-2 h-4 w-4" />{tUI("Dashboard")}</CommandItem>}
+          {!manager && <CommandItem onSelect={() => go(combinedInboxTasksEnabled ? "/issues?view=mine" : "/inbox")}>
             <Inbox className="mr-2 h-4 w-4" />
             {combinedInboxTasksEnabled ? tUI("My work") : tUI("Inbox")}
-          </CommandItem>
+          </CommandItem>}
           <CommandItem onSelect={() => go("/issues")}>
             <CircleDot className="mr-2 h-4 w-4" />{tUI("Tasks")}</CommandItem>
           <CommandItem onSelect={() => go("/projects")}>
             <Hexagon className="mr-2 h-4 w-4" />{tUI("Projects")}</CommandItem>
-          <CommandItem onSelect={() => go("/goals")}>
-            <Target className="mr-2 h-4 w-4" />{tUI("Goals")}</CommandItem>
+          {!manager && <CommandItem onSelect={() => go("/goals")}>
+            <Target className="mr-2 h-4 w-4" />{tUI("Goals")}</CommandItem>}
           <CommandItem onSelect={() => go("/agents")}>
             <Bot className="mr-2 h-4 w-4" />{tUI("Agents")}</CommandItem>
-          <CommandItem onSelect={() => go("/costs")}>
-            <DollarSign className="mr-2 h-4 w-4" />{tUI("Costs")}</CommandItem>
-          <CommandItem onSelect={() => go("/activity")}>
-            <History className="mr-2 h-4 w-4" />{tUI("Activity")}</CommandItem>
+          {!manager && <CommandItem onSelect={() => go("/costs")}>
+            <DollarSign className="mr-2 h-4 w-4" />{tUI("Costs")}</CommandItem>}
+          {!manager && <CommandItem onSelect={() => go("/activity")}>
+            <History className="mr-2 h-4 w-4" />{tUI("Activity")}</CommandItem>}
         </CommandGroup>
 
         {visibleIssues.length > 0 && (

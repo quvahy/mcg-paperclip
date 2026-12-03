@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../i18n/ui-text";
 import { usePrimaryAgentPresentation } from "@/components/primary-agent/PrimaryAgentPresentation";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -198,7 +199,8 @@ function SidebarAgentItem({
   // Rail: the star/menu overlays are hidden, so render the nav item bare (it
   // supplies its own rail tooltip) and let it fill the column like every other
   // rail row.
-  if (rail) return navItem;
+  const manager = useManagerRole(agent.companyId);
+  if (rail || manager) return navItem;
 
   return (
     <div className="group/agent relative flex items-center">
@@ -302,6 +304,7 @@ export function SidebarAgents({ streamlined = false }: { streamlined?: boolean }
   const lastSeenLiveAtRef = useRef<Map<string, number>>(new Map());
   const queryClient = useQueryClient();
   const { selectedCompanyId } = useCompany();
+  const manager = useManagerRole(selectedCompanyId);
   const primary = usePrimaryAgentPresentation(selectedCompanyId);
   const { openNewAgent } = useDialogActions();
   const { isMobile, setSidebarOpen, collapsed, peeking } = useSidebar();
@@ -317,9 +320,9 @@ export function SidebarAgents({ streamlined = false }: { streamlined?: boolean }
   const { data: experimentalSettings } = useQuery({
     queryKey: queryKeys.instance.experimentalSettings,
     queryFn: () => instanceSettingsApi.getExperimental(),
-    enabled: !!selectedCompanyId,
+    enabled: !!selectedCompanyId && !manager,
   });
-  const builtInAgentsEnabled = experimentalSettings?.enableBuiltInAgents === true;
+  const builtInAgentsEnabled = !manager && experimentalSettings?.enableBuiltInAgents === true;
   const { data: builtInAgents } = useQuery({
     queryKey: queryKeys.builtInAgents.list(selectedCompanyId!),
     queryFn: () => builtInAgentsApi.list(selectedCompanyId!),
@@ -640,7 +643,7 @@ export function SidebarAgents({ streamlined = false }: { streamlined?: boolean }
     <SidebarSection
       label={tUI("Agents")}
       collapsible={{ open, onOpenChange: setOpen }}
-      headerAction={{
+      headerAction={manager ? undefined : {
         ariaLabel: tUI("New agent"),
         icon: Plus,
         onClick: openNewAgent,

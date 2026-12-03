@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../i18n/ui-text";
 import {
   Component,
@@ -290,7 +291,8 @@ function isPluginLauncherBounds(value: unknown): value is PluginLauncherBounds {
 export function usePluginLaunchers(
   filters: UsePluginLaunchersFilters,
 ): UsePluginLaunchersResult {
-  const queryEnabled = filters.enabled ?? true;
+  const manager = useManagerRole(filters.companyId);
+  const queryEnabled = !manager && (filters.enabled ?? true);
   const { data, isLoading, error } = useQuery({
     queryKey: queryKeys.plugins.uiContributions,
     queryFn: () => pluginsApi.listUiContributions(),
@@ -304,18 +306,18 @@ export function usePluginLaunchers(
 
   const contributionsByPluginId = useMemo(() => {
     const byPluginId = new Map<string, PluginUiContribution>();
-    for (const contribution of data ?? []) {
+    for (const contribution of manager ? [] : data ?? []) {
       byPluginId.set(contribution.pluginId, contribution);
     }
     return byPluginId;
-  }, [data]);
+  }, [data, manager]);
 
   const launchers = useMemo(() => {
     const placementZones = new Set(
       placementZonesKey.split("|").filter(Boolean) as PluginLauncherPlacementZone[],
     );
     const rows: ResolvedPluginLauncher[] = [];
-    for (const contribution of data ?? []) {
+    for (const contribution of manager ? [] : data ?? []) {
       for (const launcher of contribution.launchers) {
         if (!placementZones.has(launcher.placementZone)) continue;
         if (entityScopedZones.has(launcher.placementZone)) {
@@ -343,7 +345,7 @@ export function usePluginLaunchers(
     });
 
     return rows;
-  }, [data, filters.entityType, placementZonesKey]);
+  }, [data, manager, filters.entityType, placementZonesKey]);
 
   return {
     launchers,
