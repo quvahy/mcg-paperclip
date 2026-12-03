@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type {
   CompanyPortabilityEmbeddedAssetManifestEntry,
   CompanyPortabilityIssueManifestEntry,
@@ -39,12 +40,12 @@ export const EXPORT_CATEGORY_ORDER: ExportCategoryKey[] = [
 ];
 
 export const EXPORT_CATEGORY_LABELS: Record<ExportCategoryKey, string> = {
-  agents: "Agents",
-  projects: "Projects",
-  skills: "Skills",
-  routines: "Routines",
-  tasks: "Tasks",
-  attachments: "Attachments",
+  agents: tUI("Agents"),
+  projects: tUI("Projects"),
+  skills: tUI("Skills"),
+  routines: tUI("Routines"),
+  tasks: tUI("Tasks"),
+  attachments: tUI("Attachments"),
 };
 
 /** Everything exports by default. */

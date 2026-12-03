@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStreamlinedTaskChatPresentation } from "./presentation-mode";
@@ -100,12 +101,12 @@ export function TaskChatTurn({
             />
           ) : null}
           {!item.historical ? <span className="min-w-0 truncate">
-            {item.continuedAfterSteering ? "Continued after steering · " : ""}
+            {item.continuedAfterSteering ? tUI("Continued after steering · ") : ""}
             {item.summary.durationLabel
-              ? `${item.summary.failed ? "Stopped" : "Worked"} for ${item.summary.durationLabel}`
+              ? tUI("{{value0}} for {{value1}}", { value0: (item.summary.failed ? "Stopped" : "Worked"), value1: (item.summary.durationLabel) })
               : item.summary.failed
-                ? "Stopped"
-                : "Worked"}
+                ? tUI("Stopped")
+                : tUI("Worked")}
           </span> : null}
         </div> : null}
         {item.items.length > 0 ? (
@@ -206,11 +207,11 @@ export function TaskChatTurn({
         <SummaryIcon className="h-3.5 w-3.5 shrink-0" />
       ) : null}
       <span>
-        {item.historical ? "Activity" : item.standaloneHeader && item.summary.durationLabel
-          ? `${item.summary.failed ? "Stopped" : "Worked"} for ${item.summary.durationLabel}`
+        {item.historical ? tUI("Activity") : item.standaloneHeader && item.summary.durationLabel
+          ? tUI("{{value0}} for {{value1}}", { value0: (item.summary.failed ? "Stopped" : "Worked"), value1: (item.summary.durationLabel) })
           : item.summary.failed
-            ? "Stopped"
-            : "Worked"}
+            ? tUI("Stopped")
+            : tUI("Worked")}
       </span>
       {!item.standaloneHeader && turnSummaryMetrics(item.summary) ? (
         // Time/tools/tokens is demoted, not deleted (PAP-502): it stays in the

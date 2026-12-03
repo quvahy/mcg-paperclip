@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -130,16 +131,13 @@ export function AttentionInteractionResolver({
   if (isLoading) {
     return (
       <div className="flex items-center gap-2 py-3 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading decision…
-      </div>
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />{tUI(" Loading decision…")}</div>
     );
   }
 
   if (error || !interaction) {
     return (
-      <p className="py-3 text-xs text-muted-foreground">
-        This decision is no longer available — it may have been resolved elsewhere.
-      </p>
+      <p className="py-3 text-xs text-muted-foreground">{tUI("This decision is no longer available — it may have been resolved elsewhere.")}</p>
     );
   }
 

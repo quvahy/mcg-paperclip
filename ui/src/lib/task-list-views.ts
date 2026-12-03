@@ -1,10 +1,11 @@
+import { tUI } from "../i18n/ui-text";
 import type { Issue } from "@paperclipai/shared";
 
 export const taskListViews = [
-  { value: "inbox", label: "Inbox" },
-  { value: "unread", label: "Unread" },
-  { value: "blocked", label: "Needs attention" },
-  { value: "all", label: "All tasks" },
+  { value: "inbox", label: tUI("Inbox") },
+  { value: "unread", label: tUI("Unread") },
+  { value: "blocked", label: tUI("Needs attention") },
+  { value: "all", label: tUI("All tasks") },
 ] as const;
 
 export type TaskListView = typeof taskListViews[number]["value"];

@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import type { ChatEndpoint } from "@/api/chatEndpoints";
 import { AgentAvatarDownload } from "@/components/AgentAvatarDownload";
@@ -28,8 +29,8 @@ export function GitHubBotMention({ endpoint }: { endpoint: ChatEndpoint }) {
   return mention ? (
     <CopyText
       text={mention}
-      ariaLabel="Copy GitHub mention"
-      title="Copy GitHub mention"
+      ariaLabel={tUI("Copy GitHub mention")}
+      title={tUI("Copy GitHub mention")}
       className="break-all font-mono text-xs"
     >
       {mention}
@@ -46,18 +47,15 @@ export function GitHubAppBranding({
   avatarUrl?: string;
 }) {
   return (
-    <GitHubSettingsDisclosure title="GitHub App name and logo">
+    <GitHubSettingsDisclosure title={tUI("GitHub App name and logo")}>
       <div className="mt-4 space-y-4">
-        <p className="text-sm text-muted-foreground">
-          Change the name or upload a logo in the App’s Display information
-          settings on GitHub.
-        </p>
+        <p className="text-sm text-muted-foreground">{tUI("Change the name or upload a logo in the App’s Display information settings on GitHub.")}</p>
         <div className="flex flex-wrap items-center gap-3">
           {avatarUrl && (
             <>
               <img
                 src={avatarUrl}
-                alt={`${endpoint.assignedAgentName}’s avatar for download`}
+                alt={tUI("{{value0}}’s avatar for download", { value0: (endpoint.assignedAgentName) })}
                 className="size-12 shrink-0 object-contain"
               />
               <AgentAvatarDownload
@@ -71,22 +69,16 @@ export function GitHubAppBranding({
               href={gitHubAppSettingsUrl(endpoint)}
               target="_blank"
               rel="noreferrer"
-              aria-label="Edit App name and logo on GitHub"
-            >
-              Edit on GitHub <ExternalLink className="size-4" />
+              aria-label={tUI("Edit App name and logo on GitHub")}
+            >{tUI("Edit on GitHub ")}<ExternalLink className="size-4" />
             </a>
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Renaming also changes its @mention.{" "}
+        <p className="text-xs text-muted-foreground">{tUI("Renaming also changes its @mention.")}{" "}
           <Link
             className="underline underline-offset-4"
             to={`/apps/chat/connect?provider=github&resume=${endpoint.id}&reconnect=1`}
-          >
-            Reconnect afterward
-          </Link>{" "}
-          to update it here.
-        </p>
+          >{tUI("Reconnect afterward")}</Link>{" "}{tUI("to update it here.")}</p>
       </div>
     </GitHubSettingsDisclosure>
   );
@@ -114,17 +106,16 @@ export function GitHubAppIdentityActions({
           href={gitHubAppSettingsUrl(endpoint)}
           target="_blank"
           rel="noreferrer"
-          aria-label="Edit App name and logo on GitHub"
-          title="Change the App name or upload its logo on GitHub"
-        >
-          Edit App <ExternalLink className="size-3.5" />
+          aria-label={tUI("Edit App name and logo on GitHub")}
+          title={tUI("Change the App name or upload its logo on GitHub")}
+        >{tUI("Edit App ")}<ExternalLink className="size-3.5" />
         </a>
       </Button>
       <Button variant="ghost" size="icon" asChild>
         <Link
           to={`/apps/chat/connect?provider=github&resume=${endpoint.id}&reconnect=1`}
-          aria-label="Refresh GitHub App identity"
-          title="Reconnect after renaming the App to refresh its @mention"
+          aria-label={tUI("Refresh GitHub App identity")}
+          title={tUI("Reconnect after renaming the App to refresh its @mention")}
         >
           <RefreshCw className="size-3.5" />
         </Link>

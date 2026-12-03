@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { Building2, UserRound } from "lucide-react";
 import { AppLogo } from "@/pages/apps/AppLogo";
 import {
@@ -28,8 +29,8 @@ export function AiConnectionIdentity({
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <Icon aria-hidden className="size-3" />
           {connection.ownership === "shared"
-            ? "Company shared"
-            : `Personal · ${connection.ownerName ?? "Account owner"}`}
+            ? tUI("Company shared")
+            : tUI("Personal · {{value0}}", { value0: (connection.ownerName ?? "Account owner") })}
         </span>
       </div>
     </div>

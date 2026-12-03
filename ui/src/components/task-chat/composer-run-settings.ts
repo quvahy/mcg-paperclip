@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { codexLocalReasoningEffortsForModel, isCodexLocalFastModeSupported, isCodexLocalKnownModel } from "@paperclipai/adapter-codex-local";
 import { claudeLocalReasoningEffortsForModel } from "@paperclipai/adapter-claude-local";
 import { resolvePaperclipRunnerModel } from "@paperclipai/adapter-utils";
@@ -13,8 +14,8 @@ export interface ComposerRunSettings {
 
 export const DEFAULT_COMPOSER_RUN_SETTINGS: ComposerRunSettings = { model: null, effort: null, fast: false };
 export const EFFORT_LABELS: Record<string, string> = {
-  off: "Off", minimal: "Minimal", low: "Low", medium: "Medium", high: "High",
-  xhigh: "Extra High", max: "Max", ultra: "Ultra",
+  off: tUI("Off"), minimal: tUI("Minimal"), low: tUI("Low"), medium: tUI("Medium"), high: tUI("High"),
+  xhigh: tUI("Extra High"), max: tUI("Max"), ultra: tUI("Ultra"),
 };
 
 const MODEL_ADAPTERS = new Set([

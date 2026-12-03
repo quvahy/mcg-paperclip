@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { SecretAccessEvent } from "@paperclipai/shared";
 
 /**
@@ -32,11 +33,11 @@ export function deliveryModeForConfigPath(configPath: string | null | undefined)
 export function deliveryModeLabel(mode: SecretDeliveryMode): string {
   switch (mode) {
     case "env":
-      return "Env var";
+      return tUI("Env var");
     case "api":
-      return "API access";
+      return tUI("API access");
     default:
-      return "Config";
+      return tUI("Config");
   }
 }
 
@@ -72,11 +73,11 @@ export function aliasFromConfigPath(configPath: string | null | undefined): stri
 export function consumerTypeLabel(consumerType: SecretAccessEvent["consumerType"]): string {
   switch (consumerType) {
     case "agent_api":
-      return "Agent API";
+      return tUI("Agent API");
     case "plugin_worker":
-      return "Plugin worker";
+      return tUI("Plugin worker");
     case "tool_connection":
-      return "Tool connection";
+      return tUI("Tool connection");
     default:
       return consumerType.charAt(0).toUpperCase() + consumerType.slice(1);
   }

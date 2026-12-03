@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 /**
  * "Updated 4:05 PM" · "Updated Yesterday" · "Updated Monday" · "Updated Jan 23"
  * — the mock's four forms. The fixtures live in late September 2026, so the
@@ -13,7 +14,7 @@ export function updatedLabel(iso: string, now: Date = LAB_NOW): string {
   const date = new Date(iso);
   const days = Math.round((startOfDay(now) - startOfDay(date)) / DAY);
   if (days <= 0) return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-  if (days === 1) return "Yesterday";
+  if (days === 1) return tUI("Yesterday");
   if (days < 7) return date.toLocaleDateString("en-US", { weekday: "long" });
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
@@ -24,8 +25,8 @@ export const countLabel = (count: number) => `${count} ${count === 1 ? "Artifact
 export function panelDateLabel(iso: string, now: Date = LAB_NOW): string {
   const date = new Date(iso);
   const days = Math.round((startOfDay(now) - startOfDay(date)) / DAY);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days}D ago`;
+  if (days <= 0) return tUI("Today");
+  if (days === 1) return tUI("Yesterday");
+  if (days < 7) return tUI("{{value0}}D ago", { value0: (days) });
   return date.toLocaleDateString("en-US", { month: "long", day: "numeric" });
 }

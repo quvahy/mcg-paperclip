@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Sun } from "lucide-react";
@@ -77,11 +78,11 @@ export function AgingItemRow({
     mutationFn: () => decisionQueuesApi.setKeep(companyId, item.sourceKind, item.subject.id, true),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.attention(companyId) });
-      pushToast({ title: "Kept on desk", body: item.subject.title ?? undefined, tone: "success" });
+      pushToast({ title: tUI("Kept on desk"), body: item.subject.title ?? undefined, tone: "success" });
     },
     onError: (error) =>
       pushToast({
-        title: "Could not keep this decision",
+        title: tUI("Could not keep this decision"),
         body: error instanceof Error ? error.message : "Please try again.",
         tone: "error",
       }),
@@ -90,8 +91,7 @@ export function AgingItemRow({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2 px-1">
-        <span className="text-(length:--text-nano) text-muted-foreground">
-          Idle {idleDays} {idleDays === 1 ? "day" : "days"}
+        <span className="text-(length:--text-nano) text-muted-foreground">{tUI("Idle ")}{idleDays} {idleDays === 1 ? tUI("day") : tUI("days")}
         </span>
         <Button
           type="button"
@@ -103,7 +103,7 @@ export function AgingItemRow({
         >
           {keep.isPending && <Loader2 className="h-3 w-3 animate-spin" />}
           <Sun className="h-3.5 w-3.5" />
-          {item.keep ? "Kept" : "Keep on desk"}
+          {item.keep ? tUI("Kept") : tUI("Keep on desk")}
         </Button>
       </div>
       <AttentionQueueRow

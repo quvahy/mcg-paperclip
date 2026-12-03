@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { Issue } from "@paperclipai/shared";
 import { TASK_VIEW_PARAM, normalizeTaskViewKey, taskView } from "./task-views";
 
@@ -148,14 +149,14 @@ function inferIssueDetailSource(
   // Since PAP-670 the inbox is a set of views on /issues, so the href alone no
   // longer separates the two sources — the view key does.
   if (isInboxBackedTaskViewHref(breadcrumb.href)) return "inbox";
-  if (breadcrumb.label === "Inbox") return "inbox";
-  if (breadcrumb.label === "Tasks" || breadcrumb.href.includes("/issues")) return "issues";
+  if (["Inbox", tUI("Inbox")].includes(breadcrumb.label)) return "inbox";
+  if (["Tasks", tUI("Tasks")].includes(breadcrumb.label) || breadcrumb.href.includes("/issues")) return "issues";
   return null;
 }
 
 function breadcrumbForSource(source: IssueDetailSource): IssueDetailBreadcrumb {
-  if (source === "inbox") return { label: "Inbox", href: "/inbox" };
-  return { label: "Tasks", href: "/issues" };
+  if (source === "inbox") return { label: tUI("Inbox"), href: "/inbox" };
+  return { label: tUI("Tasks"), href: "/issues" };
 }
 
 export function createIssueDetailLocationState(

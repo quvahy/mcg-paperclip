@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import {
   CircleCheck,
   CircleAlert,
@@ -12,38 +13,38 @@ export type TestState = "idle" | "running" | "pass" | "fail";
 
 const copy = {
   idle: {
-    title: "Test your agent",
-    description: "Check that your runtime and model can respond.",
-    action: "Run test",
+    title: tUI("Test your agent"),
+    description: tUI("Check that your runtime and model can respond."),
+    action: tUI("Run test"),
   },
   running: {
-    title: "Testing connection",
-    description: "Checking the runtime and waiting for a model response…",
-    action: "Testing…",
+    title: tUI("Testing connection"),
+    description: tUI("Checking the runtime and waiting for a model response…"),
+    action: tUI("Testing…"),
   },
   pass: {
-    title: "Connection successful",
-    description: "Your runtime checks passed. Review the details below.",
-    action: "Test again",
+    title: tUI("Connection successful"),
+    description: tUI("Your runtime checks passed. Review the details below."),
+    action: tUI("Test again"),
   },
   warn: {
-    title: "Connection needs attention",
-    description: "Review the test details before running your agent.",
-    action: "Test again",
+    title: tUI("Connection needs attention"),
+    description: tUI("Review the test details before running your agent."),
+    action: tUI("Test again"),
   },
   fail: {
-    title: "Couldn't connect",
-    description: "Check your model and provider connection, then try again.",
-    action: "Retry test",
+    title: tUI("Couldn't connect"),
+    description: tUI("Check your model and provider connection, then try again."),
+    action: tUI("Retry test"),
   },
 } as const;
 
 const prerequisiteCopy = {
-  idle: { title: "Check prerequisites", description: "Check instance settings and public connection configuration.", action: "Check setup" },
-  running: { title: "Checking prerequisites", description: "Checking instance settings and public connection configuration…", action: "Checking…" },
-  pass: { title: "Setup checks passed", description: "Review the setup details before assigning work.", action: "Check again" },
-  warn: { title: "Pairing required", description: "Create this agent, then pair it and verify event delivery.", action: "Check again" },
-  fail: { title: "Prerequisite check failed", description: "Review the setup details and retry.", action: "Retry check" },
+  idle: { title: tUI("Check prerequisites"), description: tUI("Check instance settings and public connection configuration."), action: tUI("Check setup") },
+  running: { title: tUI("Checking prerequisites"), description: tUI("Checking instance settings and public connection configuration…"), action: tUI("Checking…") },
+  pass: { title: tUI("Setup checks passed"), description: tUI("Review the setup details before assigning work."), action: tUI("Check again") },
+  warn: { title: tUI("Pairing required"), description: tUI("Create this agent, then pair it and verify event delivery."), action: tUI("Check again") },
+  fail: { title: tUI("Prerequisite check failed"), description: tUI("Review the setup details and retry."), action: tUI("Retry check") },
 } as const;
 
 export function RuntimeTestCard({
@@ -67,7 +68,7 @@ export function RuntimeTestCard({
     ? result?.checks.find(check => check.code === "acpx_runtime_package_missing")
     : undefined;
   const content = missingRuntime
-    ? { ...copy.fail, title: "Runtime missing", description: missingRuntime.message }
+    ? { ...copy.fail, title: tUI("Runtime missing"), description: missingRuntime.message }
     : (variant === "prerequisites" ? prerequisiteCopy : copy)[state];
   const description = metadataOnly && state === "idle"
     ? "Verify your saved token, runtime installation, and selected model without sending a model prompt."
@@ -84,7 +85,7 @@ export function RuntimeTestCard({
           : Play;
   return (
     <section
-      aria-label="Runtime test"
+      aria-label={tUI("Runtime test")}
       className="rounded-lg border border-border bg-card"
     >
       <div className="flex items-start gap-3 p-4 sm:items-center">
@@ -138,9 +139,7 @@ export function RuntimeTestCard({
             <ChevronRight
               aria-hidden="true"
               className="size-3 transition-transform group-open:rotate-90"
-            />
-            Test details
-          </summary>
+            />{tUI("Test details")}</summary>
           <ul className="space-y-3 px-4 pb-4">
             {result.checks.map((check) => (
               <li

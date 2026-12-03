@@ -279,6 +279,8 @@ describe("Read-only cases list", () => {
     expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/PAP/cases?sort=title&dir=asc");
     await escape();
     await click(labelledButton("Group"));
+    await waitFor(() => expect([...document.body.querySelectorAll('[aria-label="Group cases"] button')]
+      .some(element => element.textContent === "Type")).toBe(true));
     const type = [...document.body.querySelectorAll('[aria-label="Group cases"] button')]
       .find(element => element.textContent === "Type")!;
     await click(type);

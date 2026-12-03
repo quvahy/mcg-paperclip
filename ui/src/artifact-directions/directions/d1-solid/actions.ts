@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { Download, ExternalLink, Maximize2, PanelRightOpen, type LucideIcon } from "lucide-react";
 import type { LabArtifact } from "../../kit";
 import { isTaskDocument, isTextLike, slug } from "./kinds";
@@ -23,15 +24,15 @@ export interface SolidAction {
 }
 
 export function downloadAction(a: LabArtifact): SolidAction {
-  return { id: "download", label: "Download", icon: Download, href: `#download-${a.id}` };
+  return { id: "download", label: tUI("Download"), icon: Download, href: `#download-${a.id}` };
 }
 
 export function threadAction(a: LabArtifact): SolidAction {
-  if (isTaskDocument(a)) return { id: "document", label: "Open document", icon: PanelRightOpen, href: `#document-${slug(a)}` };
-  if (a.kind === "link") return { id: "preview", label: "Open preview", icon: ExternalLink, href: a.url ?? "#", external: true };
-  if (a.kind === "image" || a.kind === "video") return { id: "gallery", label: "Open gallery", icon: Maximize2 };
+  if (isTaskDocument(a)) return { id: "document", label: tUI("Open document"), icon: PanelRightOpen, href: `#document-${slug(a)}` };
+  if (a.kind === "link") return { id: "preview", label: tUI("Open preview"), icon: ExternalLink, href: a.url ?? "#", external: true };
+  if (a.kind === "image" || a.kind === "video") return { id: "gallery", label: tUI("Open gallery"), icon: Maximize2 };
   // Text-like files open in the side panel; Download stays reachable as its own target.
-  if (isTextLike(a)) return { id: "tab", label: "Open in tab", icon: PanelRightOpen, href: `#attachment-${a.id}` };
+  if (isTextLike(a)) return { id: "tab", label: tUI("Open in tab"), icon: PanelRightOpen, href: `#attachment-${a.id}` };
   return downloadAction(a);
 }
 

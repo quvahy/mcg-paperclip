@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import {
   AlertCircle,
   AlertOctagon,
@@ -75,17 +76,17 @@ export function externalObjectIconForLiveness(liveness: string): LucideIcon | nu
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
-  unknown: "Not yet resolved",
-  open: "Open",
-  waiting: "Waiting",
-  running: "Running",
-  succeeded: "Succeeded",
-  failed: "Failed",
-  blocked: "Blocked",
-  closed: "Closed",
-  archived: "Archived",
-  auth_required: "Authorization required",
-  unreachable: "Unreachable",
+  unknown: tUI("Not yet resolved"),
+  open: tUI("Open"),
+  waiting: tUI("Waiting"),
+  running: tUI("Running"),
+  succeeded: tUI("Succeeded"),
+  failed: tUI("Failed"),
+  blocked: tUI("Blocked"),
+  closed: tUI("Closed"),
+  archived: tUI("Archived"),
+  auth_required: tUI("Authorization required"),
+  unreachable: tUI("Unreachable"),
 };
 
 export function externalObjectCategoryLabel(category: string): string {
@@ -93,11 +94,11 @@ export function externalObjectCategoryLabel(category: string): string {
 }
 
 const LIVENESS_LABELS: Record<string, string> = {
-  unknown: "Not yet refreshed",
-  fresh: "Fresh",
-  stale: "Stale",
-  auth_required: "Requires auth",
-  unreachable: "Unreachable",
+  unknown: tUI("Not yet refreshed"),
+  fresh: tUI("Fresh"),
+  stale: tUI("Stale"),
+  auth_required: tUI("Requires auth"),
+  unreachable: tUI("Unreachable"),
 };
 
 export function externalObjectLivenessLabel(liveness: string): string {
@@ -116,7 +117,7 @@ export function externalObjectDisplayStatusLabel(input: {
   const isGenericUrl = input.providerKey === "url" && input.objectType === "link";
   const hasKnownObjectType = Boolean(input.providerKey && input.objectType);
   if (input.statusCategory === "unknown" && hasKnownObjectType && !isGenericUrl) {
-    if (input.liveness === "fresh") return "Status unavailable";
+    if (input.liveness === "fresh") return tUI("Status unavailable");
     return externalObjectLivenessLabel(input.liveness);
   }
   return externalObjectCategoryLabel(input.statusCategory);
@@ -161,18 +162,18 @@ export function externalObjectFallbackTone(
 }
 
 const PROVIDER_LABELS: Record<string, string> = {
-  github: "GitHub",
-  github_pull_request: "GitHub",
-  github_issue: "GitHub",
-  hubspot: "HubSpot",
-  linear: "Linear",
-  jira: "Jira",
-  notion: "Notion",
-  asana: "Asana",
+  github: tUI("GitHub"),
+  github_pull_request: tUI("GitHub"),
+  github_issue: tUI("GitHub"),
+  hubspot: tUI("HubSpot"),
+  linear: tUI("Linear"),
+  jira: tUI("Jira"),
+  notion: tUI("Notion"),
+  asana: tUI("Asana"),
 };
 
 export function externalObjectProviderLabel(providerKey: string | null | undefined): string {
-  if (!providerKey) return "External";
+  if (!providerKey) return tUI("External");
   const lookup = PROVIDER_LABELS[providerKey];
   if (lookup) return lookup;
   return providerKey
@@ -182,17 +183,17 @@ export function externalObjectProviderLabel(providerKey: string | null | undefin
 }
 
 const OBJECT_TYPE_LABELS: Record<string, string> = {
-  pull_request: "pull request",
-  issue: "issue",
-  deployment: "deployment",
-  workflow_run: "workflow run",
-  ticket: "ticket",
-  lead: "lead",
-  url_link: "URL",
+  pull_request: tUI("pull request"),
+  issue: tUI("issue"),
+  deployment: tUI("deployment"),
+  workflow_run: tUI("workflow run"),
+  ticket: tUI("ticket"),
+  lead: tUI("lead"),
+  url_link: tUI("URL"),
 };
 
 export function externalObjectTypeLabel(objectType: string | null | undefined): string {
-  if (!objectType) return "object";
+  if (!objectType) return tUI("object");
   return OBJECT_TYPE_LABELS[objectType] ?? objectType.replace(/_/g, " ");
 }
 
@@ -203,7 +204,7 @@ export function externalObjectDisplayLabel(
 ): string {
   const trimmedDisplayKey = displayKey?.trim();
   if (trimmedDisplayKey) return trimmedDisplayKey;
-  if (providerKey === "url" && objectType === "link") return "URL";
+  if (providerKey === "url" && objectType === "link") return tUI("URL");
   return `${externalObjectProviderLabel(providerKey)} ${externalObjectTypeLabel(objectType)}`;
 }
 

@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { ExternalLink, Loader2, Play, ScrollText, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,12 +32,12 @@ const STATE_BADGE_CLASSES: Record<ActiveWorkspaceAccessState, string> = {
 };
 
 const STATE_LABELS: Record<ActiveWorkspaceAccessState, string> = {
-  provisioning: "Provisioning",
-  validating: "Validating clone",
-  ready: "Ready",
-  degraded: "Degraded",
-  repairing: "Repairing",
-  failed: "Failed",
+  provisioning: tUI("Provisioning"),
+  validating: tUI("Validating clone"),
+  ready: tUI("Ready"),
+  degraded: tUI("Degraded"),
+  repairing: tUI("Repairing"),
+  failed: tUI("Failed"),
 };
 
 const ACTION_ICONS = {
@@ -115,14 +116,10 @@ export function WorkspaceAccessCard({
             {access.action.label}
           </Button>
           {access.state === "ready" && !access.handoffAvailable ? (
-            <span className="text-xs text-muted-foreground">
-              Signs in with the snapshot-local credentials captured when this clone was made.
-            </span>
+            <span className="text-xs text-muted-foreground">{tUI("Signs in with the snapshot-local credentials captured when this clone was made.")}</span>
           ) : null}
           {access.state === "ready" && access.handoffAvailable ? (
-            <span className="text-xs text-muted-foreground">
-              Uses a single-use login handoff — no password needed.
-            </span>
+            <span className="text-xs text-muted-foreground">{tUI("Uses a single-use login handoff — no password needed.")}</span>
           ) : null}
         </div>
         {errorMessage ? (

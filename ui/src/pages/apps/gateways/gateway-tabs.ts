@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { Activity, LayoutGrid, KeyRound, Wrench, Boxes } from "lucide-react";
 
 /**
@@ -6,11 +7,11 @@ import { Activity, LayoutGrid, KeyRound, Wrench, Boxes } from "lucide-react";
  * Advanced. Raw protocol / JSON / transport details live under Advanced.
  */
 export const GATEWAY_TABS = [
-  { key: "overview", label: "Overview", icon: LayoutGrid },
-  { key: "apps", label: "Apps & tools", icon: Boxes },
-  { key: "tokens", label: "Tokens", icon: KeyRound },
-  { key: "activity", label: "Activity", icon: Activity },
-  { key: "advanced", label: "Advanced", icon: Wrench },
+  { key: "overview", label: tUI("Overview"), icon: LayoutGrid },
+  { key: "apps", label: tUI("Apps & tools"), icon: Boxes },
+  { key: "tokens", label: tUI("Tokens"), icon: KeyRound },
+  { key: "activity", label: tUI("Activity"), icon: Activity },
+  { key: "advanced", label: tUI("Advanced"), icon: Wrench },
 ] as const;
 
 export type GatewayTabKey = (typeof GATEWAY_TABS)[number]["key"];

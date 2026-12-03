@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
@@ -34,23 +35,18 @@ export function ArchivedStatusCardRow({
   return (
     <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted/30 px-4 py-3">
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">{card.title ?? "Untitled card"}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground" title={card.archivedAt ? formatDateTime(card.archivedAt) : undefined}>
-          archived {shortDate(card.archivedAt)} · last summary {shortDate(card.lastGeneratedAt)}
-          {rollup ? ` · lifetime ${formatTokens(rollup.totalTokens)} / ${formatCents(rollup.totalCostCents)}` : ""}
+        <p className="truncate text-sm font-semibold">{card.title ?? tUI("Untitled card")}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground" title={card.archivedAt ? formatDateTime(card.archivedAt) : undefined}>{tUI("archived ")}{shortDate(card.archivedAt)}{tUI(" · last summary ")}{shortDate(card.lastGeneratedAt)}
+          {rollup ? tUI(" · lifetime {{value0}} / {{value1}}", { value0: (formatTokens(rollup.totalTokens)), value1: (formatCents(rollup.totalCostCents)) }) : ""}
         </p>
       </div>
       {/* View is the more common intent on an archived row (reading the last
           summary); Restore is safe but secondary — it brings the card back
           stale and never auto-runs. */}
       <div className="flex shrink-0 gap-2">
-        <Button size="sm" onClick={onView}>
-          View
-        </Button>
+        <Button size="sm" onClick={onView}>{tUI("View")}</Button>
         <Button variant="outline" size="sm" onClick={onRestore} disabled={restorePending}>
-          {restorePending ? <Loader2 className="animate-spin" /> : null}
-          Restore
-        </Button>
+          {restorePending ? <Loader2 className="animate-spin" /> : null}{tUI("Restore")}</Button>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useState } from "react";
 import { aggregatorManagementUrl } from "@paperclipai/shared/aggregator-apps";
 import { Label } from "@/components/ui/label";
@@ -39,12 +40,12 @@ export function AggregatorConnectDialog({ app, connections, initialProvider, onC
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>{provider ? `Connect ${app.name} through ${provider.name}` : `Connect ${app.name}`}</DialogTitle>
+        <DialogTitle>{provider ? tUI("Connect {{value0}} through {{value1}}", { value0: (app.name), value1: (provider.name) }) : tUI("Connect {{value0}}", { value0: (app.name) })}</DialogTitle>
         <DialogDescription className={selected?.provider === "composio" ? "sr-only" : undefined}>{selected?.provider === "composio"
-          ? `Choose a saved Composio account or connect a new one to use ${app.name}.`
+          ? tUI("Choose a saved Composio account or connect a new one to use {{value0}}.", { value0: (app.name) })
           : provider
-          ? `Your ${provider.name} gateway is already saved. ${app.name} authorization is managed inside ${provider.name}.`
-          : "Which service would you like to use? This service handles the connection and requests to this app."}</DialogDescription>
+          ? tUI("Your {{value0}} gateway is already saved. {{value1}} authorization is managed inside {{value2}}.", { value0: (provider.name), value1: (app.name), value2: (provider.name) })
+          : tUI("Which service would you like to use? This service handles the connection and requests to this app.")}</DialogDescription>
       </DialogHeader>
       {!selected ? <div className="space-y-2">{[...app.routes].sort((a, b) => Number(Boolean(connections[b.provider]?.length)) - Number(Boolean(connections[a.provider]?.length))).map((route) => {
         const accounts = connections[route.provider] ?? [];
@@ -55,10 +56,10 @@ export function AggregatorConnectDialog({ app, connections, initialProvider, onC
           className="flex w-full items-center gap-3 rounded-lg border border-border px-4 py-3 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <AppLogo name={name} brandKey={route.provider} size={24} />
           <div className="min-w-0 flex-1"><div className="text-sm font-medium">{name}</div><div className="text-xs text-muted-foreground">{status}</div></div>
-          <span className="text-xs text-muted-foreground">Continue →</span>
+          <span className="text-xs text-muted-foreground">{tUI("Continue →")}</span>
         </button>;
       })}</div> : <div className="space-y-4">
-        {selected.provider !== "composio" ? <div className="space-y-2"><Label htmlFor="aggregator-account">{provider!.name} account</Label>
+        {selected.provider !== "composio" ? <div className="space-y-2"><Label htmlFor="aggregator-account">{provider!.name}{tUI(" account")}</Label>
           <select id="aggregator-account" value={account?.id ?? ""} onChange={event => setSelectedAccountId(event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
             {existing.map(connection => <option key={connection.id} value={connection.id}>{connection.name}</option>)}
           </select>
@@ -68,10 +69,10 @@ export function AggregatorConnectDialog({ app, connections, initialProvider, onC
 
       </div>}
       {selected?.provider !== "composio" ? <DialogFooter className="sm:items-center sm:justify-between">
-        <Button variant="ghost" onClick={selected && canChooseProvider ? () => setSelected(null) : onClose}>{selected && canChooseProvider ? "Back" : "Cancel"}</Button>
+        <Button variant="ghost" onClick={selected && canChooseProvider ? () => setSelected(null) : onClose}>{selected && canChooseProvider ? tUI("Back") : tUI("Cancel")}</Button>
         {selected ? <div className="flex flex-wrap items-center gap-3">
-          {managementUrl ? <Button asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer" onClick={onClose}>Continue<ExternalLink className="size-4" /></a></Button> : null}
-          <Button variant="link" size="sm" className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => { onNavigate(`${aggregatorAppConnectHref(selected)}&new=1`); onClose(); }}>Connect a new account</Button>
+          {managementUrl ? <Button asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer" onClick={onClose}>{tUI("Continue")}<ExternalLink className="size-4" /></a></Button> : null}
+          <Button variant="link" size="sm" className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => { onNavigate(`${aggregatorAppConnectHref(selected)}&new=1`); onClose(); }}>{tUI("Connect a new account")}</Button>
         </div> : null}
       </DialogFooter> : null}
     </DialogContent>

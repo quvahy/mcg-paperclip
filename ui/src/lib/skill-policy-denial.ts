@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 /**
  * @fileoverview Classifies a failed skill mutation into the four visual states
  * from the Phase 3 UX spec (PAP-13865 / §9.10 Company Skill Policy Contract).
@@ -65,13 +66,13 @@ const DEFAULT_ADMIN_REMEDIATION =
 
 /** Human-readable titles for the platform-invariant codes (State C). */
 const PLATFORM_TITLES: Record<string, string> = {
-  skill_authentication_required: "Sign in to manage skills.",
-  skill_company_boundary_denied: "This skill belongs to another organization.",
-  skill_workspace_boundary_denied: "This skill source is outside an allowed workspace.",
-  skill_source_validation_failed: "This skill source failed validation.",
-  skill_unsafe_content_blocked: "This skill contains unsafe content.",
-  skill_secret_handling_blocked: "This skill exposes a secret value.",
-  skill_actor_restricted: "This action isn't available for the current actor.",
+  skill_authentication_required: tUI("Sign in to manage skills."),
+  skill_company_boundary_denied: tUI("This skill belongs to another organization."),
+  skill_workspace_boundary_denied: tUI("This skill source is outside an allowed workspace."),
+  skill_source_validation_failed: tUI("This skill source failed validation."),
+  skill_unsafe_content_blocked: tUI("This skill contains unsafe content."),
+  skill_secret_handling_blocked: tUI("This skill exposes a secret value."),
+  skill_actor_restricted: tUI("This action isn't available for the current actor."),
 };
 
 /** Default remediation copy per platform-invariant code — framed as a fix, never a grant. */
@@ -136,7 +137,7 @@ export function classifySkillDenial(
       state: "platform_admin",
       code,
       reason,
-      title: "This change needs administration access.",
+      title: tUI("This change needs administration access."),
       remediation: remediation ?? DEFAULT_ADMIN_REMEDIATION,
     };
   }

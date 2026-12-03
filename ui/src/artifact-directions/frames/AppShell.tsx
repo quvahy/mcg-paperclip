@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import type { ReactNode } from "react";
 import {
   Boxes,
@@ -39,23 +40,23 @@ interface NavEntry {
 }
 
 const TOP: NavEntry[] = [
-  { label: "New Task", icon: SquarePen },
-  { label: "Search", icon: Search },
-  { label: "Dashboard", icon: LayoutDashboard },
-  { label: "Inbox", icon: Inbox },
+  { label: tUI("New Task"), icon: SquarePen },
+  { label: tUI("Search"), icon: Search },
+  { label: tUI("Dashboard"), icon: LayoutDashboard },
+  { label: tUI("Inbox"), icon: Inbox },
 ];
 const WORK: NavEntry[] = [
-  { label: "Tasks", icon: CircleCheck, nav: "tasks" },
-  { label: "Projects", icon: FolderOpen },
-  { label: "Routines", icon: Repeat },
-  { label: "Artifacts", icon: Package, nav: "artifacts" },
-  { label: "Workspaces", icon: GitBranch },
+  { label: tUI("Tasks"), icon: CircleCheck, nav: "tasks" },
+  { label: tUI("Projects"), icon: FolderOpen },
+  { label: tUI("Routines"), icon: Repeat },
+  { label: tUI("Artifacts"), icon: Package, nav: "artifacts" },
+  { label: tUI("Workspaces"), icon: GitBranch },
 ];
 const ORG: NavEntry[] = [
-  { label: "Agents", icon: Users },
-  { label: "Skills", icon: Boxes },
-  { label: "Connectors", icon: Unplug },
-  { label: "Audit", icon: History },
+  { label: tUI("Agents"), icon: Users },
+  { label: tUI("Skills"), icon: Boxes },
+  { label: tUI("Connectors"), icon: Unplug },
+  { label: tUI("Audit"), icon: History },
 ];
 const RECENT = [TASKS["ACM-1"], TASKS["ACM-3"], TASKS["ACM-2"]];
 
@@ -97,7 +98,7 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
 function Sidebar({ nav }: { nav: ShellNav }) {
   return (
     // SidebarShell.tsx:15 (240px), Sidebar.tsx:128 — no right border; the edge is the surface change.
-    <aside className="flex w-60 shrink-0 flex-col primary-sidebar-surface" aria-label="Primary">
+    <aside className="flex w-60 shrink-0 flex-col primary-sidebar-surface" aria-label={tUI("Primary")}>
       {/* Sidebar.tsx:142 + SidebarCompanyMenu.tsx:268-291 */}
       <div className="flex h-(--sz-60px) shrink-0 items-center gap-1 px-3">
         <span className="flex h-9 min-w-0 flex-1 items-center justify-start gap-2 rounded-md px-4 text-left">
@@ -120,17 +121,17 @@ function Sidebar({ nav }: { nav: ShellNav }) {
             <NavItem key={entry.label} {...entry} />
           ))}
         </div>
-        <Section label="Work">
+        <Section label={tUI("Work")}>
           {WORK.map((entry) => (
             <NavItem key={entry.label} {...entry} active={entry.nav === nav} />
           ))}
         </Section>
-        <Section label="Org">
+        <Section label={tUI("Org")}>
           {ORG.map((entry) => (
             <NavItem key={entry.label} {...entry} />
           ))}
         </Section>
-        <Section label="Recent Tasks">
+        <Section label={tUI("Recent Tasks")}>
           {RECENT.map((title) => (
             <NavItem key={title} label={title} />
           ))}
@@ -141,9 +142,9 @@ function Sidebar({ nav }: { nav: ShellNav }) {
         <div className="flex items-center gap-0.5 px-2">
           <span className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-(length:--text-compact) font-medium text-foreground/80">
             <Avatar size="sm">
-              <AvatarFallback>TO</AvatarFallback>
+              <AvatarFallback>{tUI("TO")}</AvatarFallback>
             </Avatar>
-            <span className="min-w-0 flex-1 truncate">tonio+canary62@paperclip.example</span>
+            <span className="min-w-0 flex-1 truncate">{tUI("tonio+canary62@paperclip.example")}</span>
           </span>
         </div>
       </div>
@@ -160,9 +161,7 @@ export function SupportButton() {
   return (
     <span className="ml-auto flex shrink-0 items-center gap-1 pl-2">
       <span className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted-foreground">
-        <LifeBuoy className="size-4" />
-        Support
-      </span>
+        <LifeBuoy className="size-4" />{tUI("Support")}</span>
     </span>
   );
 }

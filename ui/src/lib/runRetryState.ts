@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { formatDateTime } from "./utils";
 
 type RetryAwareRun = {
@@ -19,14 +20,14 @@ export type RunRetryStateSummary = {
 };
 
 const RETRY_REASON_LABELS: Record<string, string> = {
-  native_provider_overloaded: "Model at capacity",
-  ai_connection_pool_wait: "Waiting for pool usage to recover",
-  transient_failure: "Transient failure",
-  missing_issue_comment: "Missing task comment",
-  process_lost: "Process lost",
-  assignment_recovery: "Assignment recovery",
-  issue_continuation_needed: "Continuation needed",
-  max_turns_continuation: "Max-turn continuation",
+  native_provider_overloaded: tUI("Model at capacity"),
+  ai_connection_pool_wait: tUI("Waiting for pool usage to recover"),
+  transient_failure: tUI("Transient failure"),
+  missing_issue_comment: tUI("Missing task comment"),
+  process_lost: tUI("Process lost"),
+  assignment_recovery: tUI("Assignment recovery"),
+  issue_continuation_needed: tUI("Continuation needed"),
+  max_turns_continuation: tUI("Max-turn continuation"),
 };
 
 function readNonEmptyString(value: unknown) {

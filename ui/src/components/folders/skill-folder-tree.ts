@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import type { FolderListItem, FolderListResult } from "@paperclipai/shared";
 
 /**
@@ -148,11 +149,11 @@ export function folderBreadcrumbTrail(
 export function reservedRootLabel(folder: Pick<FolderListItem, "systemKey" | "name">): string {
   switch (folder.systemKey) {
     case "my":
-      return "My Skills";
+      return tUI("My Skills");
     case "projects":
-      return "Projects";
+      return tUI("Projects");
     case "bundled":
-      return "Bundled";
+      return tUI("Bundled");
     default:
       return folder.name;
   }

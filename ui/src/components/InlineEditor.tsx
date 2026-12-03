@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { cn } from "../lib/utils";
 import { MarkdownBody, type MarkdownExternalReferenceMap } from "./MarkdownBody";
@@ -374,12 +375,12 @@ export function InlineEditor({
             )}
           >
             {autosaveState === "saving"
-              ? "Autosaving..."
+              ? tUI("Autosaving...")
               : autosaveState === "saved"
-                ? "Saved"
+                ? tUI("Saved")
                 : autosaveState === "error"
-                  ? "Could not save"
-                  : "Idle"}
+                  ? tUI("Could not save")
+                  : tUI("Idle")}
           </span>
         </div>
       </div>

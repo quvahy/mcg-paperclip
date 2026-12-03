@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type {
@@ -34,19 +35,19 @@ export async function fetchIssueExternalObjectSummariesInBatches(
 function formatMentionSourceLabel(mention: ExternalObjectMention): string {
   switch (mention.sourceKind) {
     case "title":
-      return "Title";
+      return tUI("Title");
     case "description":
-      return "Description";
+      return tUI("Description");
     case "comment":
-      return "Comment";
+      return tUI("Comment");
     case "document":
       return mention.documentKey ? `Document: ${mention.documentKey}` : "Document";
     case "property":
       return mention.propertyKey ? `Property: ${mention.propertyKey}` : "Property";
     case "plugin":
-      return "Plugin";
+      return tUI("Plugin");
     default:
-      return "Source";
+      return tUI("Source");
   }
 }
 

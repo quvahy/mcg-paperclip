@@ -1,3 +1,4 @@
+import { tUI } from "../../../../i18n/ui-text";
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -63,7 +64,7 @@ export function Print({ artifact, size, player = false }: { artifact: LabArtifac
               controls
               playsInline
               preload="metadata"
-              aria-label={`Video: ${artifact.title}`}
+              aria-label={tUI("Video: {{value0}}", { value0: (artifact.title) })}
               className="absolute inset-0 block size-full bg-(--tac-film) object-cover"
             />
           ) : blank ? (

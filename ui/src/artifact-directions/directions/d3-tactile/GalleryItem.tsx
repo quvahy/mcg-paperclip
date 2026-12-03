@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import type { CSSProperties } from "react";
 import { Download, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -102,7 +103,7 @@ export function GalleryItem({ artifact }: { artifact: LabArtifact }) {
         {/* When and who, across the whole caption; a long name wraps rather than hides. */}
         <p className="wrap-anywhere text-(length:--text-micro) leading-4 text-(--tac-meta)">
           <time dateTime={artifact.updatedAt} className="whitespace-nowrap font-mono">
-            <span className="sr-only">Last edited {artifact.dayLabel}, </span>
+            <span className="sr-only">{tUI("Last edited ")}{artifact.dayLabel}, </span>
             {timeOf(artifact)}
           </time>
           <span aria-hidden className="px-1 opacity-70">

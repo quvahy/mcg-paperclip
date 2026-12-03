@@ -1,13 +1,14 @@
+import { tUI } from "../../i18n/ui-text";
 import type { CaseStatus as CaseStatusValue } from "@/api/cases";
 import { StatusBadge } from "@/components/StatusBadge";
 
 export const CASE_STATUS_LABELS: Record<CaseStatusValue, string> = {
-  draft: "Draft",
-  in_progress: "In progress",
-  in_review: "In review",
-  approved: "Approved",
-  done: "Done",
-  cancelled: "Cancelled",
+  draft: tUI("Draft"),
+  in_progress: tUI("In progress"),
+  in_review: tUI("In review"),
+  approved: tUI("Approved"),
+  done: tUI("Done"),
+  cancelled: tUI("Cancelled"),
 };
 
 export function CaseStatus({ status, className }: { status: CaseStatusValue; className?: string }) {

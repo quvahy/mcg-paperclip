@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { auditSectionHref, type AuditSection } from "./audit/audit-navigation";
 
 export type AgentDetailView =
@@ -20,28 +21,28 @@ export const AGENT_DETAIL_NAVIGATION: ReadonlyArray<{
   items: ReadonlyArray<{ value: AgentLocalDetailView; label: string }>;
 }> = [
   {
-    label: "Agent",
+    label: tUI("Agent"),
     items: [
-      { value: "overview", label: "Overview" },
-      { value: "instructions", label: "Instructions" },
-      { value: "skills", label: "Skills" },
+      { value: "overview", label: tUI("Overview") },
+      { value: "instructions", label: tUI("Instructions") },
+      { value: "skills", label: tUI("Skills") },
     ],
   },
   {
-    label: "Runtime",
+    label: tUI("Runtime"),
     items: [
-      { value: "runtime", label: "Harness / Runtime" },
-      { value: "secrets", label: "Secrets" },
-      { value: "tools", label: "Tools" },
-      { value: "channels", label: "Channels" },
+      { value: "runtime", label: tUI("Harness / Runtime") },
+      { value: "secrets", label: tUI("Secrets") },
+      { value: "tools", label: tUI("Tools") },
+      { value: "channels", label: tUI("Channels") },
     ],
   },
   {
-    label: "Governance",
+    label: tUI("Governance"),
     items: [
-      { value: "permissions", label: "Permissions / Trust" },
-      { value: "api-keys", label: "API Keys" },
-      { value: "revisions", label: "Revisions" },
+      { value: "permissions", label: tUI("Permissions / Trust") },
+      { value: "api-keys", label: tUI("API Keys") },
+      { value: "revisions", label: tUI("Revisions") },
     ],
   },
 ] as const;

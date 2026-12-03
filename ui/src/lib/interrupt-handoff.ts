@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { parseAgentMentionHref } from "@paperclipai/shared";
 
 /**
@@ -71,7 +72,7 @@ export function resolveRunStatusPresentation(
 ): RunStatusPresentation {
   if (status === "cancelled" && opts.operatorInterrupted) {
     return {
-      label: "interrupted",
+      label: tUI("interrupted"),
       className: "text-amber-700 dark:text-amber-300",
       srHint: "interrupted by board comment",
     };
@@ -225,13 +226,13 @@ export function computeComposerHandoffPreview(
         ? {
             kind: "interrupt_handoff_agent",
             tone: "neutral",
-            text: "Interrupt current run, hand off to",
+            text: tUI("Interrupt current run, hand off to"),
             chip: { kind: "agent", id: target.id },
           }
         : {
             kind: "wake_agent",
             tone: "neutral",
-            text: "Wake",
+            text: tUI("Wake"),
             chip: { kind: "agent", id: target.id },
           };
     }
@@ -239,7 +240,7 @@ export function computeComposerHandoffPreview(
       return {
         kind: "user_handoff",
         tone: "neutral",
-        text: "Hand off to",
+        text: tUI("Hand off to"),
         chip: { kind: "user", id: target.id },
         suffix: "— no agent will be notified",
       };
@@ -248,7 +249,7 @@ export function computeComposerHandoffPreview(
     return {
       kind: "clear_assignee",
       tone: "neutral",
-      text: "Clear responsible — no agent will be notified",
+      text: tUI("Clear responsible — no agent will be notified"),
     };
   }
 
@@ -256,7 +257,7 @@ export function computeComposerHandoffPreview(
     return {
       kind: "notify_agent",
       tone: "neutral",
-      text: "Notify",
+      text: tUI("Notify"),
       chip: input.mentionedAgentId ? { kind: "agent", id: input.mentionedAgentId } : undefined,
       suffix: input.mentionedAgentId ? undefined : "the mentioned agent",
     };
@@ -266,7 +267,7 @@ export function computeComposerHandoffPreview(
     return {
       kind: "plain_text_only",
       tone: "warn",
-      text: "No agent will be notified. Use @ to mention an agent.",
+      text: tUI("No agent will be notified. Use @ to mention an agent."),
     };
   }
 
@@ -300,17 +301,17 @@ export function classifyAssigneeHandoff(
   if (to.agentId) {
     const who = opts.agentName ?? "the responsible agent";
     const suffix = opts.interruptedRunAttached ? " (interrupted run attached)" : "";
-    return { kind: "agent_wake", wakeText: `queued for ${who}${suffix}` };
+    return { kind: "agent_wake", wakeText: tUI("queued for {{value0}}{{value1}}", { value0: (who), value1: (suffix) }) };
   }
   if (to.userId) {
     return {
       kind: "user_handoff",
-      wakeText: "not created — this is a handoff to a board user",
+      wakeText: tUI("not created — this is a handoff to a board user"),
     };
   }
   return {
     kind: "unassigned",
-    wakeText: "not created — no agent selected. Mention @agent or pick a responsible to dispatch.",
+    wakeText: tUI("not created — no agent selected. Mention @agent or pick a responsible to dispatch."),
   };
 }
 
@@ -337,7 +338,7 @@ export function describeReassignInterrupt(opts: { runningAgentName?: string | nu
   const who = opts.runningAgentName?.trim() || "An agent";
   return {
     banner: `${who} is running — changing the responsible will interrupt this run.`,
-    confirmTitle: "Interrupt the current run?",
+    confirmTitle: tUI("Interrupt the current run?"),
     confirmAction: "Interrupt & assign",
     cancelAction: "Cancel",
   };
@@ -376,11 +377,11 @@ export interface PauseAffectsSummary {
 }
 
 const PAUSE_BUCKET_LABEL: Record<PauseAffectsBucketKey, string> = {
-  live_runs: "Live agent runs",
-  queued_wakes: "Queued wakes",
-  agent_owned: "Agent-owned",
-  human_owned: "Human-owned",
-  static: "Static",
+  live_runs: tUI("Live agent runs"),
+  queued_wakes: tUI("Queued wakes"),
+  agent_owned: tUI("Agent-owned"),
+  human_owned: tUI("Human-owned"),
+  static: tUI("Static"),
 };
 
 const PAUSE_BUCKET_DETAIL: Record<PauseAffectsBucketKey, string> = {

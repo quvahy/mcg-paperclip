@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { useRef, useState } from "react";
 import type { LabArtifact } from "../../kit";
 import { KindTag, PlatePicture } from "./KindBlock";
@@ -33,8 +34,8 @@ function VideoLead({ artifact }: { artifact: LabArtifact }) {
       {started ? null : (
         <button
           type="button"
-          aria-label={`Play video: ${artifact.title}`}
-          title="Play video"
+          aria-label={tUI("Play video: {{value0}}", { value0: (artifact.title) })}
+          title={tUI("Play video")}
           onClick={() => {
             setStarted(true);
             void video.current?.play();

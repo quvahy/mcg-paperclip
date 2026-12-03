@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { fileKindForName } from "@/components/task-chat/task-chat-attachments";
 import type { LabArtifact, LabKind } from "../../kit";
 
@@ -35,7 +36,7 @@ const GLYPH_FALLBACK: Record<LabKind, string> = {
  */
 export function glyphLabel(a: LabArtifact): string | undefined {
   if (isTaskDocument(a)) return undefined;
-  if (a.kind === "link") return "URL";
+  if (a.kind === "link") return tUI("URL");
   const ext = a.ext ?? a.filename?.split(".").pop();
   return ext && ext.length <= 4 ? ext.toUpperCase() : GLYPH_FALLBACK[a.kind];
 }
@@ -53,11 +54,11 @@ const KIND_NOUN: Partial<Record<LabKind, string>> = {
 
 /** The first word of the meta line, in the product's wording. */
 export function kindLabel(a: LabArtifact): string {
-  if (isTaskDocument(a)) return "Document";
-  if (a.kind === "image") return "Image";
-  if (a.kind === "video") return "Video";
-  if (a.kind === "link") return "Link preview";
-  if (a.kind === "slides") return "Slides";
+  if (isTaskDocument(a)) return tUI("Document");
+  if (a.kind === "image") return tUI("Image");
+  if (a.kind === "video") return tUI("Video");
+  if (a.kind === "link") return tUI("Link preview");
+  if (a.kind === "slides") return tUI("Slides");
   const byName = a.filename ? fileKindForName(a.filename).label : "File";
   return byName === "File" ? (KIND_NOUN[a.kind] ?? "File") : byName;
 }

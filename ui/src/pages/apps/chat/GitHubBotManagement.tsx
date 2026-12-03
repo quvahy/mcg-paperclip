@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -82,54 +83,45 @@ export function GitHubRepositoryAccess({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">Repositories</h2>
+        <h2 className="text-base font-semibold">{tUI("Repositories")}</h2>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Manage repositories"
+              aria-label={tUI("Manage repositories")}
             >
               <MoreHorizontal className="size-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem asChild>
-              <a href={managementUrl} target="_blank" rel="noreferrer">
-                Manage on GitHub
-                <ExternalLink className="size-4" />
+              <a href={managementUrl} target="_blank" rel="noreferrer">{tUI("Manage on GitHub")}<ExternalLink className="size-4" />
               </a>
             </DropdownMenuItem>
             <DropdownMenuItem disabled={pending} onClick={onRefresh}>
-              <RefreshCw className="size-4" />
-              Refresh repositories
-            </DropdownMenuItem>
+              <RefreshCw className="size-4" />{tUI("Refresh repositories")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Choose where the bot can receive messages and use tools. Repository
-        changes save immediately.
-      </p>
+      <p className="text-xs text-muted-foreground">{tUI("Choose where the bot can receive messages and use tools. Repository changes save immediately.")}</p>
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 flex-1 basis-48">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input aria-label="Search repositories" placeholder="Search repositories" className="pl-9"
+          <Input aria-label={tUI("Search repositories")} placeholder={tUI("Search repositories")} className="pl-9"
             value={search} maxLength={200} onChange={(event) => setSearch(event.target.value)} />
         </div>
         <Button variant="outline" size="sm" disabled={pending || list.isFetching || !summary || !summary.totalCount || (!disableAll && !summary.availableCount)}
-          aria-label={`${disableAll ? "Disable" : "Enable"} all repositories`}
+          aria-label={tUI("{{value0}} all repositories", { value0: (disableAll ? "Disable" : "Enable") })}
           onClick={() => onToggleAll(!disableAll)}>
-          {disableAll ? "Disable all" : "Enable all"}
+          {disableAll ? tUI("Disable all") : tUI("Enable all")}
         </Button>
       </div>
       {summary && <p className="text-xs text-muted-foreground">
-        {summary.enabledCount} of {summary.totalCount} repositories enabled. Toggle all applies across the entire connection.
+        {summary.enabledCount}{tUI(" of ")}{summary.totalCount}{tUI(" repositories enabled. Toggle all applies across the entire connection.")}</p>}
+      {list.isError && <p role="alert" className="text-sm text-destructive">{tUI("Could not load repositories. ")}<Button variant="link" size="sm" onClick={() => void list.refetch()}>{tUI("Try again")}</Button>
       </p>}
-      {list.isError && <p role="alert" className="text-sm text-destructive">
-        Could not load repositories. <Button variant="link" size="sm" onClick={() => void list.refetch()}>Try again</Button>
-      </p>}
-      <div ref={scroller} role="region" aria-label="Repositories" tabIndex={0}
+      <div ref={scroller} role="region" aria-label={tUI("Repositories")} tabIndex={0}
         className="max-h-96 overflow-y-auto overscroll-contain border-y border-border">
         <div className="divide-y divide-border">
         {rows.map((resource) => (
@@ -144,12 +136,12 @@ export function GitHubRepositoryAccess({
               description={
                 resource.availability === "available"
                   ? undefined
-                  : "Unavailable on GitHub. Update the App’s installation access, then refresh."
+                  : tUI("Unavailable on GitHub. Update the App’s installation access, then refresh.")
               }
               onChange={(enabled) => onChange(resource.id, enabled)}
             />
             <details className="text-sm">
-              <summary className="cursor-pointer text-muted-foreground">Task defaults</summary>
+              <summary className="cursor-pointer text-muted-foreground">{tUI("Task defaults")}</summary>
               <div className="pt-3">
                 <ChatExecutionDefaults
                   companyId={companyId}
@@ -166,15 +158,15 @@ export function GitHubRepositoryAccess({
           </div>
         ))}
         </div>
-        {list.isPending ? <p role="status" className="py-4 text-sm text-muted-foreground">Loading repositories…</p> : rows.length === 0 && !list.isError && (
+        {list.isPending ? <p role="status" className="py-4 text-sm text-muted-foreground">{tUI("Loading repositories…")}</p> : rows.length === 0 && !list.isError && (
           <p className="py-4 text-sm text-muted-foreground">
-            {search ? "No repositories match your search." : "No repositories available. Add repository access on GitHub, then refresh."}
+            {search ? tUI("No repositories match your search.") : tUI("No repositories available. Add repository access on GitHub, then refresh.")}
           </p>
         )}
         {list.hasNextPage && <div ref={more} className="flex justify-center py-2">
           <Button variant="ghost" size="sm" disabled={pending || list.isFetching}
             onClick={() => void list.fetchNextPage({ cancelRefetch: false })}>
-            {list.isFetchingNextPage ? "Loading repositories…" : "Load more repositories"}
+            {list.isFetchingNextPage ? tUI("Loading repositories…") : tUI("Load more repositories")}
           </Button>
         </div>}
       </div>
@@ -234,23 +226,18 @@ export function GitHubBotManagement({
   };
   if (query.isError)
     return (
-      <p role="alert" className="text-sm text-destructive">
-        Could not load the bot configuration.{" "}
+      <p role="alert" className="text-sm text-destructive">{tUI("Could not load the bot configuration.")}{" "}
         <Button
           variant="link"
           onClick={() => {
             void query.refetch();
           }}
-        >
-          Try again
-        </Button>
+        >{tUI("Try again")}</Button>
       </p>
     );
   if (!record)
     return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Loading configuration…
-      </p>
+      <p role="status" className="text-sm text-muted-foreground">{tUI("Loading configuration…")}</p>
     );
   const config = record.configuration;
   return (
@@ -300,25 +287,18 @@ export function GitHubBotManagement({
             />
             {!config.toolsEnabled && (
               <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">
-                  This saved bot has GitHub tools disabled, so it cannot start
-                  work or respond.
-                </p>
+                <p className="text-sm text-muted-foreground">{tUI("This saved bot has GitHub tools disabled, so it cannot start work or respond.")}</p>
                 <Button
                   variant="outline"
                   onClick={() => edit({ ...config, toolsEnabled: true })}
-                >
-                  Enable bot tools
-                </Button>
+                >{tUI("Enable bot tools")}</Button>
               </div>
             )}
             {endpoint.connectionId && (
               <Link
                 className="text-xs text-muted-foreground underline underline-offset-4"
                 to={`/apps/${endpoint.connectionId}`}
-              >
-                Manage tool permissions
-              </Link>
+              >{tUI("Manage tool permissions")}</Link>
             )}
           </>
         ) : (
@@ -357,9 +337,7 @@ export function GitHubBotManagement({
               setEditorVersion((value) => value + 1);
               setError("");
             }}
-          >
-            Discard changes
-          </Button>
+          >{tUI("Discard changes")}</Button>
           <Button
             disabled={pending || !scoreValid}
             onClick={() =>
@@ -380,7 +358,7 @@ export function GitHubBotManagement({
               })
             }
           >
-            {pending ? "Saving…" : "Save changes"}
+            {pending ? tUI("Saving…") : tUI("Save changes")}
           </Button>
         </div>
       )}
@@ -423,8 +401,7 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
         <span className="text-sm font-medium">
           {gitHubReviewResultLabel(review)}
         </span>
-        <span className="text-xs text-muted-foreground">
-          Commit <code>{review.headSha.slice(0, 7)}</code> ·{" "}
+        <span className="text-xs text-muted-foreground">{tUI("Commit ")}<code>{review.headSha.slice(0, 7)}</code> ·{" "}
           {formatDateTime(review.updatedAt)}
         </span>
       </div>
@@ -433,26 +410,20 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
           {review.assessment.summary}
         </MarkdownBody>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          No assessment has been submitted yet.
-        </p>
+        <p className="text-sm text-muted-foreground">{tUI("No assessment has been submitted yet.")}</p>
       )}
       <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
         <Link
           className="underline underline-offset-4"
           to={`/issues/${review.issueId}`}
-        >
-          Paperclip task
-        </Link>
+        >{tUI("Paperclip task")}</Link>
         {review.summaryUrl && (
           <a
             className="underline underline-offset-4"
             href={review.summaryUrl}
             target="_blank"
             rel="noreferrer"
-          >
-            GitHub comment
-          </a>
+          >{tUI("GitHub comment")}</a>
         )}
         {review.checkUrl && (
           <a
@@ -460,28 +431,24 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
             href={review.checkUrl}
             target="_blank"
             rel="noreferrer"
-          >
-            Check
-          </a>
+          >{tUI("Check")}</a>
         )}
       </div>
-      <section className="space-y-4 text-sm" aria-label="Review evidence">
+      <section className="space-y-4 text-sm" aria-label={tUI("Review evidence")}>
         <div className="space-y-3">
           {review.runId && (
             <Link
               className="text-xs underline underline-offset-4"
               to={`/issues/${review.issueId}?runId=${review.runId}`}
-            >
-              Agent run
-            </Link>
+            >{tUI("Agent run")}</Link>
           )}
           {review.assessment && (
             <>
-              <h3 className="font-medium">Rationale</h3>
+              <h3 className="font-medium">{tUI("Rationale")}</h3>
               <MarkdownBody>{review.assessment.rationale}</MarkdownBody>
               {review.assessment.findings.length > 0 && (
                 <section className="space-y-3">
-                  <h3 className="font-medium">Findings</h3>
+                  <h3 className="font-medium">{tUI("Findings")}</h3>
                   {review.assessment.findings.map((finding) => (
                     <div
                       key={finding.key}
@@ -495,11 +462,9 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
                   ))}
                 </section>
               )}
-              <h3 className="font-medium">Coverage</h3>
+              <h3 className="font-medium">{tUI("Coverage")}</h3>
               <p className="text-xs text-muted-foreground">
-                {review.assessment.coverage.reviewedPaths.length} files reviewed
-                · {review.assessment.coverage.omittedPaths.length} omitted
-              </p>
+                {review.assessment.coverage.reviewedPaths.length}{tUI(" files reviewed · ")}{review.assessment.coverage.omittedPaths.length}{tUI(" omitted")}</p>
               {review.assessment.coverage.limitations.map((limit, index) => (
                 <p key={index} className="text-xs text-muted-foreground">
                   {limit}
@@ -524,13 +489,13 @@ export function GitHubReviewList({
     return (
       <EmptyState
         icon={GitPullRequest}
-        message="No reviews yet"
-        description="Mention the bot on a pull request, or enable automatic events in Settings."
+        message={tUI("No reviews yet")}
+        description={tUI("Mention the bot on a pull request, or enable automatic events in Settings.")}
       />
     );
   return (
     <ul
-      aria-label="Reviews"
+      aria-label={tUI("Reviews")}
       className="divide-y divide-border border-y border-border"
     >
       {orderedGitHubReviews(reviews).map((review) => (
@@ -541,7 +506,7 @@ export function GitHubReviewList({
           >
             <div className="min-w-0 flex-1 basis-48 space-y-1">
               <p className="break-words font-medium">
-                {review.event.title || `Pull request #${review.pullNumber}`}
+                {review.event.title || tUI("Pull request #{{value0}}", { value0: (review.pullNumber) })}
               </p>
               <p className="break-all text-xs text-muted-foreground">
                 {review.repository} #{review.pullNumber} ·{" "}
@@ -576,12 +541,10 @@ export function GitHubReviewDetail({
       <Link
         className="text-sm text-muted-foreground hover:underline"
         to={`/apps/chat/${endpointId}/reviews`}
-      >
-        ← All reviews
-      </Link>
+      >{tUI("← All reviews")}</Link>
       <header className="space-y-2">
         <h2 className="text-lg font-semibold">
-          {review.event.title || `Pull request #${review.pullNumber}`}
+          {review.event.title || tUI("Pull request #{{value0}}", { value0: (review.pullNumber) })}
         </h2>
         <a
           className="break-all text-sm text-muted-foreground hover:underline"
@@ -612,17 +575,13 @@ export function GitHubReviews({
   if (query.isError)
     return (
       <p role="alert" className="text-sm text-destructive">
-        {reviewId ? "This review could not be loaded or was not found in this connection." : "Reviews could not be loaded."}{" "}
-        <Button variant="link" onClick={() => void query.refetch()}>
-          Try again
-        </Button>
+        {reviewId ? tUI("This review could not be loaded or was not found in this connection.") : tUI("Reviews could not be loaded.")}{" "}
+        <Button variant="link" onClick={() => void query.refetch()}>{tUI("Try again")}</Button>
       </p>
     );
   if (query.isPending)
     return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Loading reviews…
-      </p>
+      <p role="status" className="text-sm text-muted-foreground">{tUI("Loading reviews…")}</p>
     );
   if (reviewId) {
     const review = query.data.find((review) => review.id === reviewId);
@@ -630,15 +589,11 @@ export function GitHubReviews({
       <GitHubReviewDetail endpointId={endpointId} review={review} />
     ) : (
       <div className="space-y-3">
-        <p role="alert" className="text-sm text-muted-foreground">
-          This review was not found in this connection.
-        </p>
+        <p role="alert" className="text-sm text-muted-foreground">{tUI("This review was not found in this connection.")}</p>
         <Link
           to={`/apps/chat/${endpointId}/reviews`}
           className="text-sm underline"
-        >
-          All reviews
-        </Link>
+        >{tUI("All reviews")}</Link>
       </div>
     );
   }

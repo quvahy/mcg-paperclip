@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { StatusCard, StatusCardRefreshPolicy } from "@paperclipai/shared";
 
 /**
@@ -52,60 +53,60 @@ export const STATUS_CARD_LIFECYCLE_PRESENTATION: Record<
   StatusCardLifecyclePresentation
 > = {
   compiling: {
-    label: "Setting up",
+    label: tUI("Setting up"),
     dotClassName: "bg-cyan-400 animate-pulse",
     description: "Just created; setting up and generating the first summary.",
     dashedBorder: true,
     keepsLastSummary: false,
   },
   fresh: {
-    label: "Fresh",
+    label: tUI("Fresh"),
     dotClassName: "bg-emerald-400",
     description: "Summary reflects all known changes; nothing pending.",
     dashedBorder: false,
     keepsLastSummary: true,
   },
   stale: {
-    label: "Stale",
+    label: tUI("Stale"),
     dotClassName: "bg-amber-400",
-    description: "Changes are pending since the last update.",
+    description: tUI("Changes are pending since the last update."),
     dashedBorder: false,
     keepsLastSummary: true,
   },
   updating: {
     // Blue (distinct from fresh-emerald and compiling-cyan) so an in-flight
     // update never reads as "fresh" on a glance-scan of the board.
-    label: "Updating",
+    label: tUI("Updating"),
     dotClassName: "bg-blue-500 animate-pulse",
-    description: "An update is streaming in now.",
+    description: tUI("An update is streaming in now."),
     dashedBorder: false,
     keepsLastSummary: true,
   },
   error: {
-    label: "Error",
+    label: tUI("Error"),
     dotClassName: "bg-red-500",
     description: "The last run failed; the last good summary stays visible.",
     dashedBorder: false,
     keepsLastSummary: true,
   },
   paused_budget: {
-    label: "Paused — budget",
+    label: tUI("Paused — budget"),
     dotClassName: "bg-orange-400",
     description: "The daily token cap was hit; auto-updates are suspended.",
     dashedBorder: false,
     keepsLastSummary: true,
   },
   paused_hours: {
-    label: "Paused — hours",
+    label: tUI("Paused — hours"),
     dotClassName: "bg-orange-400",
     description: "Outside active hours; changes batch into one update at window open.",
     dashedBorder: false,
     keepsLastSummary: true,
   },
   archived: {
-    label: "Archived",
+    label: tUI("Archived"),
     dotClassName: "bg-muted-foreground/50",
-    description: "No auto-updates and no watches. Restore to start watching again.",
+    description: tUI("No auto-updates and no watches. Restore to start watching again."),
     dashedBorder: false,
     keepsLastSummary: true,
   },

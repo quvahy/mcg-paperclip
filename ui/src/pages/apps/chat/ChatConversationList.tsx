@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { MessageSquare } from "lucide-react";
 import type { ChatConversation, ChatProvider } from "@/api/chatEndpoints";
 import { EmptyState } from "@/components/EmptyState";
@@ -38,19 +39,19 @@ export function ChatConversationList({
     return (
       <EmptyState
         icon={MessageSquare}
-        message="No conversations yet"
+        message={tUI("No conversations yet")}
         description={
           provider === "speko"
-            ? "Open an assigned task and choose Talk to agent."
+            ? tUI("Open an assigned task and choose Talk to agent.")
             : provider === "agentmail"
-            ? "Send an email to this agent’s address to start one."
-            : "Mention the agent in an enabled destination to start one."
+            ? tUI("Send an email to this agent’s address to start one.")
+            : tUI("Mention the agent in an enabled destination to start one.")
         }
       />
     );
   return (
     <ul
-      aria-label="Conversations"
+      aria-label={tUI("Conversations")}
       className="divide-y divide-border border-y border-border"
     >
       {rows.map((row) => (
@@ -73,11 +74,11 @@ export function ChatConversationList({
                   className="break-words font-medium hover:underline"
                   to={`/issues/${row.issueId}`}
                 >
-                  {row.issueTitle ?? row.issueIdentifier ?? "Paperclip task"}
+                  {row.issueTitle ?? row.issueIdentifier ?? tUI("Paperclip task")}
                 </Link>
               ) : (
                 <span className="font-medium">
-                  {row.issueTitle ?? "Waiting for task"}
+                  {row.issueTitle ?? tUI("Waiting for task")}
                 </span>
               )}
             </div>
@@ -99,7 +100,7 @@ export function ChatConversationList({
                   {formatDateTime(row.updatedAt)}
                 </time>
               )}
-              {row.state === "completed" && <span>Completed</span>}
+              {row.state === "completed" && <span>{tUI("Completed")}</span>}
             </div>
           </div>
           {row.state !== "active" && row.state !== "completed" && (

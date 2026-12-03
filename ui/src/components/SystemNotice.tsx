@@ -1,3 +1,4 @@
+import { tUI, tEnum } from "../i18n/ui-text";
 import { useId, useState, type ReactNode } from "react";
 import {
   ChevronDown,
@@ -179,7 +180,7 @@ function MetadataRow({ row, tone }: { row: SystemNoticeMetadataRow; tone: ToneTo
                 <>
                   <code className="rounded bg-muted px-1.5 py-0.5 text-foreground/80">{runShort}</code>
                   {row.status ? (
-                    <span className={cn("font-sans", tone.label)}>{row.status}</span>
+                    <span className={cn("font-sans", tone.label)}>{tEnum(row.status)}</span>
                   ) : null}
                 </>
               );
@@ -256,11 +257,11 @@ export function SystemNotice({
   const resolvedLabel =
     label ??
     {
-      neutral: "System notice",
-      info: "System notice",
-      success: "System notice",
-      warning: "System warning",
-      danger: "System alert",
+      neutral: tUI("System notice"),
+      info: tUI("System notice"),
+      success: tUI("System notice"),
+      warning: tUI("System warning"),
+      danger: tUI("System alert"),
     }[tone];
 
   return (
@@ -326,7 +327,7 @@ export function SystemNotice({
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
             )}
           >
-            <span>{open ? "Hide details" : "Details"}</span>
+            <span>{open ? tUI("Hide details") : tUI("Details")}</span>
             <ChevronDown
               className={cn(
                 "h-3.5 w-3.5 transition-transform duration-150",

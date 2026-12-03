@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { RoutineRunSummary, RoutineVariable } from "@paperclipai/shared";
 
 /**
@@ -36,9 +37,9 @@ export function dedupedTriggerLabel(
  * turn it into a one-line "why" for the runs list.
  */
 const SKIP_REASON_LABELS: Record<string, string> = {
-  no_external_activity: "Skipped — no activity since last run",
-  paused: "Skipped — routine paused",
-  worktree_execution_cutoff: "Skipped — worktree execution cutoff",
+  no_external_activity: tUI("Skipped — no activity since last run"),
+  paused: tUI("Skipped — routine paused"),
+  worktree_execution_cutoff: tUI("Skipped — worktree execution cutoff"),
 };
 
 /**

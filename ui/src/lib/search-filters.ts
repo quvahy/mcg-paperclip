@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import {
   COMPANY_SEARCH_SORTS,
   type CompanySearchSort,
@@ -14,17 +15,17 @@ import type { ParsedSearchQuery } from "./search-query-parser";
 export type SearchFilters = ParsedSearchQuery["filters"];
 
 export const SORT_LABELS: Record<CompanySearchSort, string> = {
-  relevance: "Relevance",
-  updated: "Recently updated",
-  created: "Newest created",
-  priority: "Priority",
+  relevance: tUI("Relevance"),
+  updated: tUI("Recently updated"),
+  created: tUI("Newest created"),
+  priority: tUI("Priority"),
 };
 
 export const UPDATED_WITHIN_LABELS: Record<string, string> = {
-  "24h": "Last 24 hours",
-  "7d": "Last 7 days",
-  "30d": "Last 30 days",
-  "90d": "Last 90 days",
+  "24h": tUI("Last 24 hours"),
+  "7d": tUI("Last 7 days"),
+  "30d": tUI("Last 30 days"),
+  "90d": tUI("Last 90 days"),
 };
 
 export function updatedWithinLabel(value: string): string {
@@ -109,15 +110,15 @@ function humanize(value: string): string {
 }
 
 function assigneeChipLabel(filters: SearchFilters, lookups: FilterChipLookups): string {
-  if (filters.assigneeAgentId === null) return "Unassigned";
+  if (filters.assigneeAgentId === null) return tUI("Unassigned");
   if (typeof filters.assigneeAgentId === "string") {
     return lookups.agentName(filters.assigneeAgentId) ?? "Agent";
   }
   if (filters.assigneeUserId) {
-    if (filters.assigneeUserId === lookups.currentUserId) return "Me";
+    if (filters.assigneeUserId === lookups.currentUserId) return tUI("Me");
     return lookups.userName(filters.assigneeUserId) ?? "User";
   }
-  return "Assignee";
+  return tUI("Assignee");
 }
 
 /** Removable chip descriptors for the active-filter row. */
@@ -126,7 +127,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   for (const status of filters.status ?? []) {
     chips.push({
       id: `status:${status}`,
-      label: `Status: ${humanize(status)}`,
+      label: tUI("Status: {{value0}}", { value0: (humanize(status)) }),
       remove: (current) => {
         const next = { ...current };
         const remaining = (current.status ?? []).filter((value) => value !== status);
@@ -144,7 +145,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   for (const priority of filters.priority ?? []) {
     chips.push({
       id: `priority:${priority}`,
-      label: `Priority: ${humanize(priority)}`,
+      label: tUI("Priority: {{value0}}", { value0: (humanize(priority)) }),
       remove: (current) => {
         const next = { ...current };
         const remaining = (current.priority ?? []).filter((value) => value !== priority);
@@ -157,7 +158,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   if (filters.assigneeAgentId !== undefined || filters.assigneeUserId) {
     chips.push({
       id: "assignee",
-      label: `Assignee: ${assigneeChipLabel(filters, lookups)}`,
+      label: tUI("Assignee: {{value0}}", { value0: (assigneeChipLabel(filters, lookups)) }),
       remove: (current) => {
         const next = { ...current };
         delete next.assigneeAgentId;
@@ -169,7 +170,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   if (filters.projectId) {
     chips.push({
       id: "project",
-      label: `Project: ${lookups.projectName(filters.projectId) ?? "Project"}`,
+      label: tUI("Project: {{value0}}", { value0: (lookups.projectName(filters.projectId) ?? "Project") }),
       remove: (current) => {
         const next = { ...current };
         delete next.projectId;
@@ -180,7 +181,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   if (filters.labelId) {
     chips.push({
       id: "label",
-      label: `Label: ${lookups.labelName(filters.labelId) ?? "Label"}`,
+      label: tUI("Label: {{value0}}", { value0: (lookups.labelName(filters.labelId) ?? "Label") }),
       remove: (current) => {
         const next = { ...current };
         delete next.labelId;
@@ -191,7 +192,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   if (filters.updatedWithin) {
     chips.push({
       id: "updated",
-      label: `Updated: ${updatedWithinLabel(filters.updatedWithin)}`,
+      label: tUI("Updated: {{value0}}", { value0: (updatedWithinLabel(filters.updatedWithin)) }),
       remove: (current) => {
         const next = { ...current };
         delete next.updatedWithin;

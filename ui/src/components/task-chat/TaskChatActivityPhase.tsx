@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { TaskChatExpansionState, useTaskChatExpansion } from "./expansion-state";
 import { useContext, useEffect, type ReactNode } from "react";
 import { Brain, ChevronRight, CircleEllipsis } from "lucide-react";
@@ -94,7 +95,7 @@ export function TaskChatActivityPhase({
         <button
           type="button"
           aria-expanded={open}
-          aria-label={`${open ? "Collapse" : "Expand"} activity: ${item.summary}`}
+          aria-label={tUI("{{value0}} activity: {{value1}}", { value0: (open ? "Collapse" : "Expand"), value1: (item.summary) })}
           onClick={() => setOpen((value) => !value)}
           className={cn(
             runnerAppearance

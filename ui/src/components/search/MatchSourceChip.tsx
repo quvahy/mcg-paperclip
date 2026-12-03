@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { cn } from "@/lib/utils";
 
 export type MatchSourceChipKind = "title" | "identifier" | "comment" | "document";
@@ -14,10 +15,10 @@ const chipStyles: Record<MatchSourceChipKind, string> = {
 };
 
 const chipLabels: Record<MatchSourceChipKind, string> = {
-  title: "Title",
-  identifier: "Identifier",
-  comment: "Comment",
-  document: "Doc",
+  title: tUI("Title"),
+  identifier: tUI("Identifier"),
+  comment: tUI("Comment"),
+  document: tUI("Doc"),
 };
 
 export interface MatchSourceChipProps {

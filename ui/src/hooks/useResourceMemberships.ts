@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   ResourceMembershipResourceType,
@@ -177,7 +178,7 @@ export function useResourceMembershipMutation(companyId: string | null | undefin
         ? variables.starred ? "star" : "unstar"
         : variables.state === "left" ? "leave" : "join";
       pushToast({
-        title: `Couldn't ${verb} ${variables.resourceName}.`,
+        title: tUI("Couldn't {{value0}} {{value1}}.", { value0: (verb), value1: (variables.resourceName) }),
         body: error instanceof Error ? error.message : "Try again.",
         tone: "error",
       });

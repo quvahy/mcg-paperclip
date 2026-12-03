@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Globe, Lock, Users } from "lucide-react";
@@ -89,7 +90,7 @@ export function IssuePrivacyActions({
       });
     },
     onError: (error) => {
-      pushToast({ title: "Couldn't change visibility", body: (error as Error).message, tone: "error" });
+      pushToast({ title: tUI("Couldn't change visibility"), body: (error as Error).message, tone: "error" });
     },
   });
 
@@ -119,8 +120,7 @@ export function IssuePrivacyActions({
                 setShareOpen(true);
               }}
             >
-              <Users className="h-4 w-4" aria-hidden="true" /> Share…
-            </button>,
+              <Users className="h-4 w-4" aria-hidden="true" />{tUI(" Share…")}</button>,
           )}
           {withTooltip(
             <button
@@ -132,14 +132,13 @@ export function IssuePrivacyActions({
                 setMakePublicOpen(true);
               }}
             >
-              <Globe className="h-4 w-4" aria-hidden="true" /> Make public
-            </button>,
+              <Globe className="h-4 w-4" aria-hidden="true" />{tUI(" Make public")}</button>,
             publicBlockedReason,
           )}
           {canManage && constraintsQuery.isError ? (
             <button type="button" className={MENU_ITEM_CLASS} onClick={() => {
               void constraintsQuery.refetch();
-            }}>Retry access check</button>
+            }}>{tUI("Retry access check")}</button>
           ) : null}
         </>
       ) : (
@@ -153,8 +152,7 @@ export function IssuePrivacyActions({
               visibilityMutation.mutate("private");
             }}
           >
-            <Lock className="h-4 w-4" aria-hidden="true" /> Make private
-          </button>,
+            <Lock className="h-4 w-4" aria-hidden="true" />{tUI(" Make private")}</button>,
         )
       ))}
 
@@ -170,17 +168,15 @@ export function IssuePrivacyActions({
       <AlertDialog open={makePublicOpen} onOpenChange={setMakePublicOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Make this task public?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Everyone in the company will be able to read this task, its comments, documents, and
-              run history. Existing private subtasks keep their privacy.{" "}
+            <AlertDialogTitle>{tUI("Make this task public?")}</AlertDialogTitle>
+            <AlertDialogDescription>{tUI("Everyone in the company will be able to read this task, its comments, documents, and run history. Existing private subtasks keep their privacy.")}{" "}
               {constraintsQuery.data?.leavesPersonalProject
-                ? "This task will also leave its personal project. " : null}
-              <span className="font-semibold text-foreground">Content already seen by others cannot be taken back.</span>
+                ? tUI("This task will also leave its personal project. ") : null}
+              <span className="font-semibold text-foreground">{tUI("Content already seen by others cannot be taken back.")}</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep private</AlertDialogCancel>
+            <AlertDialogCancel>{tUI("Keep private")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={(event) => {
@@ -189,7 +185,7 @@ export function IssuePrivacyActions({
               }}
               disabled={visibilityMutation.isPending || Boolean(publicBlockedReason)}
             >
-              {visibilityMutation.isPending ? "Making public…" : "Make public"}
+              {visibilityMutation.isPending ? tUI("Making public…") : tUI("Make public")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

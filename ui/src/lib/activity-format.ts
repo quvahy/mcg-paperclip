@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { Agent } from "@paperclipai/shared";
 import type { CompanyUserProfile } from "./company-members";
 import { formatReviewPolicyValue } from "./review-policy";
@@ -143,69 +144,69 @@ const ACTIVITY_ROW_VERBS: Record<string, string> = {
 };
 
 const ISSUE_ACTIVITY_LABELS: Record<string, string> = {
-  "issue.created": "created the issue",
-  "issue.updated": "updated the issue",
-  "issue.checked_out": "checked out the issue",
-  "issue.released": "released the issue",
-  "issue.comment_added": "added a comment",
-  "issue.comment_cancelled": "cancelled a queued comment",
-  "issue.queued_comment_edited": "edited a queued comment",
-  "issue.queued_comments_reordered": "reordered queued comments",
-  "issue.queued_comment_discarded": "discarded a queued comment",
-  "issue.comment_deleted": "deleted a comment",
-  "issue.feedback_vote_saved": "saved feedback on an AI output",
-  "issue.attachment_added": "added an attachment",
-  "issue.attachment_removed": "removed an attachment",
-  "issue.document_created": "created a document",
-  "issue.document_updated": "updated a document",
-  "issue.document_locked": "locked a document",
-  "issue.document_unlocked": "unlocked a document",
-  "issue.document_deleted": "deleted a document",
-  "issue.monitor_scheduled": "scheduled a monitor",
-  "issue.monitor_triggered": "triggered a monitor",
-  "issue.monitor_cleared": "cleared a monitor",
-  "issue.monitor_skipped": "skipped a monitor",
-  "issue.monitor_exhausted": "exhausted a monitor",
-  "issue.monitor_recovery_wake_queued": "queued a monitor recovery wake",
-  "issue.monitor_recovery_issue_created": "created a monitor recovery issue",
-  "issue.monitor_escalated_to_board": "escalated a monitor to the board",
-  "issue.deleted": "deleted the issue",
-  "issue.successful_run_handoff_required": "Run finished without a clear next step",
-  "issue.successful_run_handoff_resolved": "Next step chosen",
-  "issue.successful_run_handoff_escalated": "Run finished without a next step - recovery escalated",
-  "issue.cross_issue_influence_cap_rejected": "hit the per-run cross-task write cap",
-  "issue.cross_issue_influence_observed": "made a cross-task write",
-  "issue.attribution_spoof_rejected": "tried to choose its own responsible user",
-  "issue.recovery_action_opened": "Opened a source-scoped recovery action",
-  "issue.workspace_recovered": "Saved work recovered.",
-  "issue.workspace_recovery_requested": "Requested workspace recovery",
-  "issue.recovery_action_resolved": "Resolved the recovery action",
-  "issue.recovery_action_escalated": "Escalated the recovery action",
-  "issue.accepted_plan_decomposition_updated": "updated the accepted-plan decomposition",
-  "agent.created": "created an agent",
-  "agent.updated": "updated the agent",
-  "agent.paused": "paused the agent",
-  "agent.resumed": "resumed the agent",
-  "agent.error_cleared": "cleared the agent error",
-  "agent.terminated": "terminated the agent",
-  "heartbeat.invoked": "invoked a heartbeat",
-  "heartbeat.cancelled": "cancelled a heartbeat",
-  "heartbeat.output_stale_source_resolved": "System folded a stale run",
-  "heartbeat.output_stale_recovery_recursion_refused": "Refused recovery-on-recovery escalation",
-  "approval.created": "requested approval",
-  "approval.approved": "approved",
-  "approval.rejected": "rejected",
-  "issue.thread_interaction_created": "asked for a decision",
-  "issue.thread_interaction_accepted": "accepted the request",
-  "issue.thread_interaction_rejected": "rejected the request",
-  "issue.thread_interaction_answered": "answered the request",
-  "issue.thread_interaction_withdrawn": "withdrew the request",
-  "issue.thread_interaction_cancelled": "cancelled the request",
-  "issue.thread_interaction_skipped": "skipped the request",
-  "issue.thread_interaction_dismissed": "deferred the request",
-  "issue.thread_interaction_expired": "expired the request",
-  "issue.thread_interaction_item_verdicts_submitted": "submitted verdicts on the request",
-  "issue.stalled_review_decided": "recorded a review verdict",
+  "issue.created": tUI("created the issue"),
+  "issue.updated": tUI("updated the issue"),
+  "issue.checked_out": tUI("checked out the issue"),
+  "issue.released": tUI("released the issue"),
+  "issue.comment_added": tUI("added a comment"),
+  "issue.comment_cancelled": tUI("cancelled a queued comment"),
+  "issue.queued_comment_edited": tUI("edited a queued comment"),
+  "issue.queued_comments_reordered": tUI("reordered queued comments"),
+  "issue.queued_comment_discarded": tUI("discarded a queued comment"),
+  "issue.comment_deleted": tUI("deleted a comment"),
+  "issue.feedback_vote_saved": tUI("saved feedback on an AI output"),
+  "issue.attachment_added": tUI("added an attachment"),
+  "issue.attachment_removed": tUI("removed an attachment"),
+  "issue.document_created": tUI("created a document"),
+  "issue.document_updated": tUI("updated a document"),
+  "issue.document_locked": tUI("locked a document"),
+  "issue.document_unlocked": tUI("unlocked a document"),
+  "issue.document_deleted": tUI("deleted a document"),
+  "issue.monitor_scheduled": tUI("scheduled a monitor"),
+  "issue.monitor_triggered": tUI("triggered a monitor"),
+  "issue.monitor_cleared": tUI("cleared a monitor"),
+  "issue.monitor_skipped": tUI("skipped a monitor"),
+  "issue.monitor_exhausted": tUI("exhausted a monitor"),
+  "issue.monitor_recovery_wake_queued": tUI("queued a monitor recovery wake"),
+  "issue.monitor_recovery_issue_created": tUI("created a monitor recovery issue"),
+  "issue.monitor_escalated_to_board": tUI("escalated a monitor to the board"),
+  "issue.deleted": tUI("deleted the issue"),
+  "issue.successful_run_handoff_required": tUI("Run finished without a clear next step"),
+  "issue.successful_run_handoff_resolved": tUI("Next step chosen"),
+  "issue.successful_run_handoff_escalated": tUI("Run finished without a next step - recovery escalated"),
+  "issue.cross_issue_influence_cap_rejected": tUI("hit the per-run cross-task write cap"),
+  "issue.cross_issue_influence_observed": tUI("made a cross-task write"),
+  "issue.attribution_spoof_rejected": tUI("tried to choose its own responsible user"),
+  "issue.recovery_action_opened": tUI("Opened a source-scoped recovery action"),
+  "issue.workspace_recovered": tUI("Saved work recovered."),
+  "issue.workspace_recovery_requested": tUI("Requested workspace recovery"),
+  "issue.recovery_action_resolved": tUI("Resolved the recovery action"),
+  "issue.recovery_action_escalated": tUI("Escalated the recovery action"),
+  "issue.accepted_plan_decomposition_updated": tUI("updated the accepted-plan decomposition"),
+  "agent.created": tUI("created an agent"),
+  "agent.updated": tUI("updated the agent"),
+  "agent.paused": tUI("paused the agent"),
+  "agent.resumed": tUI("resumed the agent"),
+  "agent.error_cleared": tUI("cleared the agent error"),
+  "agent.terminated": tUI("terminated the agent"),
+  "heartbeat.invoked": tUI("invoked a heartbeat"),
+  "heartbeat.cancelled": tUI("cancelled a heartbeat"),
+  "heartbeat.output_stale_source_resolved": tUI("System folded a stale run"),
+  "heartbeat.output_stale_recovery_recursion_refused": tUI("Refused recovery-on-recovery escalation"),
+  "approval.created": tUI("requested approval"),
+  "approval.approved": tUI("approved"),
+  "approval.rejected": tUI("rejected"),
+  "issue.thread_interaction_created": tUI("asked for a decision"),
+  "issue.thread_interaction_accepted": tUI("accepted the request"),
+  "issue.thread_interaction_rejected": tUI("rejected the request"),
+  "issue.thread_interaction_answered": tUI("answered the request"),
+  "issue.thread_interaction_withdrawn": tUI("withdrew the request"),
+  "issue.thread_interaction_cancelled": tUI("cancelled the request"),
+  "issue.thread_interaction_skipped": tUI("skipped the request"),
+  "issue.thread_interaction_dismissed": tUI("deferred the request"),
+  "issue.thread_interaction_expired": tUI("expired the request"),
+  "issue.thread_interaction_item_verdicts_submitted": tUI("submitted verdicts on the request"),
+  "issue.stalled_review_decided": tUI("recorded a review verdict"),
 };
 
 /**
@@ -214,9 +215,9 @@ const ISSUE_ACTIVITY_LABELS: Record<string, string> = {
  * Mirrors `StalledReviewDecisionAction` in shared.
  */
 const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
-  approve: "approved the review",
-  request_changes: "requested changes on the review",
-  send_back: "sent the review back to work",
+  approve: tUI("approved the review"),
+  request_changes: tUI("requested changes on the review"),
+  send_back: tUI("sent the review back to work"),
 };
 
 /**
@@ -227,17 +228,17 @@ const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
  * is also the fallback for an event that carries no kind.
  */
 const INTERACTION_ACCEPTED_LABELS: Record<string, string> = {
-  request_confirmation: "approved the request",
-  request_checkbox_confirmation: "approved the request",
-  suggest_tasks: "accepted the task suggestions",
-  ask_user_questions: "accepted the answers",
+  request_confirmation: tUI("approved the request"),
+  request_checkbox_confirmation: tUI("approved the request"),
+  suggest_tasks: tUI("accepted the task suggestions"),
+  ask_user_questions: tUI("accepted the answers"),
 };
 
 const INTERACTION_REJECTED_LABELS: Record<string, string> = {
-  request_confirmation: "rejected the request",
-  request_checkbox_confirmation: "rejected the request",
-  suggest_tasks: "declined the task suggestions",
-  ask_user_questions: "declined the questions",
+  request_confirmation: tUI("rejected the request"),
+  request_checkbox_confirmation: tUI("rejected the request"),
+  suggest_tasks: tUI("declined the task suggestions"),
+  ask_user_questions: tUI("declined the questions"),
 };
 
 /**
@@ -288,11 +289,11 @@ function readIssueReferences(details: ActivityDetails, key: string): ActivityIss
 }
 
 function formatUserLabel(userId: string | null | undefined, options: ActivityFormatOptions = {}): string {
-  if (!userId || userId === "local-board") return "Board";
-  if (options.currentUserId && userId === options.currentUserId) return "You";
+  if (!userId || userId === "local-board") return tUI("Board");
+  if (options.currentUserId && userId === options.currentUserId) return tUI("You");
   const profile = options.userProfileMap?.get(userId);
   if (profile) return profile.label;
-  return `user ${userId.slice(0, 5)}`;
+  return tUI("user {{value0}}", { value0: (userId.slice(0, 5)) });
 }
 
 function formatParticipantLabel(participant: ActivityParticipant, options: ActivityFormatOptions): string {
@@ -307,7 +308,7 @@ function formatIssueReferenceLabel(reference: ActivityIssueReference): string {
   if (reference.identifier) return reference.identifier;
   if (reference.title) return reference.title;
   if (reference.id) return reference.id.slice(0, 8);
-  return "task";
+  return tUI("task");
 }
 
 function formatChangedEntityLabel(

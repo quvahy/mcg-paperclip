@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { useId, useState } from "react";
 import {
   Download,
@@ -59,19 +60,17 @@ export function SlackAvatarContent({
           src={avatarUrl}
           width={512}
           height={512}
-          alt={`${agentName}’s Cliptoon avatar`}
+          alt={tUI("{{value0}}’s Cliptoon avatar", { value0: (agentName) })}
           className="size-40 shrink-0 rounded-lg bg-muted object-contain"
         />
         <div className="space-y-3">
           <div className="space-y-1">
             <h2 id={`${id}-download`} className="text-sm font-semibold">
               {compact
-                ? "Download your agent’s avatar"
-                : "1. Download your agent’s avatar"}
+                ? tUI("Download your agent’s avatar")
+                : tUI("1. Download your agent’s avatar")}
             </h2>
-            <p className="text-xs text-muted-foreground">
-              PNG · 512 × 512 · Ready for Slack
-            </p>
+            <p className="text-xs text-muted-foreground">{tUI("PNG · 512 × 512 · Ready for Slack")}</p>
           </div>
           <Button variant="outline" asChild>
             <a
@@ -87,14 +86,10 @@ export function SlackAvatarContent({
                 <Loader2 className="size-4 animate-spin" />
               ) : (
                 <Download className="size-4" />
-              )}
-              Download avatar
-            </a>
+              )}{tUI("Download avatar")}</a>
           </Button>
           {downloadError && (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t download the avatar. Try downloading it again.
-            </p>
+            <p role="alert" className="text-sm text-destructive">{tUI("Couldn’t download the avatar. Try downloading it again.")}</p>
           )}
         </div>
       </section>
@@ -106,18 +101,13 @@ export function SlackAvatarContent({
               ? "cursor-pointer text-sm underline underline-offset-4"
               : "hidden"
           }
-        >
-          How to upload in Slack
-        </summary>
+        >{tUI("How to upload in Slack")}</summary>
         <section aria-labelledby={`${id}-upload`} className="space-y-4">
           <div className="space-y-1">
             <h2 id={`${id}-upload`} className="text-sm font-semibold">
-              {compact ? "Upload it in Slack" : "2. Upload it in Slack"}
+              {compact ? tUI("Upload it in Slack") : tUI("2. Upload it in Slack")}
             </h2>
-            <p className="text-sm text-muted-foreground">
-              You’ll upload the downloaded image directly in Slack’s app
-              settings.
-            </p>
+            <p className="text-sm text-muted-foreground">{tUI("You’ll upload the downloaded image directly in Slack’s app settings.")}</p>
           </div>
           <ol className="list-decimal space-y-3 pl-5 text-sm">
             <li>
@@ -126,25 +116,17 @@ export function SlackAvatarContent({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-4"
-              >
-                Open Slack app Settings{" "}
+              >{tUI("Open Slack app Settings")}{" "}
                 <ExternalLink className="inline size-3" />
-              </a>{" "}
-              and choose <strong>{appName}</strong>.
+              </a>{" "}{tUI("and choose ")}<strong>{appName}</strong>.
             </li>
-            <li>
-              Choose <strong>Basic Information</strong>, then scroll to{" "}
-              <strong>Display Information</strong>.
+            <li>{tUI("Choose ")}<strong>{tUI("Basic Information")}</strong>{tUI(", then scroll to")}{" "}
+              <strong>{tUI("Display Information")}</strong>.
             </li>
-            <li>
-              Under <strong>App icon &amp; Preview</strong>, click the app icon
-              and upload{" "}
+            <li>{tUI("Under ")}<strong>{tUI("App icon & Preview")}</strong>{tUI(", click the app icon and upload")}{" "}
               <span className="break-all font-mono text-xs">{filename}</span>.
             </li>
-            <li>
-              Confirm the crop, then click <strong>Save Changes</strong> in
-              Slack.
-            </li>
+            <li>{tUI("Confirm the crop, then click ")}<strong>{tUI("Save Changes")}</strong>{tUI(" in Slack.")}</li>
           </ol>
         </section>
       </details>
@@ -155,12 +137,10 @@ export function SlackAvatarContent({
 
 export function SlackAvatarSettings(props: SlackAvatarProps) {
   return (
-    <section className="space-y-4" aria-label="Slack avatar">
+    <section className="space-y-4" aria-label={tUI("Slack avatar")}>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Agent avatar</h2>
-        <p className="text-sm text-muted-foreground">
-          Use {props.agentName}’s avatar so your team recognizes the agent
-        </p>
+        <h2 className="text-lg font-semibold">{tUI("Agent avatar")}</h2>
+        <p className="text-sm text-muted-foreground">{tUI("Use ")}{props.agentName}{tUI("’s avatar so your team recognizes the agent")}</p>
       </div>
       <SlackAvatarContent {...props} compact />
     </section>

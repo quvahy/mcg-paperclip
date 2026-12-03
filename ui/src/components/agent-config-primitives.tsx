@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   Tooltip,
@@ -21,7 +22,7 @@ import { AGENT_ROLE_LABELS } from "@paperclipai/shared";
 /* ---- Help text for (?) tooltips ---- */
 export const help: Record<string, string> = {
   name: "Display name for this agent.",
-  title: "Job title shown in the org chart.",
+  title: tUI("Job title shown in the org chart."),
   role: "Organizational role. Determines position and capabilities.",
   reportsTo: "The agent this one reports to in the org hierarchy.",
   capabilities: "Describes what this agent can do. Shown in the org chart and used for task routing.",
@@ -68,7 +69,7 @@ import { getAdapterLabels } from "../adapters/adapter-display-registry";
 
 export const adapterLabels = getAdapterLabels();
 
-export const roleLabels = AGENT_ROLE_LABELS as Record<string, string>;
+export const roleLabels = Object.fromEntries(Object.entries(AGENT_ROLE_LABELS).map(([role, label]) => [role, tUI(label, { context: "agentRole" })]));
 
 /* ---- Primitive components ---- */
 
@@ -389,56 +390,47 @@ export function ChoosePathButton() {
         type="button"
         className="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent/50 transition-colors shrink-0"
         onClick={() => setOpen(true)}
-      >
-        Choose
-      </button>
+      >{tUI("Choose")}</button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Specify path manually</DialogTitle>
-            <DialogDescription>
-              Browser security blocks apps from reading full local paths via a file picker.
-              Copy the absolute path and paste it into the input.
-            </DialogDescription>
+            <DialogTitle>{tUI("Specify path manually")}</DialogTitle>
+            <DialogDescription>{tUI("Browser security blocks apps from reading full local paths via a file picker. Copy the absolute path and paste it into the input.")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 text-sm">
             <section className="space-y-1.5">
-              <p className="font-medium">macOS (Finder)</p>
+              <p className="font-medium">{tUI("macOS (Finder)")}</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Find the folder in Finder.</li>
-                <li>Hold <kbd>Option</kbd> and right-click the folder.</li>
-                <li>Click "Copy &lt;folder name&gt; as Pathname".</li>
-                <li>Paste the result into the path input.</li>
+                <li>{tUI("Find the folder in Finder.")}</li>
+                <li>{tUI("Hold ")}<kbd>{tUI("Option")}</kbd>{tUI(" and right-click the folder.")}</li>
+                <li>{tUI("Click \"Copy <folder name> as Pathname\".")}</li>
+                <li>{tUI("Paste the result into the path input.")}</li>
               </ol>
               <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs">
                 /Users/yourname/Documents/project
               </p>
             </section>
             <section className="space-y-1.5">
-              <p className="font-medium">Windows (File Explorer)</p>
+              <p className="font-medium">{tUI("Windows (File Explorer)")}</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Find the folder in File Explorer.</li>
-                <li>Hold <kbd>Shift</kbd> and right-click the folder.</li>
-                <li>Click "Copy as path".</li>
-                <li>Paste the result into the path input.</li>
+                <li>{tUI("Find the folder in File Explorer.")}</li>
+                <li>{tUI("Hold ")}<kbd>{tUI("Shift")}</kbd>{tUI(" and right-click the folder.")}</li>
+                <li>{tUI("Click \"Copy as path\".")}</li>
+                <li>{tUI("Paste the result into the path input.")}</li>
               </ol>
-              <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs">
-                C:\Users\yourname\Documents\project
-              </p>
+              <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs">{tUI("C:\\Users\\yourname\\Documents\\project")}</p>
             </section>
             <section className="space-y-1.5">
-              <p className="font-medium">Terminal fallback (macOS/Linux)</p>
+              <p className="font-medium">{tUI("Terminal fallback (macOS/Linux)")}</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Run <code>cd /path/to/folder</code>.</li>
-                <li>Run <code>pwd</code>.</li>
-                <li>Copy the output and paste it into the path input.</li>
+                <li>{tUI("Run ")}<code>cd /path/to/folder</code>.</li>
+                <li>{tUI("Run ")}<code>pwd</code>.</li>
+                <li>{tUI("Copy the output and paste it into the path input.")}</li>
               </ol>
             </section>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              OK
-            </Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>{tUI("OK")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

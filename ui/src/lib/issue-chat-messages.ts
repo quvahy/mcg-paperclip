@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { ExecutionProjection } from "@paperclipai/shared";
 import type {
   ReasoningMessagePart,
@@ -784,18 +785,18 @@ export function formatDurationWords(ms: number | null) {
   if (ms === null || !Number.isFinite(ms) || ms <= 0) return null;
   const totalSeconds = Math.max(1, Math.round(ms / 1000));
   if (totalSeconds < 60) {
-    return `${totalSeconds} second${totalSeconds === 1 ? "" : "s"}`;
+    return tUI("{{value0}} second{{value1}}", { value0: (totalSeconds), value1: (totalSeconds === 1 ? "" : "s") });
   }
   const totalMinutes = Math.round(totalSeconds / 60);
   if (totalMinutes < 60) {
-    return `${totalMinutes} minute${totalMinutes === 1 ? "" : "s"}`;
+    return tUI("{{value0}} minute{{value1}}", { value0: (totalMinutes), value1: (totalMinutes === 1 ? "" : "s") });
   }
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   if (minutes === 0) {
-    return `${hours} hour${hours === 1 ? "" : "s"}`;
+    return tUI("{{value0}} hour{{value1}}", { value0: (hours), value1: (hours === 1 ? "" : "s") });
   }
-  return `${hours} hour${hours === 1 ? "" : "s"} ${minutes} minute${minutes === 1 ? "" : "s"}`;
+  return tUI("{{value0}} hour{{value1}} {{value2}} minute{{value3}}", { value0: (hours), value1: (hours === 1 ? "" : "s"), value2: (minutes), value3: (minutes === 1 ? "" : "s") });
 }
 
 function runDurationLabel(run: {
@@ -828,9 +829,9 @@ function runDurationLabel(run: {
       }
       return durationText ? `Cancelled after ${durationText}` : "Run cancelled";
     case "queued":
-      return "Queued";
+      return tUI("Queued");
     case "running":
-      return "Working...";
+      return tUI("Working...");
     default:
       return formatStatusLabel(run.status);
   }

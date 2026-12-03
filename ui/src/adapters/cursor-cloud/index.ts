@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import type { UIAdapterModule } from "../types";
 import { SchemaConfigFields } from "../schema-config-fields";
 import {
@@ -7,7 +8,7 @@ import {
 
 export const cursorCloudUIAdapter: UIAdapterModule = {
   type: "cursor_cloud",
-  label: "Cursor Cloud",
+  label: tUI("Cursor Cloud"),
   parseStdoutLine: parseCursorCloudStdoutLine,
   ConfigFields: SchemaConfigFields,
   buildAdapterConfig: buildCursorCloudConfig,

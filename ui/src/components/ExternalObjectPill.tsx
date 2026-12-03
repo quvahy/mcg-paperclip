@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { ReactNode } from "react";
 import type {
   ExternalObjectLivenessState,
@@ -39,8 +40,8 @@ function githubObjectLabel(url: string | null | undefined): string | null {
     if (parsed.hostname !== "github.com") return null;
     const [, owner, repo, kind, number] = parsed.pathname.split("/");
     if (!owner || !repo || !number) return null;
-    if (kind === "pull") return `PR ${number}`;
-    if (kind === "issues") return `Issue ${number}`;
+    if (kind === "pull") return tUI("PR {{value0}}", { value0: (number) });
+    if (kind === "issues") return tUI("Issue {{value0}}", { value0: (number) });
     return null;
   } catch {
     return null;

@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "../lib/utils";
 
@@ -173,7 +174,7 @@ export function CompanyPatternIcon({
       {logo ? (
         <img
           src={logo}
-          alt={`${companyName} logo`}
+          alt={tUI("{{value0}} logo", { value0: (companyName) })}
           onError={() => setImageError(true)}
           className={cn(
             "absolute inset-0 h-full w-full",

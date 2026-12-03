@@ -1,3 +1,4 @@
+import { tUI, uiLocale } from "../../i18n/ui-text";
 import { useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import {
@@ -139,17 +140,17 @@ function Diff({ additions, deletions, filesChanged }: DiffProps) {
     <div className="flex flex-wrap gap-2 font-mono text-xs">
       {additions != null && (
         <span className="text-(--status-task-icon-done)">
-          +{additions.toLocaleString("en-US")}
+          +{additions.toLocaleString(uiLocale())}
         </span>
       )}
       {deletions != null && (
         <span className="text-(--status-task-icon-blocked)">
-          −{deletions.toLocaleString("en-US")}
+          −{deletions.toLocaleString(uiLocale())}
         </span>
       )}
       {filesChanged != null && (
         <span className="text-muted-foreground">
-          {filesChanged} {filesChanged === 1 ? "file" : "files"}
+          {filesChanged} {filesChanged === 1 ? tUI("file") : tUI("files")}
         </span>
       )}
     </div>
@@ -169,17 +170,17 @@ export interface PullRequestCardProps extends ArtifactIdentity, DiffProps {
 }
 
 const checksLabel = {
-  passed: "Checks passed",
-  pending: "Checks pending",
-  failed: "Checks failed",
-  unknown: "Checks not available",
+  passed: tUI("Checks passed"),
+  pending: tUI("Checks pending"),
+  failed: tUI("Checks failed"),
+  unknown: tUI("Checks not available"),
 };
 const stateLabel = {
-  open: "Open",
-  draft: "Draft",
-  merged: "Merged",
-  closed: "Closed",
-  unknown: "State unknown",
+  open: tUI("Open"),
+  draft: tUI("Draft"),
+  merged: tUI("Merged"),
+  closed: tUI("Closed"),
+  unknown: tUI("State unknown"),
 };
 
 export function PullRequestCard(props: PullRequestCardProps) {
@@ -211,7 +212,7 @@ export function PullRequestCard(props: PullRequestCardProps) {
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            <GitPullRequest className="size-4" /> Pull request{" "}
+            <GitPullRequest className="size-4" />{tUI(" Pull request")}{" "}
             {number != null && <span className="font-mono">#{number}</span>}
           </span>
           <Badge
@@ -255,14 +256,13 @@ export function PullRequestCard(props: PullRequestCardProps) {
           <p className="text-xs leading-relaxed">{reviewSummary}</p>
         )}
         {evidenceSource && (
-          <p className="text-xs text-muted-foreground">
-            Source: {evidenceSource}
+          <p className="text-xs text-muted-foreground">{tUI("Source: ")}{evidenceSource}
           </p>
         )}
       </div>
       <Footer
         {...props}
-        action={<SourceLink url={url}>Open pull request</SourceLink>}
+        action={<SourceLink url={url}>{tUI("Open pull request")}</SourceLink>}
       />
     </Card>
   );
@@ -279,7 +279,7 @@ export function CommitCard(props: CommitCardProps) {
     <Card>
       <div className="flex flex-col gap-4 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <GitCommitHorizontal className="size-4" /> Commit{" "}
+          <GitCommitHorizontal className="size-4" />{tUI(" Commit")}{" "}
           <code title={props.sha}>{props.sha.slice(0, 8)}</code>
         </span>
         <Identity {...props} />
@@ -296,7 +296,7 @@ export function CommitCard(props: CommitCardProps) {
       </div>
       <Footer
         {...props}
-        action={<SourceLink url={props.url}>View commit</SourceLink>}
+        action={<SourceLink url={props.url}>{tUI("View commit")}</SourceLink>}
       />
     </Card>
   );
@@ -343,7 +343,7 @@ function Markdown({ body }: { body: string }) {
                 rel="noreferrer"
                 className="underline underline-offset-4"
               >
-                {alt || "Open image"}
+                {alt || tUI("Open image")}
               </a>
             ) : (
               <span>{alt}</span>
@@ -388,8 +388,7 @@ export function DocumentCard(props: DocumentCardProps) {
       )}
       <div className="flex flex-col gap-3 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <FileText className="size-4" /> Markdown
-          {props.revision != null && ` · revision ${props.revision}`}
+          <FileText className="size-4" />{tUI(" Markdown")}{props.revision != null && tUI(" · revision {{value0}}", { value0: (props.revision) })}
         </span>
         <Identity {...props} />
         <span className="break-all font-mono text-xs text-muted-foreground">
@@ -408,7 +407,7 @@ export function DocumentCard(props: DocumentCardProps) {
                 aria-expanded={props.expanded}
                 onClick={props.onOpen}
               >
-                {props.expanded ? "Close document" : "Read document"}
+                {props.expanded ? tUI("Close document") : tUI("Read document")}
               </Button>
             ) : (
               <Viewer
@@ -463,7 +462,7 @@ function DataTable({ columns, rows }: Pick<DataCardProps, "columns" | "rows">) {
         </tbody>
       </table>
       {rows.length === 0 && (
-        <p className="p-4 text-xs text-muted-foreground">No rows</p>
+        <p className="p-4 text-xs text-muted-foreground">{tUI("No rows")}</p>
       )}
     </div>
   );
@@ -481,10 +480,10 @@ export function DataCard(props: DataCardProps) {
       </div>
       <div className="flex flex-col gap-3 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Table2 className="size-4" /> CSV · {props.truncated ? "First " : ""}
-          {props.rows.length} {props.rows.length === 1 ? "row" : "rows"} ·{" "}
+          <Table2 className="size-4" />{tUI(" CSV · ")}{props.truncated ? tUI("First ") : ""}
+          {props.rows.length} {props.rows.length === 1 ? tUI("row") : tUI("rows")} ·{" "}
           {props.columns.length}{" "}
-          {props.columns.length === 1 ? "column" : "columns"}
+          {props.columns.length === 1 ? tUI("column") : tUI("columns")}
         </span>
         <Identity {...props} />
         <span className="break-all font-mono text-xs text-muted-foreground">
@@ -509,9 +508,7 @@ export function DataCard(props: DataCardProps) {
                     props.downloadUrl ||
                     `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`
                   }
-                >
-                  Download CSV
-                </a>
+                >{tUI("Download CSV")}</a>
               </Button>
             </Viewer>
           </div>
@@ -534,7 +531,7 @@ function ImageContent({ src, alt }: { src: string; alt: string }) {
   ) : (
     <div className="flex aspect-video flex-col items-center justify-center gap-3 text-muted-foreground">
       <ImageIcon className="size-8" />
-      <span className="text-xs">No preview available</span>
+      <span className="text-xs">{tUI("No preview available")}</span>
     </div>
   );
 }
@@ -555,8 +552,7 @@ export function ImageCard(props: ImageCardProps) {
       </div>
       <div className="flex flex-col gap-3 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <ImageIcon className="size-4" /> Image
-          {props.width && props.height
+          <ImageIcon className="size-4" />{tUI(" Image")}{props.width && props.height
             ? ` · ${props.width} × ${props.height}`
             : ""}
         </span>
@@ -572,11 +568,9 @@ export function ImageCard(props: ImageCardProps) {
             <Button
               size="sm"
               variant="outline"
-              aria-label={`View image: ${props.title}`}
+              aria-label={tUI("View image: {{value0}}", { value0: (props.title) })}
               onClick={props.onOpen}
-            >
-              View image
-            </Button>
+            >{tUI("View image")}</Button>
           ) : (
             <Viewer
               title={props.title}
@@ -613,8 +607,7 @@ export function VideoCard(props: VideoCardProps) {
       />
       <div className="flex flex-col gap-3 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Film className="size-4" /> Video
-          {props.duration && ` · ${props.duration}`}
+          <Film className="size-4" />{tUI(" Video")}{props.duration && ` · ${props.duration}`}
         </span>
         <Identity {...props} />
         <span className="break-all font-mono text-xs text-muted-foreground">
@@ -628,13 +621,11 @@ export function VideoCard(props: VideoCardProps) {
             <Button
               size="sm"
               variant="outline"
-              aria-label={`Open video: ${props.title}`}
+              aria-label={tUI("Open video: {{value0}}", { value0: (props.title) })}
               onClick={props.onOpen}
-            >
-              Open video
-            </Button>
+            >{tUI("Open video")}</Button>
           ) : (
-            <SourceLink url={props.videoUrl}>Open video</SourceLink>
+            <SourceLink url={props.videoUrl}>{tUI("Open video")}</SourceLink>
           )
         }
       />
@@ -657,8 +648,7 @@ export function LinkPreviewCard(props: LinkPreviewCardProps) {
       )}
       <div className="flex flex-col gap-4 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Globe className="size-4" /> Link preview
-        </span>
+          <Globe className="size-4" />{tUI(" Link preview")}</span>
         <Identity {...props} />
         <span className="break-all font-mono text-xs text-muted-foreground">
           {props.url}
@@ -666,7 +656,7 @@ export function LinkPreviewCard(props: LinkPreviewCardProps) {
       </div>
       <Footer
         {...props}
-        action={<SourceLink url={props.url}>Open link</SourceLink>}
+        action={<SourceLink url={props.url}>{tUI("Open link")}</SourceLink>}
       />
     </Card>
   );
@@ -686,8 +676,7 @@ export function FileCard(props: FileCardProps) {
     <Card>
       <div className="flex flex-col gap-4 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <File className="size-4" /> File
-          {props.fileSize && ` · ${props.fileSize}`}
+          <File className="size-4" />{tUI(" File")}{props.fileSize && ` · ${props.fileSize}`}
         </span>
         <Identity {...props} />
         <div className="flex flex-col gap-1">
@@ -716,18 +705,14 @@ export function FileCard(props: FileCardProps) {
           <div className="flex flex-wrap items-center gap-2">
             {props.actions}
             {props.openUrl && (
-              <SourceLink url={props.openUrl}>Open file</SourceLink>
+              <SourceLink url={props.openUrl}>{tUI("Open file")}</SourceLink>
             )}
             {props.downloadUrl ? (
               <Button asChild size="sm" variant="outline">
-                <a href={props.downloadUrl} download={props.filename}>
-                  Download file
-                </a>
+                <a href={props.downloadUrl} download={props.filename}>{tUI("Download file")}</a>
               </Button>
             ) : (
-              <Button size="sm" variant="outline" disabled>
-                Download unavailable
-              </Button>
+              <Button size="sm" variant="outline" disabled>{tUI("Download unavailable")}</Button>
             )}
           </div>
         }

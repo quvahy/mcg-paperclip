@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import type { ActivityEvent } from "@paperclipai/shared";
@@ -40,14 +41,14 @@ function formatDetailValue(value: unknown): string {
 }
 
 const actionLabels: Record<string, string> = {
-  "routine.webhook_test_received": "Connection test passed",
-  "routine.webhook_test_rejected": "Connection test rejected",
-  "routine.webhook_received": "Webhook event received",
-  "routine.webhook_rejected": "Webhook authentication failed",
-  "routine.created": "Routine created", "routine.updated": "Routine updated",
-  "routine.trigger_created": "Trigger added", "routine.trigger_updated": "Trigger updated",
-  "routine.trigger_deleted": "Trigger removed", "routine.trigger_removed": "Trigger removed", "routine.trigger_restored": "Trigger restored", "routine.trigger_setup_finished": "Webhook setup finished", "routine.trigger_secret_rotated": "Webhook key replaced",
-  "routine.run_triggered": "Routine started", "routine.run_created": "Run created",
+  "routine.webhook_test_received": tUI("Connection test passed"),
+  "routine.webhook_test_rejected": tUI("Connection test rejected"),
+  "routine.webhook_received": tUI("Webhook event received"),
+  "routine.webhook_rejected": tUI("Webhook authentication failed"),
+  "routine.created": tUI("Routine created"), "routine.updated": tUI("Routine updated"),
+  "routine.trigger_created": tUI("Trigger added"), "routine.trigger_updated": tUI("Trigger updated"),
+  "routine.trigger_deleted": tUI("Trigger removed"), "routine.trigger_removed": tUI("Trigger removed"), "routine.trigger_restored": tUI("Trigger restored"), "routine.trigger_setup_finished": tUI("Webhook setup finished"), "routine.trigger_secret_rotated": tUI("Webhook key replaced"),
+  "routine.run_triggered": tUI("Routine started"), "routine.run_created": tUI("Run created"),
 };
 function actionLabel(action: string) {
   return actionLabels[action] ?? action.replace(/^routine[._]/, "").replaceAll("_", " ").replaceAll(".", " ").replace(/^./, (char) => char.toUpperCase());

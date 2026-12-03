@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlarmClock, CalendarClock, ChevronDown, Loader2, Plus, UserPlus, X } from "lucide-react";
@@ -27,15 +28,15 @@ const DAY_MS = 24 * HOUR_MS;
 
 /** Snooze presets shared with the row menu, resolved at click time. */
 const SNOOZE_PRESETS: ReadonlyArray<{ label: string; resolve: () => string }> = [
-  { label: "1 hour", resolve: () => new Date(Date.now() + HOUR_MS).toISOString() },
-  { label: "4 hours", resolve: () => new Date(Date.now() + 4 * HOUR_MS).toISOString() },
-  { label: "Tomorrow", resolve: () => {
+  { label: tUI("1 hour"), resolve: () => new Date(Date.now() + HOUR_MS).toISOString() },
+  { label: tUI("4 hours"), resolve: () => new Date(Date.now() + 4 * HOUR_MS).toISOString() },
+  { label: tUI("Tomorrow"), resolve: () => {
     const d = new Date();
     d.setDate(d.getDate() + 1);
     d.setHours(9, 0, 0, 0);
     return d.toISOString();
   } },
-  { label: "Next week", resolve: () => new Date(Date.now() + 7 * DAY_MS).toISOString() },
+  { label: tUI("Next week"), resolve: () => new Date(Date.now() + 7 * DAY_MS).toISOString() },
 ];
 
 /** Slugify a queue title into a URL-safe kebab key the API will accept. */
@@ -52,13 +53,13 @@ function toQueueKey(title: string): string {
 function expiryLabel(expiresAt: string): { text: string; overdue: boolean } {
   const diff = new Date(expiresAt).getTime() - Date.now();
   if (!Number.isFinite(diff)) return { text: "", overdue: false };
-  if (diff <= 0) return { text: "Expired", overdue: true };
+  if (diff <= 0) return { text: tUI("Expired"), overdue: true };
   const mins = Math.round(diff / 60000);
-  if (mins < 60) return { text: `Expires in ${mins}m`, overdue: false };
+  if (mins < 60) return { text: tUI("Expires in {{value0}}m", { value0: (mins) }), overdue: false };
   const hrs = Math.round(mins / 60);
-  if (hrs < 24) return { text: `Expires in ${hrs}h`, overdue: false };
+  if (hrs < 24) return { text: tUI("Expires in {{value0}}h", { value0: (hrs) }), overdue: false };
   const days = Math.round(hrs / 24);
-  return { text: `Expires in ${days}d`, overdue: false };
+  return { text: tUI("Expires in {{value0}}d", { value0: (days) }), overdue: false };
 }
 
 interface DecisionTriageStripProps {
@@ -94,7 +95,7 @@ export function DecisionTriageStrip({ item, companyId, agents }: DecisionTriageS
 
   const onError = (verb: string) => (error: unknown) =>
     pushToast({
-      title: `Could not ${verb}`,
+      title: tUI("Could not {{value0}}", { value0: (verb) }),
       body: error instanceof Error ? error.message : "Please try again.",
       tone: "error",
     });
@@ -132,7 +133,7 @@ export function DecisionTriageStrip({ item, companyId, agents }: DecisionTriageS
     },
     onSuccess: (_result, agent) => {
       invalidate();
-      pushToast({ title: `Asked ${agent.name} for a recommendation`, tone: "success" });
+      pushToast({ title: tUI("Asked {{value0}} for a recommendation", { value0: (agent.name) }), tone: "success" });
     },
     onError: onError("ask that agent for a recommendation"),
   });
@@ -163,8 +164,8 @@ export function DecisionTriageStrip({ item, companyId, agents }: DecisionTriageS
 
       {/* When to decide — the importance signal that drives desk ordering. */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-muted-foreground">When to decide</span>
-        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="When to decide">
+        <span className="text-xs font-medium text-muted-foreground">{tUI("When to decide")}</span>
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label={tUI("When to decide")}>
           {DECIDE_BY_OPTIONS.map(([value, label]) => (
             <SegmentButton
               key={value}
@@ -179,7 +180,7 @@ export function DecisionTriageStrip({ item, companyId, agents }: DecisionTriageS
             <PopoverTrigger asChild>
               <SegmentButton active={isDatePreset} disabled={pending}>
                 <CalendarClock className="h-3.5 w-3.5" />
-                {isDatePreset ? decideByLabel(decideBy) : "Pick date"}
+                {isDatePreset ? decideByLabel(decideBy) : tUI("Pick date")}
               </SegmentButton>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-auto p-2">
@@ -201,7 +202,7 @@ export function DecisionTriageStrip({ item, companyId, agents }: DecisionTriageS
 
       {/* Queues — current membership as removable chips + add/create. */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-muted-foreground">Queues</span>
+        <span className="text-xs font-medium text-muted-foreground">{tUI("Queues")}</span>
         {item.queues.map((queue) => (
           <span
             key={queue.key}
@@ -211,7 +212,7 @@ export function DecisionTriageStrip({ item, companyId, agents }: DecisionTriageS
             <button
               type="button"
               className="text-muted-foreground hover:text-destructive disabled:opacity-50"
-              aria-label={`Remove from ${queue.title}`}
+              aria-label={tUI("Remove from {{value0}}", { value0: (queue.title) })}
               disabled={pending}
               onClick={() => removeFromQueue.mutate(queue.key)}
             >
@@ -231,24 +232,19 @@ export function DecisionTriageStrip({ item, companyId, agents }: DecisionTriageS
       <div className="flex flex-wrap items-center gap-2">
         {item.snoozedUntil ? (
           <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <AlarmClock className="h-3.5 w-3.5" />
-            Snoozed until {new Date(item.snoozedUntil).toLocaleString()}
+            <AlarmClock className="h-3.5 w-3.5" />{tUI("Snoozed until ")}{new Date(item.snoozedUntil).toLocaleString()}
             <button
               type="button"
               className="text-muted-foreground hover:text-foreground"
               disabled={pending}
               onClick={() => setSnooze.mutate(null)}
-            >
-              Clear
-            </button>
+            >{tUI("Clear")}</button>
           </span>
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="outline" size="xs" className="h-7 gap-1" disabled={pending}>
-                <AlarmClock className="h-3.5 w-3.5" />
-                Snooze
-                <ChevronDown className="h-3 w-3" />
+                <AlarmClock className="h-3.5 w-3.5" />{tUI("Snooze")}<ChevronDown className="h-3 w-3" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
@@ -335,7 +331,7 @@ function QueuePicker({
     },
     onError: (error) =>
       pushToast({
-        title: "Could not create queue",
+        title: tUI("Could not create queue"),
         body: error instanceof Error ? error.message : "Please try again.",
         tone: "error",
       }),
@@ -347,9 +343,7 @@ function QueuePicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" size="xs" className="h-7 gap-1" disabled={disabled}>
-          <Plus className="h-3.5 w-3.5" />
-          Queue
-        </Button>
+          <Plus className="h-3.5 w-3.5" />{tUI("Queue")}</Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-56 p-1">
         {creating ? (
@@ -362,23 +356,19 @@ function QueuePicker({
                 if (event.key === "Enter" && title.trim()) create.mutate(title);
                 if (event.key === "Escape") setCreating(false);
               }}
-              placeholder="New queue name…"
+              placeholder={tUI("New queue name…")}
               className="w-full rounded-sm border border-border bg-background px-2 py-1 text-xs"
             />
             <div className="flex justify-end gap-1">
-              <Button type="button" variant="ghost" size="xs" onClick={() => setCreating(false)}>
-                Cancel
-              </Button>
+              <Button type="button" variant="ghost" size="xs" onClick={() => setCreating(false)}>{tUI("Cancel")}</Button>
               <Button type="button" size="xs" disabled={!title.trim() || create.isPending} onClick={() => create.mutate(title)}>
-                {create.isPending && <Loader2 className="h-3 w-3 animate-spin" />}
-                Create
-              </Button>
+                {create.isPending && <Loader2 className="h-3 w-3 animate-spin" />}{tUI("Create")}</Button>
             </div>
           </div>
         ) : (
           <div className="max-h-64 space-y-0.5 overflow-y-auto">
             {available.length === 0 && (
-              <p className="px-2 py-1.5 text-xs text-muted-foreground">No other queues yet.</p>
+              <p className="px-2 py-1.5 text-xs text-muted-foreground">{tUI("No other queues yet.")}</p>
             )}
             {available.map((queue) => (
               <button
@@ -404,9 +394,7 @@ function QueuePicker({
               className="flex w-full items-center gap-1.5 rounded-sm px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-accent/50 hover:text-foreground"
               onClick={() => setCreating(true)}
             >
-              <Plus className="h-3.5 w-3.5" />
-              New queue…
-            </button>
+              <Plus className="h-3.5 w-3.5" />{tUI("New queue…")}</button>
           </div>
         )}
       </PopoverContent>
@@ -447,9 +435,7 @@ function AskAgentPicker({
           disabled={disabled || active.length === 0}
           title={disabledReason}
         >
-          <UserPlus className="h-3.5 w-3.5" />
-          Ask agent for recommendation
-          <ChevronDown className="h-3 w-3" />
+          <UserPlus className="h-3.5 w-3.5" />{tUI("Ask agent for recommendation")}<ChevronDown className="h-3 w-3" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">

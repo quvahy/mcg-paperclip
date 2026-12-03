@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import type {
   ConnectionGrantKind,
   ConnectionAudienceMember,
@@ -73,15 +74,15 @@ export function connectionNameForCredentialPolicy(
 export function grantStatusLabel(status: ConnectionGrantStatus | null): string {
   switch (status) {
     case "active":
-      return "Connected";
+      return tUI("Connected");
     case "needs_reauthorization":
-      return "Needs attention";
+      return tUI("Needs attention");
     case "expired":
-      return "Expired";
+      return tUI("Expired");
     case "revoked":
-      return "Revoked";
+      return tUI("Revoked");
     default:
-      return "Not connected";
+      return tUI("Not connected");
   }
 }
 
@@ -114,7 +115,7 @@ export function grantAccountLabel(
   if (tenantName) return tenantName;
   if (grant?.kind === "user") return options.subjectLabel?.trim() || "Connected account";
   if (grant?.kind === "agent") return options.subjectLabel?.trim() || "Dedicated account";
-  return "Shared credential";
+  return tUI("Shared credential");
 }
 
 /**

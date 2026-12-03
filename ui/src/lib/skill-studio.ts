@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type {
   CompanySkillLastEditor,
   CompanySkillListItem,
@@ -357,9 +358,9 @@ export interface RunMediaGalleryItem {
 }
 
 function runHarnessUnavailableTitle(reason: CompanySkillTestRunHarnessContentUnavailableReason | null) {
-  if (reason === "expired") return "Test task expired";
-  if (reason === "deleted") return "Test task deleted";
-  return "Test task unavailable";
+  if (reason === "expired") return tUI("Test task expired");
+  if (reason === "deleted") return tUI("Test task deleted");
+  return tUI("Test task unavailable");
 }
 
 export function runHarnessUnavailableCopy(

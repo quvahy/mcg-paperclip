@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { revealWordProgress } from "./word-reveal";
 import type { HeartbeatRunEvent } from "@paperclipai/shared";
 import type { TranscriptEntry } from "../../adapters";
@@ -69,7 +70,7 @@ const direct = (id: string, label: string, group: string, entries: TranscriptEnt
 /** The prior exchange makes each state a realistic conversation, like staging. */
 export function previewHistory(agentName: string): { human: TaskChatMessageItem; response: TaskChatMessageItem; entries: TranscriptEntry[] } {
   return {
-    human: { id: "preview-request", kind: "message", author: "human", isCurrentUser: true, text: "How many UI components are in this project?", timestamp: "10:10 AM" },
+    human: { id: "preview-request", kind: "message", author: "human", isCurrentUser: true, text: tUI("How many UI components are in this project?"), timestamp: "10:10 AM" },
     response: { id: "preview-response", kind: "message", author: "agent", authorName: agentName, text: "Done\n\n- Counted **26 component source files** in `ui/src/components/ui/`.\n- The count excludes test files. Three files are project-specific wrappers.\n- Verified the list directly from the repository; no changes were needed.", timestamp: "10:11 AM", channel: "final" },
     entries: nativeRunEventsToTranscript(completedEvents()),
   };
@@ -79,10 +80,10 @@ const permission = (status: "pending" | "resolved" | "expired" | "cancelled", in
   kind: "runtime_request", ts: ts(15), requestId: `preview-${input ? "question" : "permission"}`, requestKind: input ? "elicitation" : "command_approval",
   turnId: "synthetic-turn", requestType: input ? "input" : "permission", status,
   prompt: input ? "Which reconnect behavior should I verify?" : "Allow running the focused reconnect tests?",
-  choices: input ? [] : [{ key: "accept", label: "Allow once" }, { key: "decline", label: "Deny" }], fields: [],
-  questionSet: input ? { schema: "paperclip.question_set.v1", title: "Choose a reconnect policy", questions: [{
+  choices: input ? [] : [{ key: "accept", label: tUI("Allow once") }, { key: "decline", label: tUI("Deny") }], fields: [],
+  questionSet: input ? { schema: "paperclip.question_set.v1", title: tUI("Choose a reconnect policy"), questions: [{
     id: "policy", prompt: "Which reconnect policy should I test?", required: true, answerMode: "single_select",
-    options: [{ id: "bounded", label: "Bounded retry", description: "Stop after three attempts." }, { id: "manual", label: "Manual recovery", description: "Ask before reconnecting." }],
+    options: [{ id: "bounded", label: tUI("Bounded retry"), description: tUI("Stop after three attempts.") }, { id: "manual", label: tUI("Manual recovery"), description: tUI("Ask before reconnecting.") }],
   }] } : null,
   resolvedAction: status === "resolved" ? "accept" : null,
 });
@@ -91,7 +92,7 @@ const providerFamilies = ["plan", "tool_execution", "research", "delegation", "m
 export const THREAD_PREVIEW_CASES: ThreadPreviewCase[] = [
   example("staging-conversation", "Conversation · live work (staging layout)", "Conversation", () => snapshot(workingEvents())),
   example("session-start", "Starting · waiting for activity", "Conversation", () => snapshot([], "running")),
-  example("runner-queued", "Queued · waiting to start", "Conversation", () => snapshot([], "queued", { emptyMessage: "Waiting to start…" })),
+  example("runner-queued", "Queued · waiting to start", "Conversation", () => snapshot([], "queued", { emptyMessage: tUI("Waiting to start…") })),
   example("thinking", "Thinking · live reasoning", "Conversation", () => snapshot(reasoning(false))),
   ...(["summary", "detail", "unknown"] as const).map(channel => example(`reasoning-${channel}`, `Reasoning · ${channel === "unknown" ? "lifecycle only" : channel}`, "Reasoning and tools", () => snapshot(reasoning(false, channel, channel === "unknown" ? "" : undefined)))),
   example("tool-call", "Tool · reading files", "Reasoning and tools", () => snapshot([...reasoning(), commentary(4, progressText), ...tool(5, "read_file", false)])),
@@ -101,7 +102,7 @@ export const THREAD_PREVIEW_CASES: ThreadPreviewCase[] = [
   example("tool-interrupted", "Tool · interrupted", "Reasoning and tools", () => snapshot([...tool(5, "exec_command", false)], "cancelled")),
   example("responding", "Commentary · streaming", "Conversation", () => snapshot([
     ...reasoning(), commentary(4, progressText), ...tool(5), event(8, "item.started", { kind: "assistant_message", channel: "progress", text: "" }, "streaming"),
-    event(9, "item.delta", { text: "The earlier answer counted files in the directory configured for UI components. I’m checking the exact filenames so the explanation is reproducible." }, "streaming"),
+    event(9, "item.delta", { text: tUI("The earlier answer counted files in the directory configured for UI components. I’m checking the exact filenames so the explanation is reproducible.") }, "streaming"),
   ])),
   example("streaming-final", "Final answer · streaming", "Conversation", () => snapshot([
     ...completedEvents().slice(0, -1), event(12, "item.started", { kind: "assistant_message", channel: "final", text: "" }, "final"),
@@ -120,30 +121,30 @@ export const THREAD_PREVIEW_CASES: ThreadPreviewCase[] = [
   ...(["pending", "queued"] as const).map(messageState => example(`message-${messageState}`, `Human message · ${messageState}`, "Messages and composer", () => snapshot([], "queued", { messageState }))),
   ...(["leaf", "subtree"] as const).map(paused => example(`paused-${paused}`, paused === "leaf" ? "Task paused · draft preserved" : "Subtree paused · draft preserved", "Messages and composer", () => snapshot([], "cancelled", { paused }))),
   ...(["neutral", "info", "success", "warning", "danger"] as const).map(notice => example(`notice-${notice}`, `System notice · ${notice}`, "Messages and composer", () => snapshot([], "succeeded", { notice }))),
-  ...(["pending", "resolved", "expired", "cancelled"] as const).map(status => direct(`permission-${status}`, `Permission request · ${status}`, "Requests and results", [permission("pending"), ...(status !== "pending" ? [permission(status)] : [])], { emptyMessage: "Waiting for permission…" })),
+  ...(["pending", "resolved", "expired", "cancelled"] as const).map(status => direct(`permission-${status}`, `Permission request · ${status}`, "Requests and results", [permission("pending"), ...(status !== "pending" ? [permission(status)] : [])], { emptyMessage: tUI("Waiting for permission…") })),
   direct("permission-denied", "Permission request · denied", "Requests and results", [{ ...permission("resolved"), resolvedAction: "decline" }]),
-  direct("question-text", "Question · free-text input", "Requests and results", [{ ...permission("pending", true), questionSet: null, fields: [{ name: "delay", label: "Reconnect delay", placeholder: "For example, 30 seconds" }] }], { emptyMessage: "Waiting for your answer…" }),
-  ...(["pending", "resolved", "expired", "cancelled"] as const).map(status => direct(`question-${status}`, `Question · ${status}`, "Requests and results", [permission("pending", true), ...(status !== "pending" ? [{ ...permission(status, true), response: status === "resolved" ? { schema: "paperclip.question_response.v1" as const, answers: { policy: { selectedOptionIds: ["bounded"] } } } : null }] : [])], { emptyMessage: "Waiting for your answer…" })),
+  direct("question-text", "Question · free-text input", "Requests and results", [{ ...permission("pending", true), questionSet: null, fields: [{ name: "delay", label: tUI("Reconnect delay"), placeholder: tUI("For example, 30 seconds") }] }], { emptyMessage: tUI("Waiting for your answer…") }),
+  ...(["pending", "resolved", "expired", "cancelled"] as const).map(status => direct(`question-${status}`, `Question · ${status}`, "Requests and results", [permission("pending", true), ...(status !== "pending" ? [{ ...permission(status, true), response: status === "resolved" ? { schema: "paperclip.question_response.v1" as const, answers: { policy: { selectedOptionIds: ["bounded"] } } } : null }] : [])], { emptyMessage: tUI("Waiting for your answer…") })),
   ...(["done", "blocked", "needs_review", "yielded"] as const).map(disposition => direct(`result-${disposition}`, `Run result · ${disposition.replaceAll("_", " ")}`, "Requests and results", [{
     kind: "run_result", ts: ts(20), disposition, summary: "The reconnect implementation is ready for review.", objectiveSatisfied: disposition === "done",
     verification: [{ commandOrCheck: "Reconnect tests", status: "passed", detail: "12 cases passed" }, { commandOrCheck: "Live provider smoke test", status: "not_run", detail: "No provider is contacted by this preview" }],
-    remainingWork: disposition === "done" ? [] : [{ description: "Review the recovery message.", blocksCompletion: true }],
+    remainingWork: disposition === "done" ? [] : [{ description: tUI("Review the recovery message."), blocksCompletion: true }],
     blocker: disposition === "blocked" ? { reasonCode: "review_required", unblockAction: "Confirm the recovery behavior.", scope: "current_track" } : null, artifacts: [],
   }], { renderer: "native", status: disposition === "yielded" ? "running" : "succeeded" })),
   ...providerFamilies.map(family => direct(`provider-${family}`, `Provider activity · ${family.replaceAll("_", " ")}`, "Provider and workspace", [{
-    kind: "provider_activity", ts: ts(10), family, eventType: `synthetic.${family}`, status: "completed", title: `${family.replaceAll("_", " ")} activity`,
-    summary: "Synthetic provider activity using the shipped transcript contract.", payload: family === "plan" ? { steps: [{ stepId: "read", body: "Inspect the reconnect boundary", status: "completed" }, { stepId: "test", body: "Run focused tests", status: "in_progress" }, { stepId: "review", body: "Review recovery messages", status: "pending" }] } : family === "delegation" ? { children: [{ childId: "reviewer", role: "Test reviewer", status: "completed", summary: "Checked the reconnect cases." }, { childId: "writer", role: "Documentation writer", status: "running", activitySummary: "Updating recovery examples" }] } : family === "tool_execution" ? { name: "pnpm test:run", operation: "execute", transport: "process", output: "PASS reconnect.test.ts\n12 tests passed", outputTruncated: false } : { summary: "Synthetic provider activity details.", message: "No provider or agent is contacted." },
+    kind: "provider_activity", ts: ts(10), family, eventType: `synthetic.${family}`, status: "completed", title: tUI("{{value0}} activity", { value0: (family.replaceAll("_", " ")) }),
+    summary: "Synthetic provider activity using the shipped transcript contract.", payload: family === "plan" ? { steps: [{ stepId: "read", body: "Inspect the reconnect boundary", status: "completed" }, { stepId: "test", body: "Run focused tests", status: "in_progress" }, { stepId: "review", body: "Review recovery messages", status: "pending" }] } : family === "delegation" ? { children: [{ childId: "reviewer", role: "Test reviewer", status: "completed", summary: "Checked the reconnect cases." }, { childId: "writer", role: "Documentation writer", status: "running", activitySummary: "Updating recovery examples" }] } : family === "tool_execution" ? { name: "pnpm test:run", operation: "execute", transport: "process", output: "PASS reconnect.test.ts\n12 tests passed", outputTruncated: false } : { summary: "Synthetic provider activity details.", message: tUI("No provider or agent is contacted.") },
   }], { renderer: "native" })),
-  ...(["running", "failed", "interrupted", "informational"] as const).map(status => direct(`provider-status-${status}`, `Provider activity · ${status}`, "Provider and workspace", [{ kind: "provider_activity", ts: ts(10), family: "tool_execution", eventType: "synthetic.tool", status, title: "Running reconnect tests", summary: status === "failed" ? "The reconnect test timed out." : "Checking reconnect behavior.", payload: { name: "pnpm test:run", operation: "execute", transport: "process", output: status === "failed" ? "FAIL reconnect.test.ts\nExpected reconnect after 3 attempts; received timeout." : "Checking reconnect tests…" } }], { renderer: "native" })),
+  ...(["running", "failed", "interrupted", "informational"] as const).map(status => direct(`provider-status-${status}`, `Provider activity · ${status}`, "Provider and workspace", [{ kind: "provider_activity", ts: ts(10), family: "tool_execution", eventType: "synthetic.tool", status, title: tUI("Running reconnect tests"), summary: status === "failed" ? "The reconnect test timed out." : "Checking reconnect behavior.", payload: { name: "pnpm test:run", operation: "execute", transport: "process", output: status === "failed" ? "FAIL reconnect.test.ts\nExpected reconnect after 3 attempts; received timeout." : "Checking reconnect tests…" } }], { renderer: "native" })),
   direct("workspace-changes", "Workspace · diff summary", "Provider and workspace", [{
     kind: "workspace_change", ts: ts(15), changeSetId: "synthetic-changes", revision: 1, source: "runner_verified", complete: true, patchArtifactRef: null,
     totals: { files: 1, additions: 1, deletions: 1 }, files: [{ path: "connectors/reconnect.ts", operation: "modify", previousPath: null, additions: 1, deletions: 1, binary: false, diff: "- const delay = 1000;\n+ const delay = Math.min(attempt * 1000, 30_000);" }],
   }], { renderer: "native" }),
   direct("workspace-file", "Workspace · code preview", "Provider and workspace", [{
-    kind: "workspace_file_reference", ts: ts(15), referenceId: "synthetic-file", source: "harness_reported", path: "connectors/reconnect.ts", displayName: "Reconnect implementation", mediaType: "text/typescript", presentation: "code", line: 12,
+    kind: "workspace_file_reference", ts: ts(15), referenceId: "synthetic-file", source: "harness_reported", path: "connectors/reconnect.ts", displayName: tUI("Reconnect implementation"), mediaType: "text/typescript", presentation: "code", line: 12,
     preview: "export const retryDelay = (attempt: number) => Math.min(attempt * 1000, 30_000);", previewTruncated: false, contentDigest: null,
   }], { renderer: "native" }),
-  direct("live-token-cost", "Usage · run and provider totals", "Provider and workspace", [{ kind: "result", ts: ts(18), text: "", inputTokens: 12000, outputTokens: 1800, cachedTokens: 4000, costUsd: 0.042, subtype: "paperclip_runner_usage", isError: false, errors: [] }, { kind: "result", ts: ts(19), text: "Cumulative provider usage includes earlier turns.", inputTokens: 50000, outputTokens: 6000, cachedTokens: 16000, costUsd: 0.19, subtype: "paperclip_runner_session_usage", isError: false, errors: [] }]),
+  direct("live-token-cost", "Usage · run and provider totals", "Provider and workspace", [{ kind: "result", ts: ts(18), text: "", inputTokens: 12000, outputTokens: 1800, cachedTokens: 4000, costUsd: 0.042, subtype: "paperclip_runner_usage", isError: false, errors: [] }, { kind: "result", ts: ts(19), text: tUI("Cumulative provider usage includes earlier turns."), inputTokens: 50000, outputTokens: 6000, cachedTokens: 16000, costUsd: 0.19, subtype: "paperclip_runner_session_usage", isError: false, errors: [] }]),
 ];
 
 // Keep links shared during the first preview usable without retaining lab-only UI.
@@ -157,24 +158,24 @@ export const THREAD_PREVIEW_ALIASES: Record<string, string> = {
 /** One cumulative, successful conversation for the watchable preview. Timing
  * uses units of --motion-sandbox-playback-step; no agent/provider is contacted. */
 export const CONVERSATION_PLAYBACK_STAGES = [
-  { label: "Starting", units: 0.25 },
-  { label: "Thinking", units: 0.5 },
-  { label: "Commentary", units: 0.5 },
-  { label: "Reading files", units: 0.5 },
-  { label: "Reviewing the component list", units: 0.5 },
-  { label: "Running a command", units: 0.75 },
-  { label: "Writing the answer", units: 1 },
-  { label: "Follow-up · queued", units: 0.5 },
-  { label: "Planning the verification", units: 0.5 },
-  { label: "Clarification · demo answer follows automatically", units: 0.75 },
-  { label: "Answered · bounded retry", units: 0.5 },
-  { label: "Permission · demo approval follows automatically", units: 0.75 },
-  { label: "Running focused tests", units: 0.75 },
-  { label: "Test failed · inspecting the timeout", units: 0.75 },
-  { label: "Explaining the retry", units: 0.5 },
-  { label: "Retrying the focused test", units: 0.75 },
-  { label: "Reviewing the file preview and usage", units: 0.75 },
-  { label: "Writing the verification result", units: 1 },
+  { label: tUI("Starting"), units: 0.25 },
+  { label: tUI("Thinking"), units: 0.5 },
+  { label: tUI("Commentary"), units: 0.5 },
+  { label: tUI("Reading files"), units: 0.5 },
+  { label: tUI("Reviewing the component list"), units: 0.5 },
+  { label: tUI("Running a command"), units: 0.75 },
+  { label: tUI("Writing the answer"), units: 1 },
+  { label: tUI("Follow-up · queued"), units: 0.5 },
+  { label: tUI("Planning the verification"), units: 0.5 },
+  { label: tUI("Clarification · demo answer follows automatically"), units: 0.75 },
+  { label: tUI("Answered · bounded retry"), units: 0.5 },
+  { label: tUI("Permission · demo approval follows automatically"), units: 0.75 },
+  { label: tUI("Running focused tests"), units: 0.75 },
+  { label: tUI("Test failed · inspecting the timeout"), units: 0.75 },
+  { label: tUI("Explaining the retry"), units: 0.5 },
+  { label: tUI("Retrying the focused test"), units: 0.75 },
+  { label: tUI("Reviewing the file preview and usage"), units: 0.75 },
+  { label: tUI("Writing the verification result"), units: 1 },
 ] as const;
 
 export const PLAYBACK_FOLLOW_UP_STAGE = 7;
@@ -190,7 +191,7 @@ export function conversationPlaybackSnapshot(stage: number, progress: number): T
   // deltas themselves are not guaranteed to align with word boundaries.
   const text = (value: string) => revealWordProgress(value, Math.min(1, progress * 2));
   if (stage >= PLAYBACK_FOLLOW_UP_STAGE) {
-    if (stage === 7) return snapshot([], "queued", { emptyMessage: "Waiting to start…" });
+    if (stage === 7) return snapshot([], "queued", { emptyMessage: tUI("Waiting to start…") });
     const entries: TranscriptEntry[] = [...THREAD_PREVIEW_CASES.find(item => item.id === "provider-plan")!.build().entries];
     if (stage >= 9) entries.push({ ...permission(stage > 9 ? "resolved" : "pending", true), response: stage > 9 ? { schema: "paperclip.question_response.v1", answers: { policy: { selectedOptionIds: ["bounded"] } } } : null });
     if (stage >= 11) entries.push(permission(stage > 11 ? "resolved" : "pending"));

@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { brandChipBadge } from "@/lib/status-colors";
@@ -29,11 +30,11 @@ export function BuiltInLifecycleChip({
       )}
       title={
         isPendingApproval
-          ? "Waiting on board hire approval before the feature can run"
-          : "Needs adapter/model setup before the feature can run"
+          ? tUI("Waiting on board hire approval before the feature can run")
+          : tUI("Needs adapter/model setup before the feature can run")
       }
     >
-      {isPendingApproval ? (compact ? "Approval" : "Pending approval") : compact ? "Setup" : "Needs setup"}
+      {isPendingApproval ? (compact ? tUI("Approval") : tUI("Pending approval")) : compact ? tUI("Setup") : tUI("Needs setup")}
     </Badge>
   );
 }

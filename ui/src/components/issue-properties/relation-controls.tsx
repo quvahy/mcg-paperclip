@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useState, type MouseEvent } from "react";
 import type { Issue, IssueLockedStub } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
@@ -79,8 +80,8 @@ export function RemovableIssueReferencePill({
                 type="button"
                 data-mention-kind="issue"
                 className={chipClassName}
-                title={locked ? "Private task" : issue.title}
-                aria-label={`Actions for blocker ${issueLabel}`}
+                title={locked ? tUI("Private task") : issue.title}
+                aria-label={tUI("Actions for blocker {{value0}}", { value0: (issueLabel) })}
               >
                 {content}
               </button>
@@ -89,15 +90,11 @@ export function RemovableIssueReferencePill({
               {!locked && issue.identifier ? (
                 <DropdownMenuItem asChild>
                   <Link to={`/issues/${issue.identifier}`}>
-                    <ArrowUpRight className="h-4 w-4" />
-                    Visit task
-                  </Link>
+                    <ArrowUpRight className="h-4 w-4" />{tUI("Visit task")}</Link>
                 </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem variant="destructive" onSelect={openRemoveConfirmation}>
-                <X className="h-4 w-4" />
-                Remove blocker
-              </DropdownMenuItem>
+                <X className="h-4 w-4" />{tUI("Remove blocker")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
@@ -119,7 +116,7 @@ export function RemovableIssueReferencePill({
                 data-mention-kind="issue"
                 className={chipClassName}
                 title={issue.title}
-                aria-label={`Task ${issueLabel}: ${issue.title}`}
+                aria-label={tUI("Task {{value0}}: {{value1}}", { value0: (issueLabel), value1: (issue.title) })}
               >
                 {content}
               </Link>
@@ -128,7 +125,7 @@ export function RemovableIssueReferencePill({
                 data-mention-kind="issue"
                 className={chipClassName}
                 title={issue.title}
-                aria-label={`Task: ${issue.title}`}
+                aria-label={tUI("Task: {{value0}}", { value0: (issue.title) })}
               >
                 {content}
               </span>
@@ -139,18 +136,14 @@ export function RemovableIssueReferencePill({
       <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Remove blocker?</DialogTitle>
-            <DialogDescription>
-              Remove {confirmLabel} as a blocker for this task.
-            </DialogDescription>
+            <DialogTitle>{tUI("Remove blocker?")}</DialogTitle>
+            <DialogDescription>{tUI("Remove ")}{confirmLabel}{tUI(" as a blocker for this task.")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="outline">Cancel</Button>
+              <Button type="button" variant="outline">{tUI("Cancel")}</Button>
             </DialogClose>
-            <Button type="button" variant="destructive" onClick={confirmRemove}>
-              Remove blocker
-            </Button>
+            <Button type="button" variant="destructive" onClick={confirmRemove}>{tUI("Remove blocker")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -173,9 +166,9 @@ export function ExpandRelationListButton({
       type="button"
       className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
       onClick={onClick}
-      aria-label={expanded ? "Show fewer items" : `Show ${hiddenCount} more items`}
+      aria-label={expanded ? tUI("Show fewer items") : tUI("Show {{value0}} more items", { value0: (hiddenCount) })}
     >
-      {expanded ? "Show less" : `Show ${hiddenCount} more`}
+      {expanded ? tUI("Show less") : tUI("Show {{value0}} more", { value0: (hiddenCount) })}
     </button>
   );
 }

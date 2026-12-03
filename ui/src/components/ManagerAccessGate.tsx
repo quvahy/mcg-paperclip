@@ -1,3 +1,4 @@
+import { tUI, tEnum } from "../i18n/ui-text";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Outlet, Navigate, useLocation, useNavigate } from "@/lib/router";
@@ -75,7 +76,7 @@ function ManagerWorkspace({ companyId, base, taskId, userId }: { companyId: stri
         const company = companies.find(c => c.id === value);
         if (company) { setSelectedCompanyId(company.id, { source: "manual" }); navigate(`/${company.issuePrefix}/tasks`); }
       }} options={companies.map(c => ({ value: c.id, label: c.name }))} />
-      <span className="text-sm text-muted-foreground">Manager</span>
+      <span className="text-sm text-muted-foreground">{tUI("Manager")}</span>
       <Button onClick={() => setCreating(v => !v)}>Новая задача</Button>
       <Button variant="ghost" className="ml-auto" onClick={async () => { await authApi.signOut(); client.clear(); window.location.assign("/auth"); }}>Выйти</Button>
     </header>
@@ -91,7 +92,7 @@ function ManagerWorkspace({ companyId, base, taskId, userId }: { companyId: stri
         <div className="p-3"><Input aria-label="Поиск задач" placeholder="Поиск задач" value={search} onChange={e => setSearch(e.target.value)} /></div>
         {tasks.isPending && <PaperclipLoading />}
         {tasks.data?.filter(t => `${t.identifier} ${t.title}`.toLowerCase().includes(search.toLowerCase())).map(t => <Button key={t.id} variant={taskId === t.id ? "secondary" : "ghost"} className="h-auto justify-start whitespace-normal rounded-none px-3 py-3 text-left" onClick={() => navigate(`${base}/issues/${t.id}`)}>
-          <span><span className="block text-xs text-muted-foreground">{t.identifier} · {t.status}</span>{t.title}</span>
+          <span><span className="block text-xs text-muted-foreground">{t.identifier} · {tEnum(t.status)}</span>{t.title}</span>
         </Button>)}
         {tasks.data?.length === 0 && <p className="p-3 text-sm text-muted-foreground">Задач пока нет</p>}
       </aside>
@@ -113,7 +114,7 @@ function ManagerTask({ companyId, taskId, userId, participants, userNames }: { c
   if (error) return <div role="alert" className="p-6">{error.message} <Button onClick={() => void refresh()}>Повторить</Button></div>;
   if (task.isPending || comments.isPending) return <PaperclipLoading />;
   return <div className="mx-auto flex h-full max-w-5xl flex-col px-4">
-    <div className="shrink-0 border-b py-4"><h1 className="text-lg font-semibold">{task.data?.title}</h1><p className="text-sm text-muted-foreground">{task.data?.identifier} · {task.data?.status}</p>{task.data?.description && <p className="mt-2 whitespace-pre-wrap text-sm">{task.data.description}</p>}</div>
+    <div className="shrink-0 border-b py-4"><h1 className="text-lg font-semibold">{task.data?.title}</h1><p className="text-sm text-muted-foreground">{task.data?.identifier} · {tEnum(task.data?.status)}</p>{task.data?.description && <p className="mt-2 whitespace-pre-wrap text-sm">{task.data.description}</p>}</div>
     <Suspense fallback={<PaperclipLoading />}><IssueChatThread comments={comments.data ?? []} interactions={interactions.data ?? []} attachments={attachments.data ?? []}
       issueId={taskId} companyId={companyId} issueStatus={task.data?.status} currentUserId={userId}
       issueAssigneeAgentId={task.data?.assigneeAgentId} agentNameMap={new Map(participants.map(a => [a.id, a.name]))} userLabelMap={userNames}

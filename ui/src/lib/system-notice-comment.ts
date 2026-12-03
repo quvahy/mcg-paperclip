@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type {
   IssueCommentMetadata,
   IssueCommentMetadataRow,
@@ -11,11 +12,11 @@ import type {
 } from "../components/SystemNotice";
 
 const TONE_LABEL: Record<SystemNoticeTone, string> = {
-  neutral: "System notice",
-  info: "System notice",
-  success: "System notice",
-  warning: "System warning",
-  danger: "System alert",
+  neutral: tUI("System notice"),
+  info: tUI("System notice"),
+  success: tUI("System notice"),
+  warning: tUI("System warning"),
+  danger: tUI("System alert"),
 };
 
 function metadataRowText(row: { label?: string | null }, fallback: string) {

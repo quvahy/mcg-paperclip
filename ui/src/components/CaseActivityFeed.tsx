@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useMemo, useState } from "react";
 import { Link } from "@/lib/router";
 import { Bot, User, Cog, ChevronDown, ListFilter } from "lucide-react";
@@ -16,29 +17,29 @@ import {
 import { cn, relativeTime } from "@/lib/utils";
 
 const EVENT_LABEL: Record<CaseEventKind, string> = {
-  created: "created",
-  updated: "updated",
-  fields_changed: "fields changed",
-  status_changed: "status changed",
-  issue_linked: "issue linked",
-  issue_unlinked: "issue unlinked",
-  document_revised: "document revised",
-  child_linked: "child linked",
-  attachment_added: "attachment added",
-  label_added: "label added",
-  label_removed: "label removed",
-  handoff_requested: "handoff requested",
-  handoff_applied: "task handed off",
-  handoff_delivered: "agent wake queued",
-  handoff_completed: "case completed",
-  handoff_cancelled: "handoff cancelled",
+  created: tUI("created"),
+  updated: tUI("updated"),
+  fields_changed: tUI("fields changed"),
+  status_changed: tUI("status changed"),
+  issue_linked: tUI("issue linked"),
+  issue_unlinked: tUI("issue unlinked"),
+  document_revised: tUI("document revised"),
+  child_linked: tUI("child linked"),
+  attachment_added: tUI("attachment added"),
+  label_added: tUI("label added"),
+  label_removed: tUI("label removed"),
+  handoff_requested: tUI("handoff requested"),
+  handoff_applied: tUI("task handed off"),
+  handoff_delivered: tUI("agent wake queued"),
+  handoff_completed: tUI("case completed"),
+  handoff_cancelled: tUI("handoff cancelled"),
 };
 
 /** Human label for the actor, preferring the resolved agent name. */
 function actorLabel(event: CaseEvent): string {
   if (event.actorType === "agent") return event.actorAgentName ?? "Agent";
-  if (event.actorType === "user") return "User";
-  return "System";
+  if (event.actorType === "user") return tUI("User");
+  return tUI("System");
 }
 
 function ActorIcon({ event }: { event: CaseEvent }) {
@@ -121,15 +122,14 @@ export function CaseActivityFeed({ events }: { events: CaseEvent[] }) {
       : `${active.size} filters`;
 
   if (events.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">No activity yet.</p>;
+    return <p className="py-6 text-center text-sm text-muted-foreground">{tUI("No activity yet.")}</p>;
   }
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">
-          {filtered.length} of {events.length} events
-        </p>
+          {filtered.length}{tUI(" of ")}{events.length}{tUI(" events")}</p>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="h-8 gap-1.5">
@@ -139,10 +139,8 @@ export function CaseActivityFeed({ events }: { events: CaseEvent[] }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>Activity filter</DropdownMenuLabel>
-            <DropdownMenuItem onSelect={() => setActive(new Set())}>
-              All activity
-            </DropdownMenuItem>
+            <DropdownMenuLabel>{tUI("Activity filter")}</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => setActive(new Set())}>{tUI("All activity")}</DropdownMenuItem>
             <DropdownMenuSeparator />
             {presentKinds.map((kind) => (
               <DropdownMenuCheckboxItem
@@ -157,7 +155,7 @@ export function CaseActivityFeed({ events }: { events: CaseEvent[] }) {
         </DropdownMenu>
       </div>
       {filtered.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">No events match this filter.</p>
+        <p className="py-6 text-center text-sm text-muted-foreground">{tUI("No events match this filter.")}</p>
       ) : (
         <div className="divide-y divide-border">
           {filtered.map((event) => (

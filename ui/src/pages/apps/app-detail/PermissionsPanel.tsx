@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ban, Check, FlaskConical, Loader2, RefreshCw, Search, ShieldQuestion } from "lucide-react";
@@ -126,14 +127,14 @@ function AgentAccessSection({
   return (
     <section className="space-y-4 border-t border-border pt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-foreground">Which agents can use this connection?</h2>
-        {disabled ? <span className="text-xs text-muted-foreground">Saving…</span> : null}
+        <h2 className="text-sm font-semibold text-foreground">{tUI("Which agents can use this connection?")}</h2>
+        {disabled ? <span className="text-xs text-muted-foreground">{tUI("Saving…")}</span> : null}
       </div>
 
       {canManage ? (
         <div className="space-y-3">
           <RadioCardGroup
-            ariaLabel="Which agents can use this connection"
+            ariaLabel={tUI("Which agents can use this connection")}
             value={access.mode}
             disabled={disabled}
             className="sm:grid-cols-2"
@@ -147,7 +148,7 @@ function AgentAccessSection({
             options={[
               {
                 value: "specific",
-                title: "Just agents I pick",
+                title: tUI("Just agents I pick"),
                 description: install.onAll
                   ? "Unavailable while this connection is installed for every agent."
                   : "Available only to selected agents.",
@@ -155,8 +156,8 @@ function AgentAccessSection({
               },
               {
                 value: "all",
-                title: "Any agent",
-                description: "Available across your company.",
+                title: tUI("Any agent"),
+                description: tUI("Available across your company."),
               },
             ]}
           />
@@ -167,9 +168,9 @@ function AgentAccessSection({
               selectedAgentIds={access.agentIds}
               disabled={disabled}
               triggerLabel={access.agentIds.size === 0
-                ? "Choose agents"
-                : `${access.agentIds.size} ${access.agentIds.size === 1 ? "agent" : "agents"} selected`}
-              emptyMessage="You cannot edit any agents yet."
+                ? tUI("Choose agents")
+                : tUI("{{value0}} {{value1}} selected", { value0: (access.agentIds.size), value1: (access.agentIds.size === 1 ? "agent" : "agents") })}
+              emptyMessage={tUI("You cannot edit any agents yet.")}
               isAgentDisabled={(agent) => requiredAgentIds.has(agent.id)}
               getDescription={(agent) => requiredAgentIds.has(agent.id) ? "Required by this connection's install setting" : agent.title}
               onChange={(agentIds) => onSave({
@@ -180,9 +181,9 @@ function AgentAccessSection({
           ) : null}
         </div>
       ) : access.mode === "all" ? (
-        <p className="text-sm text-muted-foreground">Any agent can use this connection.</p>
+        <p className="text-sm text-muted-foreground">{tUI("Any agent can use this connection.")}</p>
       ) : selectedAgents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No agents can use this connection.</p>
+        <p className="text-sm text-muted-foreground">{tUI("No agents can use this connection.")}</p>
       ) : (
         <div className="space-y-0.5">
           {selectedAgents.map((agent) => (
@@ -250,10 +251,10 @@ export function ActionsSection({
   return (
     <section className="space-y-6 border-t border-border pt-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-foreground">Actions</h2>
+        <h2 className="text-lg font-semibold text-foreground">{tUI("Actions")}</h2>
         {canConfigure ? (
           <div className="flex items-center gap-2">
-            {disabled ? <span className="text-xs text-muted-foreground">Saving…</span> : null}
+            {disabled ? <span className="text-xs text-muted-foreground">{tUI("Saving…")}</span> : null}
             <Button
               variant="outline"
               size="sm"
@@ -264,9 +265,7 @@ export function ActionsSection({
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
               ) : (
                 <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-              )}
-              Refresh actions
-            </Button>
+              )}{tUI("Refresh actions")}</Button>
           </div>
         ) : null}
       </div>
@@ -290,28 +289,26 @@ export function ActionsSection({
           <div className="relative min-w-(--sz-12rem) flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              aria-label="Find an action"
-              placeholder="Find an action…"
+              aria-label={tUI("Find an action")}
+              placeholder={tUI("Find an action…")}
               className="pl-9"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
-          <FilterChip label={`All ${readOnly.length + canChange.length}`} active={kindFilter === "all"} onClick={() => setKindFilter("all")} />
-          <FilterChip label={`Read ${readOnly.length}`} active={kindFilter === "read"} onClick={() => setKindFilter("read")} />
-          <FilterChip label={`Write ${canChange.length}`} active={kindFilter === "write"} onClick={() => setKindFilter("write")} />
+          <FilterChip label={tUI("All {{value0}}", { value0: (readOnly.length + canChange.length) })} active={kindFilter === "all"} onClick={() => setKindFilter("all")} />
+          <FilterChip label={tUI("Read {{value0}}", { value0: (readOnly.length) })} active={kindFilter === "read"} onClick={() => setKindFilter("read")} />
+          <FilterChip label={tUI("Write {{value0}}", { value0: (canChange.length) })} active={kindFilter === "write"} onClick={() => setKindFilter("write")} />
         </div>
-        <p className="text-xs text-muted-foreground">{visibleCount} matches · sorted A–Z</p>
+        <p className="text-xs text-muted-foreground">{visibleCount}{tUI(" matches · sorted A–Z")}</p>
       </div>
 
       {visibleCount === 0 ? (
-        <div className="py-6 text-center text-sm text-muted-foreground">
-          No actions match “{query}”. Clear the search to see them all.
-        </div>
+        <div className="py-6 text-center text-sm text-muted-foreground">{tUI("No actions match “")}{query}{tUI("”. Clear the search to see them all.")}</div>
       ) : (
         <div className="space-y-6">
           <ActionGroup
-            title={`Read (${visibleRead.length})`}
+            title={tUI("Read ({{value0}})", { value0: (visibleRead.length) })}
             actions={visibleRead}
             connectionId={connectionId}
             appName={appName}
@@ -326,7 +323,7 @@ export function ActionsSection({
             }}
           />
           <ActionGroup
-            title={`Write (${visibleWrite.length})`}
+            title={tUI("Write ({{value0}})", { value0: (visibleWrite.length) })}
             actions={visibleWrite}
             connectionId={connectionId}
             appName={appName}
@@ -403,9 +400,9 @@ function ActionGroup({
           // connection's writes is one choice rather than one per action;
           // per-row overrides stay underneath.
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="sr-only">{`Set every action in ${title}`}</span>
+            <span className="sr-only">{tUI("Set every action in {{value0}}", { value0: (title) })}</span>
             <select
-              aria-label={`Set every action in ${title}`}
+              aria-label={tUI("Set every action in {{value0}}", { value0: (title) })}
               value={groupValue}
               disabled={disabled}
               onChange={(event) => {
@@ -416,9 +413,9 @@ function ActionGroup({
               }}
               className="h-7 rounded-md border border-input bg-background px-2 text-xs text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
             >
-              {groupValue === "" ? <option value="">Mixed</option> : null}
+              {groupValue === "" ? <option value="">{tUI("Mixed")}</option> : null}
               {PERMISSION_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{`Set all: ${option.label}`}</option>
+                <option key={option.value} value={option.value}>{tUI("Set all: {{value0}}", { value0: (option.label) })}</option>
               ))}
             </select>
           </label>
@@ -449,9 +446,9 @@ const PERMISSION_OPTIONS: Array<{
   description: string;
   icon: typeof Ban;
 }> = [
-  { value: "off", label: "Off", description: "Agents cannot run this action.", icon: Ban },
-  { value: "ask", label: "Ask first", description: "A human must approve each call.", icon: ShieldQuestion },
-  { value: "allowed", label: "Allowed", description: "Runs without approval.", icon: Check },
+  { value: "off", label: tUI("Off"), description: tUI("Agents cannot run this action."), icon: Ban },
+  { value: "ask", label: tUI("Ask first"), description: tUI("A human must approve each call."), icon: ShieldQuestion },
+  { value: "allowed", label: tUI("Allowed"), description: tUI("Runs without approval."), icon: Check },
 ];
 
 function ActionRow({
@@ -499,7 +496,7 @@ function ActionRow({
                 glance to spot and one click to move. */}
             <span
               className="rounded-full border border-border px-1.5 py-px text-xs font-medium uppercase tracking-wide text-muted-foreground"
-              title={`Paperclip classified this action as ${action.riskLevel}`}
+              title={tUI("Paperclip classified this action as {{value0}}", { value0: (action.riskLevel) })}
             >
               {action.riskLevel}
             </span>
@@ -513,7 +510,7 @@ function ActionRow({
             <TooltipProvider>
               <div
                 role="radiogroup"
-                aria-label={`${title} permission`}
+                aria-label={tUI("{{value0}} permission", { value0: (title) })}
                 className="inline-flex rounded-md border border-border bg-muted/40 p-0.5"
               >
               {PERMISSION_OPTIONS.map((option) => {
@@ -553,9 +550,7 @@ function ActionRow({
             </span>
           )}
           <Button type="button" size="sm" variant="outline" onClick={() => setTestOpen(true)}>
-            <FlaskConical className="mr-1.5 h-3.5 w-3.5" />
-            Test
-          </Button>
+            <FlaskConical className="mr-1.5 h-3.5 w-3.5" />{tUI("Test")}</Button>
         </div>
       </div>
       <ActionTestDialog

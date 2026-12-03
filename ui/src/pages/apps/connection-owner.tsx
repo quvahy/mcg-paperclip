@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import type { McpConnection, ToolConnection } from "@paperclipai/shared";
 import { humanizeConnectionDisplayName } from "@paperclipai/shared";
 import { Identity } from "@/components/Identity";
@@ -56,11 +57,11 @@ export function connectionDisplayNameForOwner(
 export function assistantConnectionDisplayName(connection: McpConnection): string {
   const clientName = connection.clientName.trim();
   const owner = connection.user ? `${possessive(ownerGivenName(connection.user.name))} ` : "";
-  return `${owner}${clientName} connection`;
+  return tUI("{{value0}}{{value1}} connection", { value0: (owner), value1: (clientName) });
 }
 
 export function ConnectionOwnerIdentity({ owner }: { owner: ConnectionOwnerProfile | null }) {
-  if (!owner) return <span className="text-xs text-muted-foreground">Unknown</span>;
+  if (!owner) return <span className="text-xs text-muted-foreground">{tUI("Unknown")}</span>;
   return (
     <Identity
       name={owner.label}

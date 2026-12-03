@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { Component, StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
@@ -56,7 +57,7 @@ function isTyping(target: EventTarget | null): boolean {
 function KitProblem({ id, error }: { id: DirectionId; error: unknown }) {
   return (
     <div role="alert" data-kit-error={id} className="m-6 rounded-md bg-destructive/10 p-4 font-mono text-xs text-destructive">
-      {KIT_META[id].name} failed: {error instanceof Error ? error.message : String(error)}
+      {KIT_META[id].name}{tUI(" failed: ")}{error instanceof Error ? error.message : String(error)}
     </div>
   );
 }

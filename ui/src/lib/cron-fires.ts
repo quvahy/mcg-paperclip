@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 /**
  * Client-side "next N schedule fires" helper for the routine Delivery preview (§3.5).
  *
@@ -224,9 +225,9 @@ export interface FirePreviewEntry {
 }
 
 const DISPOSITION_LABEL: Record<FireDisposition, string> = {
-  queued: "queued",
-  coalesced: "would be coalesced",
-  skipped: "would be skipped",
+  queued: tUI("queued"),
+  coalesced: tUI("would be coalesced"),
+  skipped: tUI("would be skipped"),
 };
 
 /**

@@ -109,7 +109,7 @@ export function GalleryPreview({ artifact, kind, onError, className }: { artifac
   if (kind === "paper") return <Paper artifact={artifact} className={className} />;
   if (kind === "named") return <Named artifact={artifact} className={className} />;
   return (
-    <Picture artifact={artifact} label="lg" className={cn(BOX, className)} onError={onError}>
+    <Picture artifact={artifact} label={"lg"} className={cn(BOX, className)} onError={onError}>
       {artifact.kind === "video" && artifact.durationLabel ? <span className={DURATION}>{artifact.durationLabel}</span> : null}
     </Picture>
   );

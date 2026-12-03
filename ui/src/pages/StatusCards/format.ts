@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import type { StatusCardRefreshPolicy, StatusCardUpdate } from "@paperclipai/shared";
 
 /** "1.1k tok" / "940 tok" — compact token count for footers and chips. */
@@ -145,11 +146,11 @@ export function formatTokenSplit(inputTokens: number, outputTokens: number): str
 export function updateKindLabel(kind: StatusCardUpdate["kind"]): string {
   switch (kind) {
     case "compile":
-      return "compile";
+      return tUI("compile");
     case "full":
-      return "full rebuild";
+      return tUI("full rebuild");
     case "incremental":
-      return "incremental";
+      return tUI("incremental");
     default:
       return kind;
   }

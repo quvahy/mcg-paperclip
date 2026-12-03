@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 /**
  * Synthetic fixtures for the Task Chat Redesign dev harness. No live agent is
  * required: every state in the inventory maps to a deterministic scenario the
@@ -215,7 +216,7 @@ export function buildScenario(id: TaskChatStateId): TaskChatScenario {
               settled: true,
               // "Worked · N tools" expands to exactly the tool rows (PAP-361):
               // toolCount matches the nested rows, no thinking row.
-              summary: { durationLabel: "38s", toolCount: 2, added: 34, removed: 3, tokensLabel: "12.3k tokens" },
+              summary: { durationLabel: "38s", toolCount: 2, added: 34, removed: 3, tokensLabel: tUI("12.3k tokens") },
               items: [
                 { id: "tool-done-1", kind: "tool", name: "Read", target: "server/src/routes/auth.ts", toolKind: "read", status: "completed" },
                 { id: "tool-done-2", kind: "tool", name: "Edit", target: "server/src/routes/auth.ts", toolKind: "edit", status: "completed", diff: { path: "server/src/routes/auth.ts", added: 34, removed: 3 } },

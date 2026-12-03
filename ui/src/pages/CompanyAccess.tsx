@@ -1,3 +1,4 @@
+import { tUI, tEnum } from "../i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -88,8 +89,8 @@ export function CompanyAccess() {
   useEffect(() => {
     setBreadcrumbs([
       { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
-      { label: "Settings", href: "/company/settings" },
-      { label: "Members" },
+      { label: tUI("Settings"), href: "/company/settings" },
+      { label: tUI("Members") },
     ]);
   }, [selectedCompany?.name, setBreadcrumbs]);
 
@@ -129,13 +130,13 @@ export function CompanyAccess() {
       setEditingMemberId(null);
       await refreshAccessData();
       pushToast({
-        title: "Member updated",
+        title: tUI("Member updated"),
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to update member",
+        title: tUI("Failed to update member"),
         body: error instanceof Error ? error.message : "Unknown error",
         tone: "error",
       });
@@ -147,13 +148,13 @@ export function CompanyAccess() {
     onSuccess: async () => {
       await refreshAccessData();
       pushToast({
-        title: "Join request approved",
+        title: tUI("Join request approved"),
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to approve join request",
+        title: tUI("Failed to approve join request"),
         body: error instanceof Error ? error.message : "Unknown error",
         tone: "error",
       });
@@ -165,13 +166,13 @@ export function CompanyAccess() {
     onSuccess: async () => {
       await refreshAccessData();
       pushToast({
-        title: "Join request rejected",
+        title: tUI("Join request rejected"),
         tone: "success",
       });
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to reject join request",
+        title: tUI("Failed to reject join request"),
         body: error instanceof Error ? error.message : "Unknown error",
         tone: "error",
       });
@@ -217,7 +218,7 @@ export function CompanyAccess() {
         await queryClient.invalidateQueries({ queryKey: queryKeys.issues.listTouchedByMe(selectedCompanyId) });
       }
       pushToast({
-        title: "Member removed",
+        title: tUI("Member removed"),
         body:
           result.reassignedIssueCount > 0
             ? `${result.reassignedIssueCount} assigned task${result.reassignedIssueCount === 1 ? "" : "s"} cleaned up.`
@@ -227,7 +228,7 @@ export function CompanyAccess() {
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to remove member",
+        title: tUI("Failed to remove member"),
         body: error instanceof Error ? error.message : "Unknown error",
         tone: "error",
       });
@@ -246,11 +247,11 @@ export function CompanyAccess() {
   }, [removingMember]);
 
   if (!selectedCompanyId) {
-    return <div className="text-sm text-muted-foreground">Select an organization to manage access.</div>;
+    return <div className="text-sm text-muted-foreground">{tUI("Select an organization to manage access.")}</div>;
   }
 
   if (membersQuery.isLoading) {
-    return <div className="text-sm text-muted-foreground">Loading organization access…</div>;
+    return <div className="text-sm text-muted-foreground">{tUI("Loading organization access…")}</div>;
   }
 
   if (membersQuery.error) {
@@ -283,11 +284,11 @@ export function CompanyAccess() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-lg font-semibold">Organization Members</h1>
+          <h1 className="text-lg font-semibold">{tUI("Organization Members")}</h1>
         </div>
         {cloudInviteUrl && (
           <Button asChild>
-            <a href={cloudInviteUrl}><UserPlus />Invite people</a>
+            <a href={cloudInviteUrl}><UserPlus />{tUI("Invite people")}</a>
           </Button>
         )}
       </div>
@@ -296,8 +297,8 @@ export function CompanyAccess() {
         {!hideInvitesTab && (
           <PageTabBar
             items={[
-              { value: "members", label: "Members" },
-              { value: "invites", label: "Invites" },
+              { value: "members", label: tUI("Members") },
+              { value: "invites", label: tUI("Invites") },
             ]}
             align="start"
             value={activeTab}
@@ -307,9 +308,7 @@ export function CompanyAccess() {
         <TabsContent value="members" className="space-y-8">
 
       {access && !access.currentUserRole && (
-        <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
-          This account can manage access here through instance-admin privileges, but it does not currently hold an active organization membership.
-        </div>
+        <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">{tUI("This account can manage access here through instance-admin privileges, but it does not currently hold an active organization membership.")}</div>
       )}
 
       <section className="space-y-4">
@@ -317,12 +316,10 @@ export function CompanyAccess() {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold">Pending human joins</h3>
-                <p className="text-sm text-muted-foreground">
-                  Review pending join requests before they become active organization members.
-                </p>
+                <h3 className="text-sm font-semibold">{tUI("Pending human joins")}</h3>
+                <p className="text-sm text-muted-foreground">{tUI("Review pending join requests before they become active organization members.")}</p>
               </div>
-              <Badge variant="outline">{pendingHumanJoinRequests.length} pending</Badge>
+              <Badge variant="outline">{pendingHumanJoinRequests.length}{tUI(" pending")}</Badge>
             </div>
             <div className="space-y-3">
               {pendingHumanJoinRequests.map((request) => (
@@ -332,7 +329,7 @@ export function CompanyAccess() {
                     request.requesterUser?.name ||
                     request.requestEmailSnapshot ||
                     request.requestingUserId ||
-                    "Unknown human requester"
+                    tUI("Unknown human requester")
                   }
                   subtitle={
                     request.requesterUser?.email ||
@@ -346,8 +343,8 @@ export function CompanyAccess() {
                       : "Invite metadata unavailable"
                   }
                   detail={`Submitted ${new Date(request.createdAt).toLocaleString()}`}
-                  approveLabel="Approve human"
-                  rejectLabel="Reject human"
+                  approveLabel={tUI("Approve human")}
+                  rejectLabel={tUI("Reject human")}
                   disabled={joinRequestActionPending}
                   onApprove={() => approveJoinRequestMutation.mutate(request.id)}
                   onReject={() => rejectJoinRequestMutation.mutate(request.id)}
@@ -361,19 +358,17 @@ export function CompanyAccess() {
           <table className="w-full min-w-(--sz-44rem) text-left text-sm">
             <thead>
               <tr className="border-b border-border text-muted-foreground">
-                <th className="px-3 py-2 font-medium">Name</th>
-                <th className="px-3 py-2 font-medium">Email</th>
-                <th className="px-3 py-2 font-medium">Role</th>
-                <th className="px-3 py-2 font-medium">Status</th>
-                <th className="px-3 py-2 text-right font-medium">Action</th>
+                <th className="px-3 py-2 font-medium">{tUI("Name")}</th>
+                <th className="px-3 py-2 font-medium">{tUI("Email")}</th>
+                <th className="px-3 py-2 font-medium">{tUI("Role")}</th>
+                <th className="px-3 py-2 font-medium">{tUI("Status")}</th>
+                <th className="px-3 py-2 text-right font-medium">{tUI("Action")}</th>
               </tr>
             </thead>
             <tbody>
               {members.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-8 text-muted-foreground">
-                    No user memberships found for this organization yet.
-                  </td>
+                  <td colSpan={5} className="px-3 py-8 text-muted-foreground">{tUI("No user memberships found for this organization yet.")}</td>
                 </tr>
               ) : members.map((member) => {
                 const removalReason = member.removal?.reason ?? null;
@@ -395,8 +390,8 @@ export function CompanyAccess() {
                     </td>
                     <td className="px-3 py-3">
                       {member.membershipRole
-                        ? HUMAN_COMPANY_MEMBERSHIP_ROLE_LABELS[member.membershipRole]
-                        : "Unset"}
+                        ? tUI(HUMAN_COMPANY_MEMBERSHIP_ROLE_LABELS[member.membershipRole])
+                        : tUI("Unset")}
                     </td>
                     <td className="px-3 py-3">
                       <Badge variant={member.status === "active" ? "secondary" : member.status === "suspended" ? "destructive" : "outline"}>
@@ -405,9 +400,7 @@ export function CompanyAccess() {
                     </td>
                     <td className="px-3 py-3 text-right">
                       <div className="flex justify-end gap-2">
-                        <Button size="sm" variant="outline" onClick={() => setEditingMemberId(member.id)}>
-                          Edit
-                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => setEditingMemberId(member.id)}>{tUI("Edit")}</Button>
                         <span
                           className="inline-flex"
                           title={!canArchive ? removalReason ?? undefined : undefined}
@@ -419,9 +412,7 @@ export function CompanyAccess() {
                             disabled={!canArchive}
                             title={!canArchive ? removalReason ?? undefined : undefined}
                           >
-                            <Trash2 className="mr-1 h-3.5 w-3.5" />
-                            Remove
-                          </Button>
+                            <Trash2 className="mr-1 h-3.5 w-3.5" />{tUI("Remove")}</Button>
                         </span>
                       </div>
                     </td>
@@ -436,16 +427,15 @@ export function CompanyAccess() {
       <Dialog open={!!editingMember} onOpenChange={(open) => !open && setEditingMemberId(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Edit member</DialogTitle>
-            <DialogDescription>
-              Update organization role and membership status for {editingMember?.user?.name || editingMember?.user?.email || editingMember?.principalId}.
+            <DialogTitle>{tUI("Edit member")}</DialogTitle>
+            <DialogDescription>{tUI("Update organization role and membership status for ")}{editingMember?.user?.name || editingMember?.user?.email || editingMember?.principalId}.
             </DialogDescription>
           </DialogHeader>
           {editingMember && (
             <div className="space-y-5">
               <div className="grid gap-4 md:grid-cols-2">
                 <label className="space-y-2 text-sm">
-                  <span className="font-medium">Organization role</span>
+                  <span className="font-medium">{tUI("Organization role")}</span>
                   <select
                     className="w-full rounded-md border border-border bg-background px-3 py-2"
                     value={draftRole ?? ""}
@@ -453,16 +443,16 @@ export function CompanyAccess() {
                       setDraftRole((event.target.value || null) as CompanyMember["membershipRole"])
                     }
                   >
-                    <option value="">Unset</option>
+                    <option value="">{tUI("Unset")}</option>
                     {Object.entries(HUMAN_COMPANY_MEMBERSHIP_ROLE_LABELS).map(([value, label]) => (
                       <option key={value} value={value}>
-                        {label}
+                        {tUI(label)}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="space-y-2 text-sm">
-                  <span className="font-medium">Membership status</span>
+                  <span className="font-medium">{tUI("Membership status")}</span>
                   <select
                     className="w-full rounded-md border border-border bg-background px-3 py-2"
                     value={draftStatus}
@@ -470,18 +460,16 @@ export function CompanyAccess() {
                       setDraftStatus(event.target.value as EditableMemberStatus)
                     }
                   >
-                    <option value="active">Active</option>
-                    <option value="pending">Pending</option>
-                    <option value="suspended">Suspended</option>
+                    <option value="active">{tUI("Active")}</option>
+                    <option value="pending">{tUI("Pending")}</option>
+                    <option value="suspended">{tUI("Suspended")}</option>
                   </select>
                 </label>
               </div>
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditingMemberId(null)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setEditingMemberId(null)}>{tUI("Cancel")}</Button>
             <Button
               onClick={() => {
                 if (!editingMember) return;
@@ -493,7 +481,7 @@ export function CompanyAccess() {
               }}
               disabled={updateMemberMutation.isPending}
             >
-              {updateMemberMutation.isPending ? "Saving…" : "Save member"}
+              {updateMemberMutation.isPending ? tUI("Saving…") : tUI("Save member")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -502,10 +490,8 @@ export function CompanyAccess() {
       <Dialog open={!!removingMember} onOpenChange={(open) => !open && setRemovingMemberId(null)}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Remove member</DialogTitle>
-            <DialogDescription>
-              Archive {memberDisplayName(removingMember)} and move active assignments before hiding this user from assignment fields.
-            </DialogDescription>
+            <DialogTitle>{tUI("Remove member")}</DialogTitle>
+            <DialogDescription>{tUI("Archive ")}{memberDisplayName(removingMember)}{tUI(" and move active assignments before hiding this user from assignment fields.")}</DialogDescription>
           </DialogHeader>
           {removingMember && (
             <div className="space-y-5">
@@ -514,22 +500,22 @@ export function CompanyAccess() {
                 <div className="text-sm text-muted-foreground">{removingMember.user?.email || removingMember.principalId}</div>
                 <div className="mt-2 text-sm text-muted-foreground">
                   {assignedIssuesQuery.isLoading
-                    ? "Checking assigned tasks..."
-                    : `${assignedIssues.length} open assigned task${assignedIssues.length === 1 ? "" : "s"}`}
+                    ? tUI("Checking assigned tasks...")
+                    : tUI("{{value0}} open assigned task{{value1}}", { value0: (assignedIssues.length), value1: (assignedIssues.length === 1 ? "" : "s") })}
                 </div>
               </div>
 
               {assignedIssues.length > 0 ? (
                 <div className="space-y-2">
-                  <div className="text-sm font-medium">Task reassignment</div>
+                  <div className="text-sm font-medium">{tUI("Task reassignment")}</div>
                   <select
                     className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
                     value={reassignmentTarget}
                     onChange={(event) => setReassignmentTarget(event.target.value)}
                   >
-                    <option value="__unassigned">Leave unassigned</option>
+                    <option value="__unassigned">{tUI("Leave unassigned")}</option>
                     {activeReassignmentUsers.length > 0 ? (
-                      <optgroup label="Humans">
+                      <optgroup label={tUI("Humans")}>
                         {activeReassignmentUsers.map((member) => (
                           <option key={member.id} value={`user:${member.principalId}`}>
                             {memberDisplayName(member)}
@@ -538,10 +524,10 @@ export function CompanyAccess() {
                       </optgroup>
                     ) : null}
                     {activeReassignmentAgents.length > 0 ? (
-                      <optgroup label="Agents">
+                      <optgroup label={tUI("Agents")}>
                         {activeReassignmentAgents.map((agent) => (
                           <option key={agent.id} value={`agent:${agent.id}`}>
-                            {agent.name} ({agent.role})
+                            {agent.name} ({tEnum(agent.role)})
                           </option>
                         ))}
                       </optgroup>
@@ -556,7 +542,7 @@ export function CompanyAccess() {
                     ))}
                     {assignedIssues.length > 6 ? (
                       <div className="px-3 py-2 text-sm text-muted-foreground">
-                        {assignedIssues.length - 6} more task{assignedIssues.length - 6 === 1 ? "" : "s"}
+                        {assignedIssues.length - 6}{tUI(" more task")}{assignedIssues.length - 6 === 1 ? "" : "s"}
                       </div>
                     ) : null}
                   </div>
@@ -565,9 +551,7 @@ export function CompanyAccess() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRemovingMemberId(null)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setRemovingMemberId(null)}>{tUI("Cancel")}</Button>
             <Button
               variant="destructive"
               onClick={() => {
@@ -579,7 +563,7 @@ export function CompanyAccess() {
               }}
               disabled={archiveMemberMutation.isPending || assignedIssuesQuery.isLoading}
             >
-              {archiveMemberMutation.isPending ? "Removing..." : "Remove member"}
+              {archiveMemberMutation.isPending ? tUI("Removing...") : tUI("Remove member")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -606,8 +590,8 @@ export function CompanyAccessLegacyRoute() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "Access" },
+      { label: tUI("Settings"), href: "/company/settings" },
+      { label: tUI("Access") },
     ]);
   }, [setBreadcrumbs]);
 
@@ -617,7 +601,7 @@ export function CompanyAccessLegacyRoute() {
   }
 
   if (isLoading) {
-    return <div className="text-sm text-muted-foreground">Checking for advanced permission extensions...</div>;
+    return <div className="text-sm text-muted-foreground">{tUI("Checking for advanced permission extensions...")}</div>;
   }
 
   return (
@@ -625,29 +609,25 @@ export function CompanyAccessLegacyRoute() {
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-lg font-semibold">Advanced Permissions</h1>
+          <h1 className="text-lg font-semibold">{tUI("Advanced Permissions")}</h1>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Advanced access, scoped assignment, and explicit grant controls are provided by installed organization settings extensions.
-        </p>
+        <p className="text-sm text-muted-foreground">{tUI("Advanced access, scoped assignment, and explicit grant controls are provided by installed organization settings extensions.")}</p>
       </div>
 
       <div className="space-y-4 rounded-xl border border-border px-5 py-5">
         <div className="space-y-2">
-          <h2 className="text-sm font-semibold">Advanced permissions unavailable</h2>
-          <p className="text-sm text-muted-foreground">
-            Core Paperclip keeps enforcing organization boundaries and any existing restrictive policy data, but editing advanced permissions requires an installed extension.
-          </p>
+          <h2 className="text-sm font-semibold">{tUI("Advanced permissions unavailable")}</h2>
+          <p className="text-sm text-muted-foreground">{tUI("Core Paperclip keeps enforcing organization boundaries and any existing restrictive policy data, but editing advanced permissions requires an installed extension.")}</p>
           {errorMessage ? (
-            <p className="text-sm text-destructive">Plugin extensions unavailable: {errorMessage}</p>
+            <p className="text-sm text-destructive">{tUI("Plugin extensions unavailable: ")}{errorMessage}</p>
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild>
-            <Link to="/company/settings/members">Open Members</Link>
+            <Link to="/company/settings/members">{tUI("Open Members")}</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/company/settings/members?tab=invites">Open Invites</Link>
+            <Link to="/company/settings/members?tab=invites">{tUI("Open Invites")}</Link>
           </Button>
         </div>
       </div>
@@ -656,7 +636,7 @@ export function CompanyAccessLegacyRoute() {
 }
 
 function memberDisplayName(member: CompanyMember | null) {
-  if (!member) return "this member";
+  if (!member) return tUI("this member");
   return member.user?.name?.trim() || member.user?.email || member.principalId;
 }
 

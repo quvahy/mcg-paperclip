@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LabGroup } from "../../kit";
@@ -109,13 +110,13 @@ export function StackTile({ group }: { group: LabGroup }) {
             {/* Always two lines — what is in it, then when — so the feet of a row line up; a long count wraps inside its own line. */}
             <p className={cn(META_TEXT, "flex min-w-0 flex-1 flex-col text-(--solid-meta)")}>
               <Counts lead={count} of={group.artifacts} />
-              <span className="truncate">Updated {group.updatedLabel}</span>
+              <span className="truncate">{tUI("Updated ")}{group.updatedLabel}</span>
             </p>
             <a
               data-primary
               href={`#stack-${group.taskIdentifier}`}
-              aria-label={`Open stack ${group.taskIdentifier}: ${group.title}, ${count}`}
-              title={`Open stack ${group.taskIdentifier}: ${group.title}\n${count} · Updated ${group.updatedLabel}`}
+              aria-label={tUI("Open stack {{value0}}: {{value1}}, {{value2}}", { value0: (group.taskIdentifier), value1: (group.title), value2: (count) })}
+              title={tUI("Open stack {{value0}}: {{value1}}\n{{value2}} · Updated {{value3}}", { value0: (group.taskIdentifier), value1: (group.title), value2: (count), value3: (group.updatedLabel) })}
               // The cover reaches up over the pile, so the whole object is one target.
               className={cn(BUTTON, BUTTON_PRIMARY, COVER, "w-7 cursor-pointer px-0 after:-top-7 after:cursor-pointer")}
             >

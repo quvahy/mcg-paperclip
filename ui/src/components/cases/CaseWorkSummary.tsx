@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { Clock3 } from "lucide-react";
 import type { CaseDetail, CaseHandoffView } from "@/api/cases";
 import { AgentIdentity } from "@/components/AgentIdentity";
@@ -26,23 +27,23 @@ export function CaseWorkSummary({ caseData, pendingHandoff, agents }: {
     ?? (pending?.state === "awaiting_release" ? `Waiting for ${from} to finish.`
       : destination?.status === "paused" ? `${to} is paused.` : `Waiting for ${to} to start.`);
 
-  return <section className="space-y-3" aria-label="Case work">
-    <h2 className="text-sm font-semibold">Work</h2>
+  return <section className="space-y-3" aria-label={tUI("Case work")}>
+    <h2 className="text-sm font-semibold">{tUI("Work")}</h2>
     {caseData.workIssueId ? <div className="space-y-3">
       {task ? <div>
-        <PropertyRow label="Task"><IssueReferencePill issue={task} className="min-h-11 md:min-h-0" /></PropertyRow>
-        <PropertyRow label="Workflow"><span className="text-sm">{caseData.workflow?.name ?? "Case instructions"}</span></PropertyRow>
-        {caseData.phase && <PropertyRow label="Phase"><span className="text-sm">{caseData.phase}</span></PropertyRow>}
-        <PropertyRow label="Agent">{assignee ? <AgentIdentity agent={assignee} size="xs" /> : <span className="text-sm text-muted-foreground">Unassigned</span>}</PropertyRow>
-        <PropertyRow label="Task status"><IssueStatusBadge status={task.status} /></PropertyRow>
-      </div> : <p className="text-sm text-muted-foreground">The primary task is unavailable.</p>}
+        <PropertyRow label={tUI("Task")}><IssueReferencePill issue={task} className="min-h-11 md:min-h-0" /></PropertyRow>
+        <PropertyRow label={tUI("Workflow")}><span className="text-sm">{caseData.workflow?.name ?? tUI("Case instructions")}</span></PropertyRow>
+        {caseData.phase && <PropertyRow label={tUI("Phase")}><span className="text-sm">{caseData.phase}</span></PropertyRow>}
+        <PropertyRow label={tUI("Agent")}>{assignee ? <AgentIdentity agent={assignee} size="xs" /> : <span className="text-sm text-muted-foreground">{tUI("Unassigned")}</span>}</PropertyRow>
+        <PropertyRow label={tUI("Task status")}><IssueStatusBadge status={task.status} /></PropertyRow>
+      </div> : <p className="text-sm text-muted-foreground">{tUI("The primary task is unavailable.")}</p>}
       {pending && pending.state !== "delivered" && pending.state !== "completed" && pending.state !== "cancelled" && <div className="flex items-start gap-2 text-sm">
         <Clock3 aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 space-y-1">
-          {pending.state === "awaiting_release" && <p>Next: {pending.workflowTransition?.to.name ?? "Case instructions"} · {pending.phase}</p>}
+          {pending.state === "awaiting_release" && <p>{tUI("Next: ")}{pending.workflowTransition?.to.name ?? tUI("Case instructions")} · {pending.phase}</p>}
           <p className="text-xs leading-relaxed text-muted-foreground">{waiting}</p>
         </div>
       </div>}
-    </div> : <p className="text-sm text-muted-foreground">No task linked</p>}
+    </div> : <p className="text-sm text-muted-foreground">{tUI("No task linked")}</p>}
   </section>;
 }

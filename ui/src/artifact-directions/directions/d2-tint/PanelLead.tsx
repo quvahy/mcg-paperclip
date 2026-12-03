@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact } from "../../kit";
@@ -47,7 +48,7 @@ export function PanelPicture({ artifact, onError }: { artifact: LabArtifact; onE
   return (
     <FoldedPreview artifact={artifact} fold="lg" fit="contain" play={false} className={cn(box, video ? "z-10" : null)} onError={onError}>
       {video ? (
-        <button type="button" aria-label={`Play video: ${artifact.title}`} onClick={() => setPlaying(true)} className={cn("group/play absolute inset-0 cursor-pointer", PLAY_RING)}>
+        <button type="button" aria-label={tUI("Play video: {{value0}}", { value0: (artifact.title) })} onClick={() => setPlaying(true)} className={cn("group/play absolute inset-0 cursor-pointer", PLAY_RING)}>
           {/* The disc is the button's visible state: it darkens under the pointer and grows while pressed. */}
           <PlayMark fold="lg" className={cn("group-hover/play:bg-(--tint-scrim-strong) group-active/play:scale-95", MOTION)} />
           {artifact.durationLabel ? <span className={DURATION}>{artifact.durationLabel}</span> : null}

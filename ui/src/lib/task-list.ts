@@ -1,14 +1,15 @@
+import { tUI } from "../i18n/ui-text";
 /** Ordered columns and token references shared by the proposed header and rows. */
 export const taskListColumns = [
-  { id: "task", label: "Task", width: "var(--task-list-column-task)" },
-  { id: "taskId", label: "Task ID", width: "var(--task-list-column-task-id)" },
-  { id: "createdBy", label: "Created by", width: "var(--task-list-column-created-by)" },
-  { id: "assignee", label: "Assignee", width: "var(--task-list-column-assignee)" },
-  { id: "project", label: "Project", width: "var(--task-list-column-project)" },
-  { id: "parentTask", label: "Parent Task", width: "var(--task-list-column-parent)" },
-  { id: "tags", label: "Tags", width: "var(--task-list-column-tags)" },
-  { id: "worktree", label: "Worktree", width: "var(--task-list-column-worktree)" },
-  { id: "lastUpdated", label: "Last updated", width: "var(--task-list-column-updated)" },
+  { id: "task", label: tUI("Task"), width: "var(--task-list-column-task)" },
+  { id: "taskId", label: tUI("Task ID"), width: "var(--task-list-column-task-id)" },
+  { id: "createdBy", label: tUI("Created by"), width: "var(--task-list-column-created-by)" },
+  { id: "assignee", label: tUI("Assignee"), width: "var(--task-list-column-assignee)" },
+  { id: "project", label: tUI("Project"), width: "var(--task-list-column-project)" },
+  { id: "parentTask", label: tUI("Parent Task"), width: "var(--task-list-column-parent)" },
+  { id: "tags", label: tUI("Tags"), width: "var(--task-list-column-tags)" },
+  { id: "worktree", label: tUI("Worktree"), width: "var(--task-list-column-worktree)" },
+  { id: "lastUpdated", label: tUI("Last updated"), width: "var(--task-list-column-updated)" },
 ] as const;
 
 export type TaskListColumnId = (typeof taskListColumns)[number]["id"];

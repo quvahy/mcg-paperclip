@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { useState } from "react";
 import { ArrowLeft, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -19,13 +20,13 @@ import { SingleTile, StackTile } from "./Tile";
 type Filter = "tasks" | "all" | MediaKind;
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
-  { id: "tasks", label: "Tasks" },
-  { id: "all", label: "All files" },
-  { id: "image", label: "Images" },
-  { id: "video", label: "Videos" },
-  { id: "document", label: "Documents" },
-  { id: "text", label: "Text" },
-  { id: "file", label: "Files" },
+  { id: "tasks", label: tUI("Tasks") },
+  { id: "all", label: tUI("All files") },
+  { id: "image", label: tUI("Images") },
+  { id: "video", label: tUI("Videos") },
+  { id: "document", label: tUI("Documents") },
+  { id: "text", label: tUI("Text") },
+  { id: "file", label: tUI("Files") },
 ];
 
 const newestFirst = (a: LabArtifact, b: LabArtifact) => b.updatedAt.localeCompare(a.updatedAt);
@@ -39,9 +40,9 @@ function Toolbar({ filter, onFilter }: { filter: Filter; onFilter: (filter: Filt
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="relative w-full sm:max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input readOnly className="h-9 pl-9 pr-9 text-sm" placeholder="Search artifacts..." aria-label="Search artifacts" />
+        <Input readOnly className="h-9 pl-9 pr-9 text-sm" placeholder={tUI("Search artifacts...")} aria-label={tUI("Search artifacts")} />
       </div>
-      <div role="tablist" aria-label="Show artifacts by task or by type" className="flex flex-wrap items-center gap-1.5">
+      <div role="tablist" aria-label={tUI("Show artifacts by task or by type")} className="flex flex-wrap items-center gap-1.5">
         {FILTERS.map(({ id, label }) => (
           <button
             key={id}
@@ -66,9 +67,7 @@ function StackHeader({ group }: { group: LabGroup }) {
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground">
-        <ArrowLeft className="h-3.5 w-3.5" />
-        All stacks
-      </span>
+        <ArrowLeft className="h-3.5 w-3.5" />{tUI("All stacks")}</span>
       <span className="truncate text-muted-foreground">
         <span className="text-foreground/80">{group.taskIdentifier}</span> {group.title}
       </span>

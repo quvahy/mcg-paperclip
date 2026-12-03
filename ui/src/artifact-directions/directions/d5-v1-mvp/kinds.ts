@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { Archive, CodeXml, File, FileText, Film, Globe, Image, Music, Presentation, Table2, type LucideIcon } from "lucide-react";
 import type { LabArtifact, LabKind } from "../../kit";
 
@@ -31,22 +32,22 @@ export function treatmentOf(artifact: LabArtifact): Treatment {
 export const isPortrait = (artifact: LabArtifact) => (artifact.aspect ?? 1) < 1;
 
 const FALLBACK_LABEL: Record<LabKind, string> = {
-  document: "MD",
-  pdf: "PDF",
-  slides: "PPTX",
-  sheet: "CSV",
-  archive: "ZIP",
-  code: "CODE",
-  file: "FILE",
-  link: "URL",
-  image: "IMG",
-  video: "VIDEO",
+  document: tUI("MD"),
+  pdf: tUI("PDF"),
+  slides: tUI("PPTX"),
+  sheet: tUI("CSV"),
+  archive: tUI("ZIP"),
+  code: tUI("CODE"),
+  file: tUI("FILE"),
+  link: tUI("URL"),
+  image: tUI("IMG"),
+  video: tUI("VIDEO"),
 };
 
 /** The type in caps, from the real extension when there is one. */
 export function labelOf(artifact: LabArtifact): string {
   const ext = artifact.ext ?? artifact.filename?.match(/\.([a-z0-9]+)$/i)?.[1];
-  if (artifact.kind === "link") return "URL";
+  if (artifact.kind === "link") return tUI("URL");
   return (ext ?? FALLBACK_LABEL[artifact.kind]).toUpperCase();
 }
 

@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useState } from "react";
 import type { IssueBlockerAttention } from "@paperclipai/shared";
 import { cn } from "../lib/utils";
@@ -25,32 +26,32 @@ interface StatusIconProps {
 }
 
 function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | undefined) {
-  if (!blockerAttention || blockerAttention.state === "none") return "Blocked";
+  if (!blockerAttention || blockerAttention.state === "none") return tUI("Blocked");
 
   if (blockerAttention.reason === "active_child") {
     const count = blockerAttention.coveredBlockerCount;
     if (count === 1 && blockerAttention.sampleBlockerIdentifier) {
-      return `Blocked · waiting on active sub-task ${blockerAttention.sampleBlockerIdentifier}`;
+      return tUI("Blocked · waiting on active sub-task {{value0}}", { value0: (blockerAttention.sampleBlockerIdentifier) });
     }
-    if (count === 1) return "Blocked · waiting on 1 active sub-task";
-    return `Blocked · waiting on ${count} active sub-tasks`;
+    if (count === 1) return tUI("Blocked · waiting on 1 active sub-task");
+    return tUI("Blocked · waiting on {{value0}} active sub-tasks", { value0: (count) });
   }
 
   if (blockerAttention.reason === "active_dependency") {
     const count = blockerAttention.coveredBlockerCount;
     if (count === 1 && blockerAttention.sampleBlockerIdentifier) {
-      return `Blocked · covered by active dependency ${blockerAttention.sampleBlockerIdentifier}`;
+      return tUI("Blocked · covered by active dependency {{value0}}", { value0: (blockerAttention.sampleBlockerIdentifier) });
     }
-    if (count === 1) return "Blocked · covered by 1 active dependency";
-    return `Blocked · covered by ${count} active dependencies`;
+    if (count === 1) return tUI("Blocked · covered by 1 active dependency");
+    return tUI("Blocked · covered by {{value0}} active dependencies", { value0: (count) });
   }
 
   if (blockerAttention.reason === "stalled_review") {
     const count = blockerAttention.stalledBlockerCount;
     const leaf = blockerAttention.sampleStalledBlockerIdentifier ?? blockerAttention.sampleBlockerIdentifier;
-    if (count === 1 && leaf) return `Blocked · review stalled on ${leaf}`;
-    if (count === 1) return "Blocked · review stalled with no clear next step";
-    return `Blocked · ${count} reviews stalled with no clear next step`;
+    if (count === 1 && leaf) return tUI("Blocked · review stalled on {{value0}}", { value0: (leaf) });
+    if (count === 1) return tUI("Blocked · review stalled with no clear next step");
+    return tUI("Blocked · {{value0}} reviews stalled with no clear next step", { value0: (count) });
   }
 
   if (blockerAttention.reason === "attention_required") {
@@ -60,10 +61,10 @@ function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | 
     if (coveredCount > 0) {
       return `Blocked · ${attentionCopy}; ${coveredCount} covered by active work`;
     }
-    return `Blocked · ${attentionCopy}`;
+    return tUI("Blocked · {{value0}}", { value0: (attentionCopy) });
   }
 
-  return "Blocked";
+  return tUI("Blocked");
 }
 
 /** Shared accessible/tooltip copy, including waiting and covered-blocker states. */
@@ -119,7 +120,7 @@ export function StatusIcon({ status, externalConversationState, blockerAttention
   const trigger = showLabel ? (
     <button
       type="button"
-      aria-label={`Change status (current: ${ariaLabel})`}
+      aria-label={tUI("Change status (current: {{value0}})", { value0: (ariaLabel) })}
       className="inline-flex min-h-5 items-center gap-1.5 cursor-pointer hover:bg-accent/50 rounded px-1 -mx-1 py-0.5 transition-colors"
     >
       {glyph}
@@ -129,7 +130,7 @@ export function StatusIcon({ status, externalConversationState, blockerAttention
     <button
       type="button"
       data-slot="icon-button"
-      aria-label={`Change status (current: ${ariaLabel})`}
+      aria-label={tUI("Change status (current: {{value0}})", { value0: (ariaLabel) })}
       className="inline-flex cursor-pointer items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-(length:--rad-3) focus-visible:ring-ring"
     >
       {glyph}

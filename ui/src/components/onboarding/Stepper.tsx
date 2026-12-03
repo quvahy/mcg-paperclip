@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { cn } from "../../lib/utils";
 
 /**
@@ -115,7 +116,7 @@ export function Stepper({
           <button
             key={segment}
             type="button"
-            aria-label={labels[segment - 1] ?? `Step ${segment}`}
+            aria-label={labels[segment - 1] ?? tUI("Step {{value0}}", { value0: (segment) })}
             aria-current={segment === step ? "step" : undefined}
             disabled={!jumpable}
             onClick={() => jumpable && onJumpToStep?.(segment)}
@@ -133,8 +134,7 @@ export function Stepper({
         );
       })}
       {/* Out of flow, so it neither takes a row nor picks up the gap. */}
-      <span className="sr-only">
-        Step {step} of {total}
+      <span className="sr-only">{tUI("Step ")}{step}{tUI(" of ")}{total}
       </span>
     </div>
   );

@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import type { SecretStatus, UserSecretCoverageSummary } from "@paperclipai/shared";
 import { UserRound } from "lucide-react";
 import { cn } from "../../lib/utils";
@@ -61,11 +62,11 @@ export function myValueTone(state: MyValueState): string {
 export function myValueLabel(state: MyValueState): string {
   switch (state) {
     case "set":
-      return "Value set";
+      return tUI("Value set");
     case "not_set":
-      return "Not set";
+      return tUI("Not set");
     case "inactive":
-      return "Disabled";
+      return tUI("Disabled");
   }
 }
 
@@ -76,5 +77,5 @@ export function myValueLabel(state: MyValueState): string {
 export function coverageSummaryLabel(summary: UserSecretCoverageSummary | undefined): string {
   if (!summary) return "—";
   const total = summary.configuredCount + summary.missingCount + summary.inactiveCount;
-  return `${summary.configuredCount} of ${total} set`;
+  return tUI("{{value0}} of {{value1}} set", { value0: (summary.configuredCount), value1: (total) });
 }

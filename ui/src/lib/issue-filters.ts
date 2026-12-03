@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { isAgentCreatedIssue, type ExternalObjectSummary, type Issue } from "@paperclipai/shared";
 
 export type IssueFilterWorkspaceLookup = {
@@ -63,13 +64,13 @@ export const externalObjectFilterOrder = [
 ];
 
 const EXTERNAL_OBJECT_FILTER_LABELS: Record<string, string> = {
-  failed: "Any failed",
-  waiting: "Any waiting",
-  running: "Any running",
-  auth_required: "Auth required",
-  unreachable: "Unreachable",
-  stale: "Stale",
-  none: "No external objects",
+  failed: tUI("Any failed"),
+  waiting: tUI("Any waiting"),
+  running: tUI("Any running"),
+  auth_required: tUI("Auth required"),
+  unreachable: tUI("Unreachable"),
+  stale: tUI("Stale"),
+  none: tUI("No external objects"),
 };
 
 export function externalObjectFilterLabel(value: string): string {
@@ -80,10 +81,10 @@ export const issueStatusOrder = ["in_progress", "todo", "backlog", "in_review", 
 export const issuePriorityOrder = ["critical", "high", "medium", "low"];
 
 export const issueQuickFilterPresets = [
-  { label: "All", statuses: [] as string[] },
-  { label: "Active", statuses: ["todo", "in_progress", "in_review", "blocked"] },
-  { label: "Backlog", statuses: ["backlog"] },
-  { label: "Done", statuses: ["done", "cancelled"] },
+  { label: tUI("All"), statuses: [] as string[] },
+  { label: tUI("Active"), statuses: ["todo", "in_progress", "in_review", "blocked"] },
+  { label: tUI("Backlog"), statuses: ["backlog"] },
+  { label: tUI("Done"), statuses: ["done", "cancelled"] },
 ];
 
 export function issueFilterLabel(value: string): string {

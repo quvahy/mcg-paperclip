@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import type {
   ToolApplication,
   ToolConnection,
@@ -38,10 +39,10 @@ export function tokenStatus(
 }
 
 export const TOKEN_STATUS_LABEL: Record<TokenStatus, string> = {
-  active: "Active",
-  expiring: "Expiring",
-  expired: "Expired",
-  revoked: "Revoked",
+  active: tUI("Active"),
+  expiring: tUI("Expiring"),
+  expired: tUI("Expired"),
+  revoked: tUI("Revoked"),
 };
 
 /** Count of tokens that can currently authenticate (not revoked, not expired). */
@@ -103,13 +104,13 @@ export function isGatewayOn(gateway: ToolMcpGatewayWithTokens): boolean {
 
 /** Human summary of how many tools a profile allows. */
 export function allowedToolsLabel(profile: ToolProfileWithDetails | undefined): string {
-  if (!profile) return "Profile unavailable";
+  if (!profile) return tUI("Profile unavailable");
   const { accessMode, allowedToolCount, totalToolCount, excludedToolCount } = profile.summary;
   const count =
     accessMode === "all_except"
       ? Math.max(totalToolCount - excludedToolCount, 0)
       : allowedToolCount;
-  if (count === 0) return "No tools allowed";
+  if (count === 0) return tUI("No tools allowed");
   return `${count} ${count === 1 ? "tool" : "tools"}`;
 }
 

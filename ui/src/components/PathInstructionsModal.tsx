@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useState } from "react";
 import { Apple, Monitor, Terminal } from "lucide-react";
 import {
@@ -12,9 +13,9 @@ import { cn } from "@/lib/utils";
 type Platform = "mac" | "windows" | "linux";
 
 const platforms: { id: Platform; label: string; icon: typeof Apple }[] = [
-  { id: "mac", label: "macOS", icon: Apple },
-  { id: "windows", label: "Windows", icon: Monitor },
-  { id: "linux", label: "Linux", icon: Terminal },
+  { id: "mac", label: tUI("macOS"), icon: Apple },
+  { id: "windows", label: tUI("Windows"), icon: Monitor },
+  { id: "linux", label: tUI("Linux"), icon: Terminal },
 ];
 
 const instructions: Record<Platform, { steps: string[]; tip?: string }> = {
@@ -69,12 +70,9 @@ export function PathInstructionsModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-base">How to get a full path</DialogTitle>
-          <DialogDescription>
-            Paste the absolute path (e.g.{" "}
-            <code className="text-xs bg-muted px-1 py-0.5 rounded">/Users/you/project</code>
-            ) into the input field.
-          </DialogDescription>
+          <DialogTitle className="text-base">{tUI("How to get a full path")}</DialogTitle>
+          <DialogDescription>{tUI("Paste the absolute path (e.g.")}{" "}
+            <code className="text-xs bg-muted px-1 py-0.5 rounded">/Users/you/project</code>{tUI(") into the input field.")}</DialogDescription>
         </DialogHeader>
 
         {/* Platform tabs */}
@@ -134,9 +132,7 @@ export function ChoosePathButton({ className }: { className?: string }) {
           className,
         )}
         onClick={() => setOpen(true)}
-      >
-        Choose
-      </button>
+      >{tUI("Choose")}</button>
       <PathInstructionsModal open={open} onOpenChange={setOpen} />
     </>
   );

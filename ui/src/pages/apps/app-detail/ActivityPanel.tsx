@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { useMemo } from "react";
 import {
   humanizeConnectionDisplayName,
@@ -76,7 +77,7 @@ function RecentActivity({
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">Recent activity</h2>
+        <h2 className="text-lg font-semibold text-foreground">{tUI("Recent activity")}</h2>
       </div>
       {loading ? (
         <div className="space-y-2 py-4">
@@ -84,7 +85,7 @@ function RecentActivity({
           <Skeleton className="h-4 w-2/3" />
         </div>
       ) : rows.length === 0 ? (
-        <p className="py-5 text-sm text-muted-foreground">No activity yet.</p>
+        <p className="py-5 text-sm text-muted-foreground">{tUI("No activity yet.")}</p>
       ) : (
         <ul className="divide-y divide-border">
           {rows.map((row) => (
@@ -94,8 +95,7 @@ function RecentActivity({
                 <span className="block text-foreground">{row.primary}</span>
                 <span className="block truncate text-xs text-muted-foreground">
                   {row.issue ? (
-                    <>
-                      while working on{" "}
+                    <>{tUI("while working on")}{" "}
                       <Link
                         to={`/issues/${row.issue.identifier}`}
                         className="font-medium text-muted-foreground hover:text-foreground hover:underline"
@@ -151,9 +151,9 @@ export function resolveActorLabel(
   if (actorId) {
     const label = userLabelById?.get(actorId);
     if (label) return label;
-    if (actorId === "local-board") return "Board";
+    if (actorId === "local-board") return tUI("Board");
   }
-  return "Someone";
+  return tUI("Someone");
 }
 
 export function humanizeEvent(
@@ -200,9 +200,9 @@ function humanizeApprovalResolved(
   actionRequest?: ActivityPanelProps["actionRequests"][string],
 ): string {
   const resolver = actionRequest?.resolverDisplayName ?? "Someone";
-  if (actionRequest?.status === "approved") return `${resolver} approved ${action}`;
-  if (actionRequest?.status === "rejected") return `${resolver} said no to ${action}`;
-  return `${resolver} reviewed ${action}`;
+  if (actionRequest?.status === "approved") return tUI("{{value0}} approved {{value1}}", { value0: (resolver), value1: (action) });
+  if (actionRequest?.status === "rejected") return tUI("{{value0}} said no to {{value1}}", { value0: (resolver), value1: (action) });
+  return tUI("{{value0}} reviewed {{value1}}", { value0: (resolver), value1: (action) });
 }
 
 /** Humanize a connection lifecycle event into a prosumer sentence (PAP-11284). */
@@ -214,23 +214,23 @@ function humanizeLifecycleEvent(
   const who = event.actorDisplayName ?? agentName ?? "Someone";
   switch (event.type) {
     case "app_connected":
-      return `${who} connected ${appName}`;
+      return tUI("{{value0}} connected {{value1}}", { value0: (who), value1: (appName) });
     case "app_paused":
-      return `${who} paused this app`;
+      return tUI("{{value0}} paused this app", { value0: (who) });
     case "app_resumed":
-      return `${who} resumed this app`;
+      return tUI("{{value0}} resumed this app", { value0: (who) });
     case "reconnected":
-      return `${who} reconnected ${appName}`;
+      return tUI("{{value0}} reconnected {{value1}}", { value0: (who), value1: (appName) });
     case "disconnected":
-      return `${who} disconnected ${appName}`;
+      return tUI("{{value0}} disconnected {{value1}}", { value0: (who), value1: (appName) });
     case "allowlist_changed":
       return humanizeAllowlistChange(who, event.details);
     case "actions_quarantined": {
       const count = numberFrom(event.details?.count);
-      return `${count} new ${count === 1 ? "action" : "actions"} need review`;
+      return tUI("{{value0}} new {{value1}} need review", { value0: (count), value1: (count === 1 ? "action" : "actions") });
     }
     default:
-      return `${who} updated this app`;
+      return tUI("{{value0}} updated this app", { value0: (who) });
   }
 }
 
@@ -238,15 +238,15 @@ function humanizeAllowlistChange(who: string, details: Record<string, unknown> |
   const added = numberFrom(details?.added);
   const removed = numberFrom(details?.removed);
   if (added > 0 && removed === 0) {
-    return `${who} added ${added} ${added === 1 ? "sheet" : "sheets"} to the allowlist`;
+    return tUI("{{value0}} added {{value1}} {{value2}} to the allowlist", { value0: (who), value1: (added), value2: (added === 1 ? "sheet" : "sheets") });
   }
   if (removed > 0 && added === 0) {
-    return `${who} removed ${removed} ${removed === 1 ? "sheet" : "sheets"} from the allowlist`;
+    return tUI("{{value0}} removed {{value1}} {{value2}} from the allowlist", { value0: (who), value1: (removed), value2: (removed === 1 ? "sheet" : "sheets") });
   }
   if (added > 0 && removed > 0) {
-    return `${who} updated the allowlist (added ${added}, removed ${removed})`;
+    return tUI("{{value0}} updated the allowlist (added {{value1}}, removed {{value2}})", { value0: (who), value1: (added), value2: (removed) });
   }
-  return `${who} updated the allowlist`;
+  return tUI("{{value0}} updated the allowlist", { value0: (who) });
 }
 
 function lifecycleLinkLabel(event: ToolConnectionLifecycleEvent): string {

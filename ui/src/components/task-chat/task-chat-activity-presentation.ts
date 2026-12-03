@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import {
   AlertTriangle,
   BookOpen,
@@ -63,12 +64,12 @@ export function providerActivityPresentation(item: TaskChatProviderActivityItem)
     case "research": {
       const action = providerDetail(item, "Action")?.toLowerCase();
       if (action === "open_page") {
-        return { icon: Search, runningLabel: "Opening a web page", completedLabel: "Opened a web page", failedLabel: "Couldn’t open the web page", interruptedLabel: "Stopped opening the web page", detail };
+        return { icon: Search, runningLabel: tUI("Opening a web page"), completedLabel: tUI("Opened a web page"), failedLabel: tUI("Couldn’t open the web page"), interruptedLabel: tUI("Stopped opening the web page"), detail };
       }
       if (action === "find_in_page") {
-        return { icon: Search, runningLabel: "Searching the page", completedLabel: "Searched the page", failedLabel: "Page search failed", interruptedLabel: "Page search stopped", detail };
+        return { icon: Search, runningLabel: tUI("Searching the page"), completedLabel: tUI("Searched the page"), failedLabel: tUI("Page search failed"), interruptedLabel: tUI("Page search stopped"), detail };
       }
-      return { icon: Search, runningLabel: "Searching the web", completedLabel: "Searched the web", failedLabel: "Web search failed", interruptedLabel: "Web search stopped", detail };
+      return { icon: Search, runningLabel: tUI("Searching the web"), completedLabel: tUI("Searched the web"), failedLabel: tUI("Web search failed"), interruptedLabel: tUI("Web search stopped"), detail };
     }
     case "tool_execution": {
       const name = providerDetail(item, "Name");
@@ -104,59 +105,59 @@ export function providerActivityPresentation(item: TaskChatProviderActivityItem)
       };
     }
     case "plan":
-      return { icon: ListChecks, runningLabel: "Updating the plan", completedLabel: "Updated the plan", failedLabel: "Plan update failed", interruptedLabel: "Plan update stopped", detail };
+      return { icon: ListChecks, runningLabel: tUI("Updating the plan"), completedLabel: tUI("Updated the plan"), failedLabel: tUI("Plan update failed"), interruptedLabel: tUI("Plan update stopped"), detail };
     case "delegation": {
       const action = providerDetail(item, "Action")?.toLowerCase();
-      if (action === "message") return { icon: Users, runningLabel: "Messaging a subagent", completedLabel: "Messaged a subagent", failedLabel: "Subagent message failed", interruptedLabel: "Subagent message stopped", detail };
-      if (action === "resume") return { icon: Users, runningLabel: "Resuming a subagent", completedLabel: "Resumed a subagent", failedLabel: "Couldn’t resume the subagent", interruptedLabel: "Subagent resume stopped", detail };
-      if (action === "close") return { icon: Users, runningLabel: "Closing a subagent", completedLabel: "Closed a subagent", failedLabel: "Couldn’t close the subagent", interruptedLabel: "Subagent close stopped", detail };
-      if (action === "wait") return { icon: Users, runningLabel: "Waiting for subagents", completedLabel: "Finished waiting for subagents", failedLabel: "Subagent wait failed", interruptedLabel: "Stopped waiting for subagents", detail };
-      return { icon: Users, runningLabel: "Starting a subagent", completedLabel: "Started a subagent", failedLabel: "Subagent start failed", interruptedLabel: "Subagent start stopped", detail };
+      if (action === "message") return { icon: Users, runningLabel: tUI("Messaging a subagent"), completedLabel: tUI("Messaged a subagent"), failedLabel: tUI("Subagent message failed"), interruptedLabel: tUI("Subagent message stopped"), detail };
+      if (action === "resume") return { icon: Users, runningLabel: tUI("Resuming a subagent"), completedLabel: tUI("Resumed a subagent"), failedLabel: tUI("Couldn’t resume the subagent"), interruptedLabel: tUI("Subagent resume stopped"), detail };
+      if (action === "close") return { icon: Users, runningLabel: tUI("Closing a subagent"), completedLabel: tUI("Closed a subagent"), failedLabel: tUI("Couldn’t close the subagent"), interruptedLabel: tUI("Subagent close stopped"), detail };
+      if (action === "wait") return { icon: Users, runningLabel: tUI("Waiting for subagents"), completedLabel: tUI("Finished waiting for subagents"), failedLabel: tUI("Subagent wait failed"), interruptedLabel: tUI("Stopped waiting for subagents"), detail };
+      return { icon: Users, runningLabel: tUI("Starting a subagent"), completedLabel: tUI("Started a subagent"), failedLabel: tUI("Subagent start failed"), interruptedLabel: tUI("Subagent start stopped"), detail };
     }
     case "model_identity":
       return item.eventType === "model.route.changed"
-        ? { icon: Bot, runningLabel: "Switching models", completedLabel: "Switched models", failedLabel: "Model switch failed", interruptedLabel: "Model switch stopped", detail }
-        : { icon: Bot, runningLabel: "Verifying the model", completedLabel: "Verified the model", failedLabel: "Model verification failed", interruptedLabel: "Model verification stopped", detail };
+        ? { icon: Bot, runningLabel: tUI("Switching models"), completedLabel: tUI("Switched models"), failedLabel: tUI("Model switch failed"), interruptedLabel: tUI("Model switch stopped"), detail }
+        : { icon: Bot, runningLabel: tUI("Verifying the model"), completedLabel: tUI("Verified the model"), failedLabel: tUI("Model verification failed"), interruptedLabel: tUI("Model verification stopped"), detail };
     case "context":
-      return { icon: Database, runningLabel: "Compacting context", completedLabel: "Compacted context", failedLabel: "Context compaction failed", interruptedLabel: "Context compaction stopped", detail };
+      return { icon: Database, runningLabel: tUI("Compacting context"), completedLabel: tUI("Compacted context"), failedLabel: tUI("Context compaction failed"), interruptedLabel: tUI("Context compaction stopped"), detail };
     case "artifact": {
       const viewed = item.eventType === "artifact.viewed";
       return viewed
-        ? { icon: Box, runningLabel: "Viewing an artifact", completedLabel: "Viewed an artifact", failedLabel: "Couldn’t view the artifact", interruptedLabel: "Artifact view stopped", detail }
-        : { icon: Box, runningLabel: "Generating an artifact", completedLabel: "Generated an artifact", failedLabel: "Artifact generation failed", interruptedLabel: "Artifact generation stopped", detail };
+        ? { icon: Box, runningLabel: tUI("Viewing an artifact"), completedLabel: tUI("Viewed an artifact"), failedLabel: tUI("Couldn’t view the artifact"), interruptedLabel: tUI("Artifact view stopped"), detail }
+        : { icon: Box, runningLabel: tUI("Generating an artifact"), completedLabel: tUI("Generated an artifact"), failedLabel: tUI("Artifact generation failed"), interruptedLabel: tUI("Artifact generation stopped"), detail };
     }
     case "review": {
       const state = providerDetail(item, "State")?.toLowerCase();
       return state === "exited"
-        ? { icon: FileCheck2, runningLabel: "Leaving review mode", completedLabel: "Left review mode", failedLabel: "Couldn’t leave review mode", interruptedLabel: "Review-mode change stopped", detail }
-        : { icon: FileCheck2, runningLabel: "Entering review mode", completedLabel: "Entered review mode", failedLabel: "Couldn’t enter review mode", interruptedLabel: "Review-mode change stopped", detail };
+        ? { icon: FileCheck2, runningLabel: tUI("Leaving review mode"), completedLabel: tUI("Left review mode"), failedLabel: tUI("Couldn’t leave review mode"), interruptedLabel: tUI("Review-mode change stopped"), detail }
+        : { icon: FileCheck2, runningLabel: tUI("Entering review mode"), completedLabel: tUI("Entered review mode"), failedLabel: tUI("Couldn’t enter review mode"), interruptedLabel: tUI("Review-mode change stopped"), detail };
     }
     case "hook":
-      return { icon: GitBranch, runningLabel: "Running a hook", completedLabel: "Ran a hook", failedLabel: "Hook failed", interruptedLabel: "Hook stopped", detail };
+      return { icon: GitBranch, runningLabel: tUI("Running a hook"), completedLabel: tUI("Ran a hook"), failedLabel: tUI("Hook failed"), interruptedLabel: tUI("Hook stopped"), detail };
     case "memory":
-      return { icon: BookOpen, runningLabel: "Checking memory", completedLabel: "Referenced memory", failedLabel: "Memory lookup failed", interruptedLabel: "Memory lookup stopped", detail };
+      return { icon: BookOpen, runningLabel: tUI("Checking memory"), completedLabel: tUI("Referenced memory"), failedLabel: tUI("Memory lookup failed"), interruptedLabel: tUI("Memory lookup stopped"), detail };
     case "safety":
-      return { icon: ShieldCheck, runningLabel: "Reviewing safety", completedLabel: "Reviewed safety", failedLabel: "Safety review failed", interruptedLabel: "Safety review stopped", detail };
+      return { icon: ShieldCheck, runningLabel: tUI("Reviewing safety"), completedLabel: tUI("Reviewed safety"), failedLabel: tUI("Safety review failed"), interruptedLabel: tUI("Safety review stopped"), detail };
     case "terminal":
-      return { icon: TerminalSquare, runningLabel: "Sending terminal input", completedLabel: "Sent terminal input", failedLabel: "Terminal input failed", interruptedLabel: "Terminal input stopped", detail };
+      return { icon: TerminalSquare, runningLabel: tUI("Sending terminal input"), completedLabel: tUI("Sent terminal input"), failedLabel: tUI("Terminal input failed"), interruptedLabel: tUI("Terminal input stopped"), detail };
     case "wait":
-      return { icon: Clock3, runningLabel: "Waiting", completedLabel: "Finished waiting", failedLabel: "Wait failed", interruptedLabel: "Wait stopped", detail };
+      return { icon: Clock3, runningLabel: tUI("Waiting"), completedLabel: tUI("Finished waiting"), failedLabel: tUI("Wait failed"), interruptedLabel: tUI("Wait stopped"), detail };
     case "provider_notice":
-      return { icon: providerNoticeSeverity(item) === "info" ? Info : AlertTriangle, runningLabel: "Provider notice", completedLabel: "Provider notice", failedLabel: "Provider error", interruptedLabel: "Provider notice", detail };
+      return { icon: providerNoticeSeverity(item) === "info" ? Info : AlertTriangle, runningLabel: tUI("Provider notice"), completedLabel: tUI("Provider notice"), failedLabel: tUI("Provider error"), interruptedLabel: tUI("Provider notice"), detail };
   }
 }
 
 function workspaceChangePresentation(item: TaskChatWorkspaceChangeItem): TaskChatActivityPresentation {
   const count = item.totals.files || item.files.length;
   const detail = count > 0 ? `${count} ${count === 1 ? "file" : "files"}` : undefined;
-  return { icon: FilePenLine, runningLabel: "Editing files", completedLabel: "Edited files", detail };
+  return { icon: FilePenLine, runningLabel: tUI("Editing files"), completedLabel: tUI("Edited files"), detail };
 }
 
 function workspaceFilePresentation(item: TaskChatWorkspaceFileItem): TaskChatActivityPresentation {
   return {
     icon: FileText,
-    runningLabel: "Referencing a file",
-    completedLabel: "Referenced a file",
+    runningLabel: tUI("Referencing a file"),
+    completedLabel: tUI("Referenced a file"),
     detail: item.line == null ? item.path : `${item.path}:${item.line}`,
   };
 }
@@ -164,7 +165,7 @@ function workspaceFilePresentation(item: TaskChatWorkspaceFileItem): TaskChatAct
 function resourcePresentation(item: TaskChatMaterializedResourceItem): TaskChatActivityPresentation {
   return {
     icon: item.resourceKind === "document" ? FileText : PackageCheck,
-    runningLabel: "Saving a resource",
+    runningLabel: tUI("Saving a resource"),
     completedLabel: item.resourceKind === "document" ? "Added a document" : "Added a deliverable",
     detail: item.title,
   };

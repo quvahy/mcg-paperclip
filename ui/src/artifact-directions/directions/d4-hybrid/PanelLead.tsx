@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact } from "../../kit";
@@ -110,7 +111,7 @@ function pictureBox(aspect: number | undefined): string {
 }
 
 export function PanelPicture({ artifact, onError }: { artifact: LabArtifact; onError: () => void }) {
-  return <Picture artifact={artifact} label="lg" fit="contain" play={false} className={cn("w-full", pictureBox(artifact.aspect))} onError={onError} />;
+  return <Picture artifact={artifact} label={"lg"} fit="contain" play={false} className={cn("w-full", pictureBox(artifact.aspect))} onError={onError} />;
 }
 
 const PLAY_RING = "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--hy-on-kind)";
@@ -119,7 +120,7 @@ const DURATION = "absolute bottom-2 right-2 rounded-(--rad-4) bg-(--hy-scrim) px
 /** The play button over a lead, above the card's stretched action. The disc is its visible state: it darkens under the pointer and grows while pressed. */
 function PlayButton({ artifact, duration, onPlay, className }: { artifact: LabArtifact; duration: boolean; onPlay: () => void; className: string }) {
   return (
-    <button type="button" aria-label={`Play video: ${artifact.title}`} onClick={onPlay} className={cn("group/play absolute z-10 cursor-pointer", PLAY_RING, className)}>
+    <button type="button" aria-label={tUI("Play video: {{value0}}", { value0: (artifact.title) })} onClick={onPlay} className={cn("group/play absolute z-10 cursor-pointer", PLAY_RING, className)}>
       <PlayMark size="lg" className={cn("group-hover/play:bg-(--hy-scrim-strong) group-active/play:scale-95", MOTION)} />
       {duration && artifact.durationLabel ? <span className={DURATION}>{artifact.durationLabel}</span> : null}
     </button>
@@ -144,7 +145,7 @@ export function PanelVideo({ artifact, failed, onError }: { artifact: LabArtifac
     );
   }
   return (
-    <Picture artifact={artifact} label="lg" fit="contain" play={false} className={box} onError={onError}>
+    <Picture artifact={artifact} label={"lg"} fit="contain" play={false} className={box} onError={onError}>
       <PlayButton artifact={artifact} duration onPlay={play} className="inset-0" />
     </Picture>
   );

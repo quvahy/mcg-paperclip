@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useCallback, useEffect, useState } from "react";
 import { Link2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -34,19 +35,19 @@ export function ManagedOAuthHandoffState({
         </span>
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight">
-            {failed ? "Sign-in couldn’t continue" : "Preparing secure sign-in"}
+            {failed ? tUI("Sign-in couldn’t continue") : tUI("Preparing secure sign-in")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {failed
-              ? error ?? "Paperclip couldn’t prepare the provider sign-in. Try again."
+              ? error ?? tUI("Paperclip couldn’t prepare the provider sign-in. Try again.")
               : phase === "reauthenticating"
-                ? "Your Paperclip sign-in is being refreshed."
-                : "Paperclip is opening the provider securely."}
+                ? tUI("Your Paperclip sign-in is being refreshed.")
+                : tUI("Paperclip is opening the provider securely.")}
           </p>
           {failed ? (
             <div className="mt-6 flex items-center gap-2">
-              <Button type="button" onClick={onRetry}>Try again</Button>
-              <Button type="button" variant="ghost" onClick={onCancel}>Return to Paperclip</Button>
+              <Button type="button" onClick={onRetry}>{tUI("Try again")}</Button>
+              <Button type="button" variant="ghost" onClick={onCancel}>{tUI("Return to Paperclip")}</Button>
             </div>
           ) : null}
         </div>

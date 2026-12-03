@@ -143,3 +143,10 @@ describe("App Cases routing (PAP-13002)", () => {
     flushSync(() => root.unmount());
   });
 });
+
+
+// Routing fixtures already replace authentication; role-specific rendering has its own tests.
+vi.mock("./components/ManagerAccessGate", async () => {
+  const { Outlet } = await import("react-router-dom");
+  return { ManagerAccessGate: () => <Outlet /> };
+});

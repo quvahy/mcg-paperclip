@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronRight, Loader2, ShieldQuestion, OctagonX, Ban, Scissors } from "lucide-react";
@@ -356,8 +357,7 @@ export function TaskChatStatusPill({
           ) : null}
           {item.tokens ? (
             <span className="ml-auto shrink-0 font-mono text-(length:--text-micro)">
-              {item.tokens.used.toLocaleString()}/{item.tokens.size.toLocaleString()} ctx
-            </span>
+              {item.tokens.used.toLocaleString()}/{item.tokens.size.toLocaleString()}{tUI(" ctx")}</span>
           ) : null}
         </span>
       </div>
@@ -417,13 +417,12 @@ export function TaskChatStatusPill({
     >
       <div className="flex min-w-0 items-center gap-2">
         <Icon className={cn("h-4 w-4 shrink-0", tone, spin && "animate-spin")} />
-        <span className="min-w-0 truncate font-medium">{item.label}</span>
+        <span className="min-w-0 truncate font-medium">{tUI(item.label)}</span>
         <span className="ml-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
           {elapsed ? <span>{elapsed}</span> : null}
           {item.tokens ? (
             <span>
-              {item.tokens.used.toLocaleString()}/{item.tokens.size.toLocaleString()} ctx
-            </span>
+              {item.tokens.used.toLocaleString()}/{item.tokens.size.toLocaleString()}{tUI(" ctx")}</span>
           ) : null}
         </span>
       </div>
@@ -444,7 +443,7 @@ export function TaskChatStatusPill({
                     : "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
                 )}
               >
-                {opt.label}
+                {tUI(opt.label)}
               </button>
             );
           })}

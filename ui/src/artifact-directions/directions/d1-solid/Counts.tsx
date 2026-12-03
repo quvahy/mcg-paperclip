@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { Fragment } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact } from "../../kit";
@@ -51,14 +52,12 @@ export function Counts({
       {review > 0 ? (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <StateDot state="needs_review" />
-          {review} to review
-        </span>
+          {review}{tUI(" to review")}</span>
       ) : null}
       {changes > 0 ? (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <StateDot state="changes_requested" />
-          {changes} {changes === 1 ? "change" : "changes"} requested
-        </span>
+          {changes} {changes === 1 ? tUI("change") : tUI("changes")}{tUI(" requested")}</span>
       ) : null}
     </span>
   );

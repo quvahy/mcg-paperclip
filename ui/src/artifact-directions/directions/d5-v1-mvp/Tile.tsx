@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import type { ReactNode } from "react";
 import type { LabArtifact, LabGroup } from "../../kit";
 import { Front } from "./Front";
@@ -63,7 +64,7 @@ function Tile({ label, children, caption }: { label: string; children: ReactNode
 export function StackTile({ group }: { group: LabGroup }) {
   const front = group.artifacts[0];
   return (
-    <Tile label={`Open ${group.taskIdentifier} ${group.title}, ${countLabel(group.count)}`} caption={<Caption title={group.title} identifier={group.taskIdentifier} facts={[countLabel(group.count), `Updated ${updatedLabel(front.updatedAt)}`]} />}>
+    <Tile label={tUI("Open {{value0}} {{value1}}, {{value2}}", { value0: (group.taskIdentifier), value1: (group.title), value2: (countLabel(group.count)) })} caption={<Caption title={group.title} identifier={group.taskIdentifier} facts={[countLabel(group.count), `Updated ${updatedLabel(front.updatedAt)}`]} />}>
       <StackComposition front={front} />
     </Tile>
   );
@@ -73,7 +74,7 @@ export function StackTile({ group }: { group: LabGroup }) {
 export function SingleTile({ artifact }: { artifact: LabArtifact }) {
   const name = artifact.filename ?? artifact.title;
   return (
-    <Tile label={`Open ${name}`} caption={<Caption title={name} identifier={artifact.taskIdentifier} facts={[`Updated ${updatedLabel(artifact.updatedAt)}`]} />}>
+    <Tile label={tUI("Open {{value0}}", { value0: (name) })} caption={<Caption title={name} identifier={artifact.taskIdentifier} facts={[`Updated ${updatedLabel(artifact.updatedAt)}`]} />}>
       <Front artifact={artifact} />
     </Tile>
   );

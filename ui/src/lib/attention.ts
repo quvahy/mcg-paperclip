@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type {
   AttentionDetailImage,
   AttentionFeed,
@@ -48,18 +49,18 @@ interface SourceMeta {
 }
 
 const SOURCE_META: Record<AttentionSourceKind, SourceMeta> = {
-  approval: { label: "Approval" },
-  decision: { label: "Decision" },
-  issue_thread_interaction: { label: "Decision requested" },
-  join_request: { label: "Join request" },
+  approval: { label: tUI("Approval") },
+  decision: { label: tUI("Decision") },
+  issue_thread_interaction: { label: tUI("Decision requested") },
+  join_request: { label: tUI("Join request") },
   recovery_action: { label: "Recovery" },
   // Read compatibility for persisted decisions from the retired feature.
-  productivity_review: { label: "Task" },
-  blocker_attention: { label: "Blocked dependency" },
-  review: { label: "Review" },
-  failed_run: { label: "Failed run" },
-  budget_alert: { label: "Budget" },
-  agent_error_alert: { label: "Agent error" },
+  productivity_review: { label: tUI("Task") },
+  blocker_attention: { label: tUI("Blocked dependency") },
+  review: { label: tUI("Review") },
+  failed_run: { label: tUI("Failed run") },
+  budget_alert: { label: tUI("Budget") },
+  agent_error_alert: { label: tUI("Agent error") },
 };
 
 export function sourceMeta(kind: AttentionSourceKind): SourceMeta {
@@ -74,10 +75,10 @@ interface SeverityStyle {
 }
 
 const SEVERITY_STYLE: Record<AttentionSeverity, SeverityStyle> = {
-  critical: { accent: "bg-red-500", dot: "bg-red-500", label: "Critical" },
-  high: { accent: "bg-orange-500", dot: "bg-orange-500", label: "High" },
-  medium: { accent: "bg-yellow-500", dot: "bg-yellow-500", label: "Medium" },
-  low: { accent: "bg-blue-500", dot: "bg-blue-500", label: "Low" },
+  critical: { accent: "bg-red-500", dot: "bg-red-500", label: tUI("Critical") },
+  high: { accent: "bg-orange-500", dot: "bg-orange-500", label: tUI("High") },
+  medium: { accent: "bg-yellow-500", dot: "bg-yellow-500", label: tUI("Medium") },
+  low: { accent: "bg-blue-500", dot: "bg-blue-500", label: tUI("Low") },
 };
 
 export function severityStyle(severity: AttentionSeverity): SeverityStyle {
@@ -371,9 +372,9 @@ export function buildDeskShelves(items: AttentionItem[], now: number): DeskShelf
   const earlier = rest.filter((item) => !attentionIsNewToday(item, now));
 
   const shelves: DeskShelf[] = [];
-  if (decideNow.length > 0) shelves.push({ key: "desk:decide-now", label: "Decide now", items: decideNow });
-  if (newToday.length > 0) shelves.push({ key: "desk:new-today", label: "New today", items: newToday });
-  if (earlier.length > 0) shelves.push({ key: "desk:earlier", label: "Earlier", items: earlier });
+  if (decideNow.length > 0) shelves.push({ key: "desk:decide-now", label: tUI("Decide now"), items: decideNow });
+  if (newToday.length > 0) shelves.push({ key: "desk:new-today", label: tUI("New today"), items: newToday });
+  if (earlier.length > 0) shelves.push({ key: "desk:earlier", label: tUI("Earlier"), items: earlier });
   return shelves;
 }
 
@@ -420,10 +421,10 @@ export const DECIDE_BY_OPTIONS: ReadonlyArray<[DecideByPreset, string]> = [
 
 /** Human label for any stored `decideBy` value (preset or `YYYY-MM-DD`). */
 export function decideByLabel(decideBy: string | null): string {
-  if (!decideBy) return "Not set";
-  if (decideBy === "today") return "Today";
-  if (decideBy === "this_week") return "This week";
-  if (decideBy === "whenever") return "Whenever";
+  if (!decideBy) return tUI("Not set");
+  if (decideBy === "today") return tUI("Today");
+  if (decideBy === "this_week") return tUI("This week");
+  if (decideBy === "whenever") return tUI("Whenever");
   if (/^\d{4}-\d{2}-\d{2}$/.test(decideBy)) {
     const parsed = new Date(`${decideBy}T00:00:00.000Z`);
     return Number.isFinite(parsed.getTime())
@@ -819,10 +820,10 @@ const DATE_BUCKET_ORDER = ["today", "yesterday", "this_week", "earlier"] as cons
 type DateBucket = (typeof DATE_BUCKET_ORDER)[number];
 
 const DATE_BUCKET_LABELS: Record<DateBucket, string> = {
-  today: "Today",
-  yesterday: "Yesterday",
-  this_week: "This week",
-  earlier: "Earlier",
+  today: tUI("Today"),
+  yesterday: tUI("Yesterday"),
+  this_week: tUI("This week"),
+  earlier: tUI("Earlier"),
 };
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -842,10 +843,10 @@ export function attentionDateBucket(activityAt: string, now: number): DateBucket
 }
 
 const SEVERITY_LABEL: Record<AttentionSeverity, string> = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
+  critical: tUI("Critical"),
+  high: tUI("High"),
+  medium: tUI("Medium"),
+  low: tUI("Low"),
 };
 
 /**
@@ -904,7 +905,7 @@ export function groupAttentionItems(
         ? { key: `type:${item.sourceKind}`, label: sourceMeta(item.sourceKind).label }
         : item.project
           ? { key: `project:${item.project.id}`, label: item.project.name }
-          : { key: `project:${NO_GROUP_SENTINEL}`, label: "No project" };
+          : { key: `project:${NO_GROUP_SENTINEL}`, label: tUI("No project") };
     const existing = groups.get(resolved.key);
     const ts = attentionActivityTimestamp(item);
     if (existing) {

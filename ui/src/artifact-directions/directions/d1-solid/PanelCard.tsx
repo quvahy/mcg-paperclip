@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { useState } from "react";
 import { MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -79,7 +80,7 @@ export function PanelCard({ artifact, section }: { artifact: LabArtifact; sectio
             <MetaLine artifact={artifact} wrap />
             {artifact.filename ? <span className={mono}>{artifact.filename}</span> : null}
             {FILE_KINDS.has(artifact.kind) && artifact.contentType ? <span className={mono}>{artifact.contentType}</span> : null}
-            {hasThumbnail(artifact) && pictureFailed ? <span className={mono}>No preview available</span> : null}
+            {hasThumbnail(artifact) && pictureFailed ? <span className={mono}>{tUI("No preview available")}</span> : null}
           </p>
         </div>
       </div>

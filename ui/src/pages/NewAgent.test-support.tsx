@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -74,15 +75,13 @@ vi.mock("@/components/AgentConfigForm", () => ({
     onChange: (value: string) => void;
   }) => (
     <input
-      aria-label="Model"
+      aria-label={tUI("Model")}
       value={value}
       onChange={(e) => onChange(e.target.value)}
     />
   ),
   AdapterLoginPanel: ({ onConnected }: { onConnected: (id: string) => void }) => (
-    <button onClick={() => onConnected("login-session")}>
-      Complete subscription login
-    </button>
+    <button onClick={() => onConnected("login-session")}>{tUI("Complete subscription login")}</button>
   ),
 }));
 vi.mock("@/components/onboarding/PillGuy", () => ({ PillGuy: () => null }));
@@ -153,7 +152,7 @@ const pass = {
   adapterType: "pi_local",
   status: "pass",
   checks: [
-    { code: "hello_probe_passed", level: "info", message: "Model replied" },
+    { code: "hello_probe_passed", level: "info", message: tUI("Model replied") },
   ],
   testedAt: "2026-09-07T00:00:00Z",
 };

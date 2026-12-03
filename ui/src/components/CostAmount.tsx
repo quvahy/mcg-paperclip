@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { ReactNode } from "react";
 import type { CostByAgent } from "@paperclipai/shared";
 import { formatCents } from "../lib/utils";
@@ -25,8 +26,7 @@ export function CostAmount({
       </div>
       <CostEstimateLabel eventCount={eventCount} estimatedEventCount={estimatedEventCount} />
       {showUnavailableCount && !!unpricedEventCount && <Badge variant="outline" className="font-normal text-muted-foreground">
-        {unpricedEventCount} {unpricedEventCount === 1 ? "cost" : "costs"} unavailable
-      </Badge>}
+        {unpricedEventCount} {unpricedEventCount === 1 ? tUI("cost") : tUI("costs")}{tUI(" unavailable")}</Badge>}
     </div>
   );
 }

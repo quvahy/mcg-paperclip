@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { InboxTab } from "./inbox";
 
 /**
@@ -49,22 +50,22 @@ export interface TaskViewGroup {
 
 export const TASK_VIEW_GROUPS: TaskViewGroup[] = [
   {
-    label: "My work",
+    label: tUI("My work"),
     views: [
-      { key: "mine", label: "Mine", surface: "inbox", inboxTab: "mine", hint: "Assigned to you or waiting on you" },
-      { key: "unread", label: "Unread", surface: "inbox", inboxTab: "unread", hint: "Tasks you touched with new activity" },
-      { key: "blocked", label: "Blocked", surface: "inbox", inboxTab: "blocked", hint: "Blocked tasks, grouped by blocker" },
-      { key: "recent", label: "Recent", surface: "inbox", inboxTab: "recent", hint: "Everything you touched lately" },
-      { key: "everything", label: "Everything", surface: "inbox", inboxTab: "all", hint: "Tasks, approvals, failed runs and join requests" },
+      { key: "mine", label: tUI("Mine"), surface: "inbox", inboxTab: "mine", hint: "Assigned to you or waiting on you" },
+      { key: "unread", label: tUI("Unread"), surface: "inbox", inboxTab: "unread", hint: "Tasks you touched with new activity" },
+      { key: "blocked", label: tUI("Blocked"), surface: "inbox", inboxTab: "blocked", hint: "Blocked tasks, grouped by blocker" },
+      { key: "recent", label: tUI("Recent"), surface: "inbox", inboxTab: "recent", hint: "Everything you touched lately" },
+      { key: "everything", label: tUI("Everything"), surface: "inbox", inboxTab: "all", hint: "Tasks, approvals, failed runs and join requests" },
     ],
   },
   {
-    label: "Organization",
+    label: tUI("Organization"),
     views: [
-      { key: "all", label: "All tasks", surface: "issues", statuses: [], hint: "Every task in the organization" },
-      { key: "active", label: "Active", surface: "issues", statuses: ["todo", "in_progress", "in_review", "blocked"], hint: "Open tasks, running or not" },
-      { key: "backlog", label: "Backlog", surface: "issues", statuses: ["backlog"], hint: "Not started yet" },
-      { key: "done", label: "Done", surface: "issues", statuses: ["done", "cancelled"], hint: "Completed and cancelled" },
+      { key: "all", label: tUI("All tasks"), surface: "issues", statuses: [], hint: "Every task in the organization" },
+      { key: "active", label: tUI("Active"), surface: "issues", statuses: ["todo", "in_progress", "in_review", "blocked"], hint: "Open tasks, running or not" },
+      { key: "backlog", label: tUI("Backlog"), surface: "issues", statuses: ["backlog"], hint: "Not started yet" },
+      { key: "done", label: tUI("Done"), surface: "issues", statuses: ["done", "cancelled"], hint: "Completed and cancelled" },
     ],
   },
 ];

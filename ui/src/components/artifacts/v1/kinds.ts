@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { Archive, CodeXml, File, FileText, Film, Globe, Image, Music, Presentation, Table2, type LucideIcon } from "lucide-react";
 import type { CompanyArtifact } from "@paperclipai/shared";
 
@@ -66,21 +67,21 @@ export function treatmentOf(subject: ArtifactSubject): Treatment {
 export const isPortrait = (aspect: number | null | undefined) => (aspect ?? 1) < 1;
 
 const FALLBACK_LABEL: Record<ArtifactKind, string> = {
-  document: "MD",
-  pdf: "PDF",
-  slides: "PPTX",
-  sheet: "CSV",
-  archive: "ZIP",
-  code: "CODE",
-  file: "FILE",
-  link: "URL",
-  image: "IMG",
-  video: "VIDEO",
+  document: tUI("MD"),
+  pdf: tUI("PDF"),
+  slides: tUI("PPTX"),
+  sheet: tUI("CSV"),
+  archive: tUI("ZIP"),
+  code: tUI("CODE"),
+  file: tUI("FILE"),
+  link: tUI("URL"),
+  image: tUI("IMG"),
+  video: tUI("VIDEO"),
 };
 
 /** The type in caps, from the real extension when there is one. */
 export function labelOf(subject: ArtifactSubject): string {
-  if (subject.kind === "link") return "URL";
+  if (subject.kind === "link") return tUI("URL");
   return (extOf(subject) ?? FALLBACK_LABEL[subject.kind]).toUpperCase();
 }
 

@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { type ReactNode } from "react";
 import { ArrowUpDown, Check, Layers, ListFilter } from "lucide-react";
 import {
@@ -19,10 +20,10 @@ import { Checkbox } from "./ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 const SEVERITY_LABELS: Record<string, string> = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
+  critical: tUI("Critical"),
+  high: tUI("High"),
+  medium: tUI("Medium"),
+  low: tUI("Low"),
 };
 
 interface DecisionsToolbarProps {
@@ -60,8 +61,8 @@ export function DecisionsToolbar({
 }: DecisionsToolbarProps) {
   const activeFilterCount = countActiveAttentionFilters(filters);
   return (
-    <div data-canonical-toolbar="decisions" role="toolbar" aria-label="Decisions controls" className="flex flex-wrap items-center gap-2">
-      <ToolbarSearch query={query} onQueryChange={onQueryChange} label="Search decisions" placeholder="Search decisions…" />
+    <div data-canonical-toolbar="decisions" role="toolbar" aria-label={tUI("Decisions controls")} className="flex flex-wrap items-center gap-2">
+      <ToolbarSearch query={query} onQueryChange={onQueryChange} label={tUI("Search decisions")} placeholder={tUI("Search decisions…")} />
       {/* Filter */}
       <Popover>
         <PopoverTrigger asChild>
@@ -70,9 +71,9 @@ export function DecisionsToolbar({
             variant="outline"
             size="icon"
             className={cn("h-8 w-8 shrink-0", activeFilterCount > 0 && "bg-accent")}
-            title="Filter"
+            title={tUI("Filter")}
             data-active={activeFilterCount > 0}
-            aria-label="Filter"
+            aria-label={tUI("Filter")}
           >
             <ListFilter className="h-3.5 w-3.5" />
           </Button>
@@ -89,9 +90,9 @@ export function DecisionsToolbar({
             variant="outline"
             size="icon"
             className={cn("h-8 w-8 shrink-0", groupBy !== "none" && "bg-accent")}
-            title="Group"
+            title={tUI("Group")}
             data-active={groupBy !== "none"}
-            aria-label="Group"
+            aria-label={tUI("Group")}
           >
             <Layers className="h-3.5 w-3.5" />
           </Button>
@@ -123,8 +124,8 @@ export function DecisionsToolbar({
             variant="outline"
             size="icon"
             className="h-8 w-8 shrink-0"
-            title="Sort"
-            aria-label="Sort"
+            title={tUI("Sort")}
+            aria-label={tUI("Sort")}
           >
             <ArrowUpDown className="h-3.5 w-3.5" />
           </Button>
@@ -148,7 +149,7 @@ export function DecisionsToolbar({
           </div>
         </PopoverContent>
       </Popover>
-      <span data-toolbar-count className="w-full text-xs text-muted-foreground" aria-live="polite">{visibleCount} {visibleCount === 1 ? "decision" : "decisions"}</span>
+      <span data-toolbar-count className="w-full text-xs text-muted-foreground" aria-live="polite">{visibleCount} {visibleCount === 1 ? tUI("decision") : tUI("decisions")}</span>
     </div>
   );
 }
@@ -172,20 +173,18 @@ function FilterMenu({
   return (
     <div className="max-h-(--sz-70vh) overflow-y-auto">
       <div className="flex items-center justify-between px-3 py-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Filter</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tUI("Filter")}</span>
         {hasActive && (
           <button
             type="button"
             className="text-xs text-muted-foreground hover:text-foreground"
             onClick={() => onChange(defaultAttentionFilterState)}
-          >
-            Clear
-          </button>
+          >{tUI("Clear")}</button>
         )}
       </div>
 
       {options.sourceKinds.length > 1 && (
-        <FilterSection title="Type">
+        <FilterSection title={tUI("Type")}>
           {options.sourceKinds.map((kind) => (
             <FilterRow
               key={kind}
@@ -198,7 +197,7 @@ function FilterMenu({
       )}
 
       {options.severities.length > 1 && (
-        <FilterSection title="Severity">
+        <FilterSection title={tUI("Severity")}>
           {options.severities.map((severity) => (
             <FilterRow
               key={severity}
@@ -211,7 +210,7 @@ function FilterMenu({
       )}
 
       {(options.projects.length > 0 || options.hasNoProject) && (
-        <FilterSection title="Project">
+        <FilterSection title={tUI("Project")}>
           {options.projects.map((project) => (
             <FilterRow
               key={project.id}
@@ -222,7 +221,7 @@ function FilterMenu({
           ))}
           {options.hasNoProject && (
             <FilterRow
-              label="No project"
+              label={tUI("No project")}
               checked={filters.projectIds.includes(NO_GROUP_SENTINEL)}
               onToggle={() => toggle("projectIds", NO_GROUP_SENTINEL)}
             />
@@ -231,7 +230,7 @@ function FilterMenu({
       )}
 
       {(options.workspaces.length > 0 || options.hasNoWorkspace) && (
-        <FilterSection title="Workspace">
+        <FilterSection title={tUI("Workspace")}>
           {options.workspaces.map((workspace) => (
             <FilterRow
               key={workspace.id}
@@ -242,7 +241,7 @@ function FilterMenu({
           ))}
           {options.hasNoWorkspace && (
             <FilterRow
-              label="No workspace"
+              label={tUI("No workspace")}
               checked={filters.workspaceIds.includes(NO_GROUP_SENTINEL)}
               onToggle={() => toggle("workspaceIds", NO_GROUP_SENTINEL)}
             />

@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { Agent, Issue, IssueWorkMode } from "@paperclipai/shared";
 /** Ephemeral view model; never persisted until first send or upload. */
 export function agentChatDraft(
@@ -7,7 +8,7 @@ export function agentChatDraft(
   return {
     id: `chat:${agent.id}`,
     companyId: agent.companyId,
-    title: `Chat with ${agent.name}`,
+    title: tUI("Chat with {{value0}}", { value0: (agent.name) }),
     conversationAgentId: agent.id,
     conversationUserId: "draft",
     conversationState: "waiting",

@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { IssueWorkMode } from "@paperclipai/shared";
 import { ClipboardList, Hammer, MessageCircleQuestion, type LucideIcon } from "lucide-react";
 
@@ -45,21 +46,21 @@ export function workModeMetaList(): WorkModeMeta[] {
   return [
     {
       value: "standard",
-      label: "Auto mode",
+      label: tUI("Auto mode"),
       icon: Hammer,
       tone: "neutral",
       classes: STANDARD_CLASSES,
     },
     {
       value: "planning",
-      label: "Plan mode",
+      label: tUI("Plan mode"),
       icon: ClipboardList,
       tone: "planning",
       classes: PLANNING_CLASSES,
     },
     {
       value: "ask",
-      label: "Ask mode",
+      label: tUI("Ask mode"),
       icon: MessageCircleQuestion,
       tone: "ask",
       classes: ASK_CLASSES,
@@ -83,7 +84,7 @@ export function titleForPendingWorkMode(mode: IssueWorkMode): string {
     return "Ask mode for this submission. Click to change. The responsible will answer in this thread; no implementation work.";
   }
   if (mode === "planning") {
-    return "Plan mode is on for this submission. Click to change.";
+    return tUI("Plan mode is on for this submission. Click to change.");
   }
-  return "Auto mode for this submission. Click to change.";
+  return tUI("Auto mode for this submission. Click to change.");
 }

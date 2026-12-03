@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { AgentRunner, AgentRunnerChoice } from "@paperclipai/shared";
 import { Field } from "./agent-config-primitives";
 import { SelectPopover } from "./ui/select";
@@ -23,21 +24,21 @@ export function AgentRunnerSelect({
   onRetry?: () => void;
 }) {
   return (
-    <Field label="Runner">
+    <Field label={tUI("Runner")}>
       <SelectPopover
-        aria-label="Runner"
+        aria-label={tUI("Runner")}
         disabled={disabled}
         value={value}
         displayValue={value === "auto" ? (defaultRunner ? `${defaultRunner === "paperclip" ? "Paperclip Runner" : "Legacy runner"} (default)` : pending ? "Checking runner availability…" : "Automatic selection unavailable") : undefined}
         onValueChange={next => onChange(next as AgentRunnerChoice)}
         options={[
-          { value: "paperclip", label: `Paperclip Runner${defaultRunner === "paperclip" ? " (default)" : ""}`, disabled: !supportedRunners.includes("paperclip") && value !== "paperclip" },
-          { value: "legacy", label: `Legacy runner${defaultRunner === "legacy" ? " (default)" : ""}`, disabled: !supportedRunners.includes("legacy") && value !== "legacy" },
+          { value: "paperclip", label: tUI("Paperclip Runner{{value0}}", { value0: (defaultRunner === "paperclip" ? " (default)" : "") }), disabled: !supportedRunners.includes("paperclip") && value !== "paperclip" },
+          { value: "legacy", label: tUI("Legacy runner{{value0}}", { value0: (defaultRunner === "legacy" ? " (default)" : "") }), disabled: !supportedRunners.includes("legacy") && value !== "legacy" },
         ]}
       />
       {error && <div className="mt-2 space-y-2">
         <p role="alert" className="text-sm text-destructive">{error}</p>
-        {onRetry && <Button type="button" variant="outline" size="sm" disabled={pending || disabled} onClick={onRetry}>Retry runner discovery</Button>}
+        {onRetry && <Button type="button" variant="outline" size="sm" disabled={pending || disabled} onClick={onRetry}>{tUI("Retry runner discovery")}</Button>}
       </div>}
     </Field>
   );

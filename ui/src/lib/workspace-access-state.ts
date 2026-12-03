@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type {
   WorkspaceOperation,
   WorkspaceReadiness,
@@ -75,11 +76,11 @@ function timestampMs(value: Date | string | null | undefined): number | null {
 function failedRepairNotice(repair: WorkspaceOperation): WorkspaceAccessNotice {
   const phase = typeof repair.metadata?.repairPhase === "string" ? repair.metadata.repairPhase : null;
   return {
-    title: "Repair failed",
+    title: tUI("Repair failed"),
     description: phase
       ? `The repair stopped during ${phase}. The pre-repair backup was kept.`
       : "The repair stopped before the workspace became usable. The pre-repair backup was kept.",
-    action: { kind: "view_logs", label: "View repair log" },
+    action: { kind: "view_logs", label: tUI("View repair log") },
   };
 }
 
@@ -88,32 +89,32 @@ function failedProvisionNotice(provision: WorkspaceOperation): WorkspaceAccessNo
     ? provision.metadata.seedFailurePhase
     : null;
   return {
-    title: "Database provisioning failed",
+    title: tUI("Database provisioning failed"),
     description: phase
       ? `The earlier clone attempt failed during ${phase}. The workspace later became usable.`
       : "An earlier clone attempt failed, but the workspace later became usable.",
-    action: { kind: "view_logs", label: "View provisioning log" },
+    action: { kind: "view_logs", label: tUI("View provisioning log") },
   };
 }
 
 const HANDOFF_REASON_COPY: Record<string, string> = {
   handoff_not_configured:
-    "This instance has no workspace login handoff configured, so opening the board falls back to snapshot-local credentials.",
+    tUI("This instance has no workspace login handoff configured, so opening the board falls back to snapshot-local credentials."),
   no_board_identity:
-    "Your session has no cloned user to sign in as, so opening the board falls back to snapshot-local credentials.",
-  runtime_not_running: "No healthy runtime service is publishing a URL for this workspace yet.",
-  runtime_url_unusable: "The runtime row is publishing a URL Paperclip cannot open.",
-  workspace_not_ready: "The cloned database is not ready to accept a login yet.",
+    tUI("Your session has no cloned user to sign in as, so opening the board falls back to snapshot-local credentials."),
+  runtime_not_running: tUI("No healthy runtime service is publishing a URL for this workspace yet."),
+  runtime_url_unusable: tUI("The runtime row is publishing a URL Paperclip cannot open."),
+  workspace_not_ready: tUI("The cloned database is not ready to accept a login yet."),
 };
 
 const READINESS_FAILURE_COPY: Record<string, string> = {
-  database_unreachable: "The isolated database is not answering.",
-  clone_data_missing: "The clone restored no organization or issue rows.",
-  clone_data_unreadable: "The cloned product tables could not be read.",
-  cloned_membership_missing: "No cloned user has an active organization membership.",
-  cloned_identity_unreadable: "The cloned identity tables could not be read.",
-  auth_handoff_not_configured: "The workspace was started without a login handoff key.",
-  seed_manifest_unreadable: "The seed manifest is unreadable, so the restore cannot be trusted.",
+  database_unreachable: tUI("The isolated database is not answering."),
+  clone_data_missing: tUI("The clone restored no organization or issue rows."),
+  clone_data_unreadable: tUI("The cloned product tables could not be read."),
+  cloned_membership_missing: tUI("No cloned user has an active organization membership."),
+  cloned_identity_unreadable: tUI("The cloned identity tables could not be read."),
+  auth_handoff_not_configured: tUI("The workspace was started without a login handoff key."),
+  seed_manifest_unreadable: tUI("The seed manifest is unreadable, so the restore cannot be trusted."),
 };
 
 /**
@@ -187,11 +188,11 @@ export function resolveWorkspaceAccessState(input: {
     const phase = typeof repair.metadata?.repairPhase === "string" ? repair.metadata.repairPhase : null;
     return {
       state: "repairing",
-      title: "Repairing workspace database",
+      title: tUI("Repairing workspace database"),
       description: phase
         ? `Only the isolated database is replaced; the git worktree and your files are preserved. Current phase: ${phase}.`
         : "Only the isolated database is replaced; the git worktree and your files are preserved.",
-      action: { kind: "wait", label: "Repair in progress" },
+      action: { kind: "wait", label: tUI("Repair in progress") },
       handoffAvailable,
     };
   }
@@ -207,9 +208,9 @@ export function resolveWorkspaceAccessState(input: {
   if (provision?.status === "running") {
     return {
       state: "provisioning",
-      title: "Provisioning database",
-      description: "Restoring the isolated database clone for this workspace. This runs once before the first start.",
-      action: { kind: "wait", label: "Provisioning" },
+      title: tUI("Provisioning database"),
+      description: tUI("Restoring the isolated database clone for this workspace. This runs once before the first start."),
+      action: { kind: "wait", label: tUI("Provisioning") },
       handoffAvailable,
     };
   }
@@ -219,11 +220,11 @@ export function resolveWorkspaceAccessState(input: {
       : null;
     return {
       state: "failed",
-      title: "Database provisioning failed",
+      title: tUI("Database provisioning failed"),
       description: seedPhase
         ? `The clone failed during ${seedPhase}. Repairing replaces only the isolated database.`
         : "The clone did not finish, so this workspace has no usable database yet.",
-      action: { kind: "repair", label: "Repair workspace" },
+      action: { kind: "repair", label: tUI("Repair workspace") },
       handoffAvailable,
     };
   }
@@ -235,9 +236,9 @@ export function resolveWorkspaceAccessState(input: {
     if (failure.reason === "runtime_not_running" && !servingService && !startingService) {
       return {
         state: "stopped",
-        title: "Workspace is not running",
-        description: "Start the workspace runtime to publish its board.",
-        action: { kind: "start", label: "Start workspace" },
+        title: tUI("Workspace is not running"),
+        description: tUI("Start the workspace runtime to publish its board."),
+        action: { kind: "start", label: tUI("Start workspace") },
         handoffAvailable,
       };
     }
@@ -252,8 +253,8 @@ export function resolveWorkspaceAccessState(input: {
           validating ? "Paperclip is still confirming the clone." : "One bounded repair replaces the isolated database.",
         ].join(" "),
         action: validating
-          ? { kind: "wait", label: "Validating" }
-          : { kind: "repair", label: "Repair workspace" },
+          ? { kind: "wait", label: tUI("Validating") }
+          : { kind: "repair", label: tUI("Repair workspace") },
         handoffAvailable,
       };
     }
@@ -263,8 +264,8 @@ export function resolveWorkspaceAccessState(input: {
         title: servingService ? "Ready — snapshot-local sign-in" : "Workspace is degraded",
         description: cause ?? "Opening the board will ask for the credentials captured in this snapshot.",
         action: servingService
-          ? { kind: "open", label: "Open workspace" }
-          : { kind: "start", label: "Start workspace" },
+          ? { kind: "open", label: tUI("Open workspace") }
+          : { kind: "start", label: tUI("Start workspace") },
         handoffAvailable: false,
         secondaryNotice,
       };
@@ -274,9 +275,9 @@ export function resolveWorkspaceAccessState(input: {
   if (startingService) {
     return {
       state: "provisioning",
-      title: "Workspace is starting",
-      description: "Paperclip is starting the workspace runtime and waiting for its board URL.",
-      action: { kind: "wait", label: "Starting workspace" },
+      title: tUI("Workspace is starting"),
+      description: tUI("Paperclip is starting the workspace runtime and waiting for its board URL."),
+      action: { kind: "wait", label: tUI("Starting workspace") },
       handoffAvailable,
     };
   }
@@ -284,9 +285,9 @@ export function resolveWorkspaceAccessState(input: {
   if (servingService) {
     return {
       state: "ready",
-      title: "Ready",
-      description: "Opening the workspace signs you in to the cloned board without a password.",
-      action: { kind: "open", label: "Open workspace" },
+      title: tUI("Ready"),
+      description: tUI("Opening the workspace signs you in to the cloned board without a password."),
+      action: { kind: "open", label: tUI("Open workspace") },
       handoffAvailable,
       secondaryNotice,
     };
@@ -298,19 +299,19 @@ export function resolveWorkspaceAccessState(input: {
   if (unhealthyService) {
     return {
       state: "degraded",
-      title: "Workspace is degraded",
+      title: tUI("Workspace is degraded"),
       description: cause
         ?? "The runtime is up but did not report a usable database, so Paperclip will not publish it as ready.",
-      action: { kind: "repair", label: "Repair workspace" },
+      action: { kind: "repair", label: tUI("Repair workspace") },
       handoffAvailable,
     };
   }
 
   return {
     state: "stopped",
-    title: "Workspace is not running",
-    description: "Start the workspace runtime to publish its board.",
-    action: { kind: "start", label: "Start workspace" },
+    title: tUI("Workspace is not running"),
+    description: tUI("Start the workspace runtime to publish its board."),
+    action: { kind: "start", label: tUI("Start workspace") },
     handoffAvailable,
   };
 }

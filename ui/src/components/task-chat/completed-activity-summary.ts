@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { Brain, CirclePause, Gauge, Layers3 } from "lucide-react";
 import type { TaskChatActivityPhaseItem } from "./task-chat-model";
 import {
@@ -9,20 +10,20 @@ import { protocolActivityPresentation, providerNoticeSeverity } from "./task-cha
 
 type Activity = TaskChatActivityPhaseItem["items"][number];
 const labels: Record<ToolFamily, string> = {
-  terminal: "Ran commands",
-  grep: "Searched files",
-  search: "Searched files",
-  read: "Read files",
-  edit: "Edited files",
-  web: "Searched the web",
-  plan: "Worked on a plan",
-  question: "Requested input",
-  agent: "Worked with agents",
-  safety: "Reviewed safety",
-  image: "Worked with images",
-  wait: "Waited",
-  mcp: "Used connected tools",
-  other: "Used tools",
+  terminal: tUI("Ran commands"),
+  grep: tUI("Searched files"),
+  search: tUI("Searched files"),
+  read: tUI("Read files"),
+  edit: tUI("Edited files"),
+  web: tUI("Searched the web"),
+  plan: tUI("Worked on a plan"),
+  question: tUI("Requested input"),
+  agent: tUI("Worked with agents"),
+  safety: tUI("Reviewed safety"),
+  image: tUI("Worked with images"),
+  wait: tUI("Waited"),
+  mcp: tUI("Used connected tools"),
+  other: tUI("Used tools"),
 };
 
 /** Describe observed activities, never infer success from a finished group. */
@@ -85,21 +86,21 @@ export function completedActivitySummary(items: Activity[]) {
         const label =
           (
             {
-              research: "Searched the web",
-              plan: "Worked on a plan",
-              delegation: "Worked with agents",
-              artifact: "Worked with artifacts",
-              context: "Managed context",
-              memory: "Checked memory",
-              model_identity: "Checked model settings",
-              review: "Worked in review mode",
-              hook: "Ran hooks",
-              safety: "Reviewed safety",
-              terminal: "Ran commands",
-              wait: "Waited",
-              workspace_change: "Worked on files",
-              workspace_file: "Referenced files",
-              resource: "Added resources",
+              research: tUI("Searched the web"),
+              plan: tUI("Worked on a plan"),
+              delegation: tUI("Worked with agents"),
+              artifact: tUI("Worked with artifacts"),
+              context: tUI("Managed context"),
+              memory: tUI("Checked memory"),
+              model_identity: tUI("Checked model settings"),
+              review: tUI("Worked in review mode"),
+              hook: tUI("Ran hooks"),
+              safety: tUI("Reviewed safety"),
+              terminal: tUI("Ran commands"),
+              wait: tUI("Waited"),
+              workspace_change: tUI("Worked on files"),
+              workspace_file: tUI("Referenced files"),
+              resource: tUI("Added resources"),
             } as Record<string, string>
           )[family] ?? "Used tools";
         add(label, p.icon, order);

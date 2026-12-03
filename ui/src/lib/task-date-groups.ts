@@ -1,9 +1,10 @@
+import { tUI } from "../i18n/ui-text";
 export type TaskDateGroup = "today" | "yesterday" | "earlier";
 
 export const taskDateGroupLabels: Record<TaskDateGroup, string> = {
-  today: "Today",
-  yesterday: "Yesterday",
-  earlier: "Earlier",
+  today: tUI("Today"),
+  yesterday: tUI("Yesterday"),
+  earlier: tUI("Earlier"),
 };
 
 function localCalendarOrdinal(date: Date): number {

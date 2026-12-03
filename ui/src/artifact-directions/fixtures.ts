@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { LabArtifact, LabGroup, LabKind, LabRun } from "./kit";
 import * as docs from "./fixture-documents";
 import sheetFirstDraft from "./assets/contact-sheet-first-draft.svg";
@@ -60,8 +61,8 @@ const dayLabel = (iso: string) =>
 
 function sizeLabel(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes < 1024 * 1024) return tUI("{{value0}} KB", { value0: ((bytes / 1024).toFixed(1)) });
+  return tUI("{{value0}} MB", { value0: ((bytes / (1024 * 1024)).toFixed(1)) });
 }
 
 /** Markdown to the plain text a preview can set in any face; paragraph breaks survive. */

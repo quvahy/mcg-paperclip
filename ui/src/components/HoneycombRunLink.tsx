@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,11 +43,9 @@ export function HoneycombRunLink({
         href={href}
         target="_blank"
         rel="noreferrer"
-        title="Open this run's task.run trace query in Honeycomb"
+        title={tUI("Open this run's task.run trace query in Honeycomb")}
       >
-        <ExternalLink />
-        View in Honeycomb
-      </a>
+        <ExternalLink />{tUI("View in Honeycomb")}</a>
     </Button>
   );
 }

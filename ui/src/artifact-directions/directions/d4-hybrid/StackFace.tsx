@@ -34,7 +34,7 @@ export function StackFace({ face, index, onFail }: { face: Face; index: number; 
     <div data-kind={artifact.kind} data-face={kind} className={cn("min-h-0 min-w-0", SPAN[span], STAGGER[index % STAGGER.length], kind === "glyph" ? "pt-4" : null)}>
       <div className={RISE} style={{ transitionDelay: `calc(${index} * var(--hy-stagger))` }}>
         {kind === "picture" ? (
-          <Picture artifact={artifact} label="md" className="size-full rounded-b-none" onError={() => onFail(artifact.id)} />
+          <Picture artifact={artifact} label={"md"} className="size-full rounded-b-none" onError={() => onFail(artifact.id)} />
         ) : kind === "sheet" ? (
           <PaperSheet artifact={artifact} size="tuck" className="h-full aspect-auto" />
         ) : (

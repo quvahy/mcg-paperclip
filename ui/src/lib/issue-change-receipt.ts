@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { IssueChangeReceiptEntry } from "@paperclipai/shared";
 import { formatReviewPolicyValue } from "./review-policy";
 
@@ -17,28 +18,28 @@ import { formatReviewPolicyValue } from "./review-policy";
 
 /** Field names whose raw ids carry no meaning in a scannable summary. */
 const FIELD_LABELS: Record<string, string> = {
-  assigneeAgentId: "Assignee",
-  assigneeUserId: "Assignee (user)",
-  responsibleUserId: "Responsible user",
-  blockedByIssueIds: "Blockers",
-  labelIds: "Labels",
-  parentId: "Parent",
-  projectId: "Project",
-  goalId: "Goal",
-  workMode: "Work mode",
-  reviewPolicy: "Who can approve",
-  billingCode: "Billing code",
-  checkoutRunId: "Checkout run",
-  executionRunId: "Execution run",
-  hiddenAt: "Hidden",
-  startedAt: "Started",
-  completedAt: "Completed",
-  cancelledAt: "Cancelled",
-  requestDepth: "Request depth",
-  sourceTrust: "Source trust",
-  executionPolicy: "Execution policy",
-  executionWorkspaceId: "Execution workspace",
-  projectWorkspaceId: "Project workspace",
+  assigneeAgentId: tUI("Assignee"),
+  assigneeUserId: tUI("Assignee (user)"),
+  responsibleUserId: tUI("Responsible user"),
+  blockedByIssueIds: tUI("Blockers"),
+  labelIds: tUI("Labels"),
+  parentId: tUI("Parent"),
+  projectId: tUI("Project"),
+  goalId: tUI("Goal"),
+  workMode: tUI("Work mode"),
+  reviewPolicy: tUI("Who can approve"),
+  billingCode: tUI("Billing code"),
+  checkoutRunId: tUI("Checkout run"),
+  executionRunId: tUI("Execution run"),
+  hiddenAt: tUI("Hidden"),
+  startedAt: tUI("Started"),
+  completedAt: tUI("Completed"),
+  cancelledAt: tUI("Cancelled"),
+  requestDepth: tUI("Request depth"),
+  sourceTrust: tUI("Source trust"),
+  executionPolicy: tUI("Execution policy"),
+  executionWorkspaceId: tUI("Execution workspace"),
+  projectWorkspaceId: tUI("Project workspace"),
 };
 
 /** Human label for a changed field, e.g. `assigneeAgentId` → "Assignee". */
@@ -76,7 +77,7 @@ export function formatIssueChangeValue(
   if (Array.isArray(value)) {
     if (value.length === 0) return "none";
     const strings = value.filter((entry): entry is string => typeof entry === "string");
-    if (strings.length !== value.length) return `${value.length} items`;
+    if (strings.length !== value.length) return tUI("{{value0}} items", { value0: (value.length) });
     return strings.length <= 3
       ? strings.map((id) => shortenId(id)).join(", ")
       : `${strings.length} items`;
@@ -102,7 +103,7 @@ export function formatIssueChangeValue(
 
   // Objects (execution policy, workspace settings) are structural — the receipt
   // records that they moved, and the audit log holds the full value.
-  return "updated";
+  return tUI("updated");
 }
 
 function truncate(value: string): string {
@@ -165,17 +166,17 @@ export function readIssueChangeReceipt(
 
 /** Authorization reasons, as recorded by the server's write-policy decision. */
 const AUTHORIZATION_REASON_LABELS: Record<string, string> = {
-  allow_visible_issue_write: "default-open write on a visible task",
-  allow_scoped_agent_write: "scoped agent write",
-  allow_board_actor: "board actor",
-  allow_self: "own task",
-  allow_issue_mention_grant: "mention grant",
-  allow_direct_parent_report: "direct parent report",
-  allow_low_trust_boundary: "low-trust boundary allowance",
-  allow_explicit_grant: "explicit permission grant",
-  allow_instance_admin: "instance admin",
-  allow_local_board: "local board",
-  internal_agent_write: "internal agent write",
+  allow_visible_issue_write: tUI("default-open write on a visible task"),
+  allow_scoped_agent_write: tUI("scoped agent write"),
+  allow_board_actor: tUI("board actor"),
+  allow_self: tUI("own task"),
+  allow_issue_mention_grant: tUI("mention grant"),
+  allow_direct_parent_report: tUI("direct parent report"),
+  allow_low_trust_boundary: tUI("low-trust boundary allowance"),
+  allow_explicit_grant: tUI("explicit permission grant"),
+  allow_instance_admin: tUI("instance admin"),
+  allow_local_board: tUI("local board"),
+  internal_agent_write: tUI("internal agent write"),
 };
 
 /**

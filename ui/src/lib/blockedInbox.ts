@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type {
   Issue,
   IssueBlockedInboxAttention,
@@ -38,27 +39,27 @@ export const BLOCKED_REASON_VARIANT_ORDER: BlockedReasonVariant[] = [
 ];
 
 export const BLOCKED_VARIANT_LABELS: Record<BlockedReasonVariant, string> = {
-  needs_decision: "Needs decision",
-  stalled: "Blocked chain stalled",
-  needs_attention: "Needs attention",
-  recovery_required: "Recovery required",
-  external_wait: "External wait",
-  owner_paused: "Owner paused",
+  needs_decision: tUI("Needs decision"),
+  stalled: tUI("Blocked chain stalled"),
+  needs_attention: tUI("Needs attention"),
+  recovery_required: tUI("Recovery required"),
+  external_wait: tUI("External wait"),
+  owner_paused: tUI("Owner paused"),
 };
 
 const REASON_LABELS: Record<IssueBlockedInboxReason, string> = {
-  pending_board_decision: "Pending board decision",
-  pending_user_decision: "Pending user decision",
-  missing_successful_run_disposition: "Pick disposition",
-  blocked_chain_stalled: "Blocked chain stalled",
-  blocked_by_unassigned_issue: "Unassigned blocker",
-  blocked_by_assigned_backlog_issue: "Parked blocker",
-  blocked_by_cancelled_issue: "Cancelled blocker",
-  in_review_without_action_path: "Review without action path",
-  invalid_review_participant: "Invalid review participant",
-  open_recovery_issue: "Recovery in progress",
-  external_owner_action: "External owner action",
-  blocked_by_uninvokable_assignee: "Owner paused",
+  pending_board_decision: tUI("Pending board decision"),
+  pending_user_decision: tUI("Pending user decision"),
+  missing_successful_run_disposition: tUI("Pick disposition"),
+  blocked_chain_stalled: tUI("Blocked chain stalled"),
+  blocked_by_unassigned_issue: tUI("Unassigned blocker"),
+  blocked_by_assigned_backlog_issue: tUI("Parked blocker"),
+  blocked_by_cancelled_issue: tUI("Cancelled blocker"),
+  in_review_without_action_path: tUI("Review without action path"),
+  invalid_review_participant: tUI("Invalid review participant"),
+  open_recovery_issue: tUI("Recovery in progress"),
+  external_owner_action: tUI("External owner action"),
+  blocked_by_uninvokable_assignee: tUI("Owner paused"),
 };
 
 const SEVERITY_RANK: Record<IssueBlockedInboxSeverity, number> = {

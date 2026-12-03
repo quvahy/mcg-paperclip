@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DIRECTION_IDS, KIT_META, type DirectionId } from "../kit";
 import { labSearch, type LabTheme, type LabView } from "../lab-state";
@@ -57,7 +58,7 @@ function Tile({ direction, view, theme, anim, maxHeight }: TileProps) {
     <a
       ref={wrapRef}
       href={labSearch({ direction, view, theme, chrome: true, anim })}
-      title={`Open ${KIT_META[direction].name} · ${view}`}
+      title={tUI("Open {{value0}} · {{value1}}", { value0: (KIT_META[direction].name), value1: (view) })}
       className="block overflow-hidden rounded-sm border border-border outline-none focus-visible:ring-2 focus-visible:ring-ring"
       style={{ height: scale ? shown * scale : undefined }}
     >
@@ -98,9 +99,9 @@ function AllBoard({ theme, anim }: { theme: LabTheme; anim: boolean }) {
   return (
     <div className="grid grid-cols-(--gtc-board) items-start gap-x-4 gap-y-8" style={{ "--gtc-board": "7rem repeat(3, minmax(0, 1fr))" } as React.CSSProperties}>
       <span />
-      <ColumnHead>Thread</ColumnHead>
-      <ColumnHead>Panel</ColumnHead>
-      <ColumnHead>Gallery + stack</ColumnHead>
+      <ColumnHead>{tUI("Thread")}</ColumnHead>
+      <ColumnHead>{tUI("Panel")}</ColumnHead>
+      <ColumnHead>{tUI("Gallery + stack")}</ColumnHead>
       {DIRECTION_IDS.map((direction) => (
         <div key={direction} className="contents">
           <div className="flex flex-col gap-1">
@@ -123,8 +124,8 @@ export function Board({ direction, theme, anim }: { direction: DirectionId | "al
   return (
     <div className="flex min-h-225 flex-col gap-6 bg-background p-6 text-foreground">
       <header className="flex flex-col gap-1">
-        <p className={LABEL}>Contact sheet · {theme}</p>
-        <h1 className="text-lg font-semibold">{direction === "all" ? "All directions" : KIT_META[direction].name}</h1>
+        <p className={LABEL}>{tUI("Contact sheet · ")}{theme}</p>
+        <h1 className="text-lg font-semibold">{direction === "all" ? tUI("All directions") : KIT_META[direction].name}</h1>
       </header>
       {direction === "all" ? <AllBoard theme={theme} anim={anim} /> : <KitBoard direction={direction} theme={theme} anim={anim} />}
     </div>

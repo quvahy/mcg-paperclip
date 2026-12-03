@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { HeartbeatRun } from "@paperclipai/shared";
 
 export type SourceResolvedFoldCleanupOutcome =
@@ -105,12 +106,12 @@ export function readSourceResolvedWatchdogFold(
 }
 
 const CLEANUP_OUTCOME_LABELS: Record<string, string> = {
-  terminated: "terminated",
-  termination_sent_still_running: "termination sent (still running)",
-  failed: "failed",
-  not_running: "not running",
-  no_process_metadata: "no process metadata",
-  skipped_non_local_adapter: "skipped (non-local adapter)",
+  terminated: tUI("terminated"),
+  termination_sent_still_running: tUI("termination sent (still running)"),
+  failed: tUI("failed"),
+  not_running: tUI("not running"),
+  no_process_metadata: tUI("no process metadata"),
+  skipped_non_local_adapter: tUI("skipped (non-local adapter)"),
 };
 
 export function formatCleanupOutcome(outcome: string): string {

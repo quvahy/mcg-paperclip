@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { cn } from "@/lib/utils";
 
 interface OutputVideoPlayerProps {
@@ -25,7 +26,7 @@ export function OutputVideoPlayer({ src, poster, className, title }: OutputVideo
         controls
         preload="metadata"
         playsInline
-        aria-label={title ? `Video output: ${title}` : "Video output"}
+        aria-label={title ? tUI("Video output: {{value0}}", { value0: (title) }) : tUI("Video output")}
         className="absolute inset-0 h-full w-full"
       />
     </div>

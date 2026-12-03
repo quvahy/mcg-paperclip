@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { useState, type ReactNode } from "react";
 import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -47,7 +48,7 @@ const GLYPH: Record<FaceSize, string | null> = {
   lg: "top-3 right-3 size-7",
   plate: "top-1.5 right-2 size-5 @2xs/unit:top-3 @2xs/unit:right-3 @2xs/unit:size-7",
 };
-const LABEL: Record<FaceSize, string> = { xs: "text-xs", sm: "text-xs", lg: "text-lg", plate: "text-xs @2xs/unit:text-2xl" };
+const LABEL: Record<FaceSize, string> = { xs: "text-xs", sm: "text-xs", lg: "text-lg", plate: tUI("text-xs @2xs/unit:text-2xl") };
 
 /** Mono caps. Always followed by a size and then `leading-none`: tailwind-merge drops a leading that precedes a font size. */
 const MONO_CAPS = "font-mono font-semibold uppercase tracking-(--tracking-label)";

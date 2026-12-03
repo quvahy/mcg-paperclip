@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { Blocks } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,11 +22,9 @@ export function ConnectionProvenanceChip({
     return (
       <span
         className={chipClass}
-        title={connectorUid ? `Credentials managed by Vercel Connect (${connectorUid})` : "Credentials managed by Vercel Connect"}
+        title={connectorUid ? tUI("Credentials managed by Vercel Connect ({{value0}})", { value0: (connectorUid) }) : tUI("Credentials managed by Vercel Connect")}
       >
-        <Blocks className="h-3 w-3" />
-        via Vercel Connect
-      </span>
+        <Blocks className="h-3 w-3" />{tUI("via Vercel Connect")}</span>
     );
   }
 

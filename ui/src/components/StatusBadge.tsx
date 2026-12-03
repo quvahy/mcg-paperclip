@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { CSSProperties } from "react";
 import { cn } from "../lib/utils";
 import {
@@ -19,7 +20,7 @@ function scStyle(cssVar: string): CSSProperties {
 /** "in_review" → "In review" (sentence case). */
 function sentenceCaseStatus(status: string): string {
   const s = status.replace(/_/g, " ");
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return tUI(s.charAt(0).toUpperCase() + s.slice(1));
 }
 
 /**

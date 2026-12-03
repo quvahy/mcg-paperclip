@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { Ellipsis } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { LabArtifact } from "../../kit";
@@ -15,7 +16,7 @@ export function PanelMenu({ actions, artifact }: { actions: SolidAction[]; artif
   if (actions.length === 0) return null;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger data-secondary aria-label={`More actions: ${artifact.title}`} title="More actions" className={ICON_BUTTON}>
+      <DropdownMenuTrigger data-secondary aria-label={tUI("More actions: {{value0}}", { value0: (artifact.title) })} title={tUI("More actions")} className={ICON_BUTTON}>
         <Ellipsis aria-hidden className="size-3.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

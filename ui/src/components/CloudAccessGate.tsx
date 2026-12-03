@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Navigate, Outlet, useLocation } from "@/lib/router";
@@ -31,17 +32,17 @@ export function CloudAccessError({
       <RefreshCw className="size-6 text-muted-foreground" aria-hidden="true" />
       <div className="flex flex-col gap-2" role="status">
         <h1 className="text-xl font-semibold">
-          {temporary ? "Reconnecting to Paperclip" : "Unable to load Paperclip"}
+          {temporary ? tUI("Reconnecting to Paperclip") : tUI("Unable to load Paperclip")}
         </h1>
         <p className="text-sm text-muted-foreground">
           {temporary
-            ? "The server may be restarting or your connection was interrupted. We’ll try again every few seconds and reconnect automatically."
-            : "We couldn’t check your access to this instance. Try again, or contact your instance administrator if this continues."}
+            ? tUI("The server may be restarting or your connection was interrupted. We’ll try again every few seconds and reconnect automatically.")
+            : tUI("We couldn’t check your access to this instance. Try again, or contact your instance administrator if this continues.")}
         </p>
       </div>
       <div>
         <Button variant="outline" onClick={onRetry} disabled={retrying}>
-          {retrying ? "Connecting…" : "Try again"}
+          {retrying ? tUI("Connecting…") : tUI("Try again")}
         </Button>
       </div>
     </div>
@@ -52,14 +53,9 @@ function NoBoardAccessPage() {
   return (
     <div className="mx-auto max-w-xl py-10">
       <Card className="block p-6">
-        <h1 className="text-xl font-semibold">No organization access</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          This account is signed in, but it does not have an active organization membership or instance-admin access on
-          this Paperclip instance.
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Use an organization invite or sign in with an account that already belongs to this org.
-        </p>
+        <h1 className="text-xl font-semibold">{tUI("No organization access")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{tUI("This account is signed in, but it does not have an active organization membership or instance-admin access on this Paperclip instance.")}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{tUI("Use an organization invite or sign in with an account that already belongs to this org.")}</p>
       </Card>
     </div>
   );
@@ -213,9 +209,7 @@ export function CloudAccessGate({ allowMembershipRequest = false }: { allowMembe
   return (
     <>
       {isReconnecting && (
-        <div role="status" className="bg-muted px-4 py-2 text-center text-sm text-muted-foreground">
-          Connection interrupted. Reconnecting automatically…
-        </div>
+        <div role="status" className="bg-muted px-4 py-2 text-center text-sm text-muted-foreground">{tUI("Connection interrupted. Reconnecting automatically…")}</div>
       )}
       <Outlet />
     </>

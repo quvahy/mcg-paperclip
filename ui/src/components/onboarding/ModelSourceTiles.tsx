@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -33,9 +34,9 @@ export type ModelSource = {
 };
 
 const CREDENTIAL_TAG_LABEL: Record<ModelConnectionMode, string> = {
-  subscription: "Subscription",
-  api: "API key",
-  advanced: "Custom Gateway",
+  subscription: tUI("Subscription"),
+  api: tUI("API key"),
+  advanced: tUI("Custom Gateway"),
 };
 
 /**

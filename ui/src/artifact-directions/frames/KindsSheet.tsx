@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import type { ReactNode } from "react";
 import type { DirectionKit, LabGroup } from "../kit";
 import { KIND_SPECIMENS, STACK_SPECIMENS } from "../fixtures";
@@ -16,9 +17,9 @@ const THREAD_COLUMN_WIDTH = 835;
 const KIND_GROUP: LabGroup = {
   id: "specimens",
   taskIdentifier: "ACM-3",
-  title: "One of each kind",
+  title: tUI("One of each kind"),
   count: KIND_SPECIMENS.length,
-  updatedLabel: "Sep 28, 2026",
+  updatedLabel: tUI("Sep 28, 2026"),
   artifacts: KIND_SPECIMENS,
 };
 
@@ -43,14 +44,14 @@ export function KindsSheet({ kit }: { kit: DirectionKit }) {
   return (
     <div className="flex min-h-225 flex-col gap-12 bg-background p-6 text-foreground">
       <header className="flex flex-col gap-1">
-        <p className={LABEL}>Vocabulary sheet · {kit.id}</p>
+        <p className={LABEL}>{tUI("Vocabulary sheet · ")}{kit.id}</p>
         <h1 className="text-lg font-semibold">{kit.name}</h1>
         <p className="text-sm text-muted-foreground">{kit.tagline}</p>
       </header>
 
       <div className="flex items-start gap-8">
         <div className="flex min-w-0 flex-col gap-12" style={{ width: THREAD_COLUMN_WIDTH }}>
-          <Unit title="Thread · work-product rows" slot="ThreadWorkProduct" note={`${THREAD_COLUMN_WIDTH}px column, one row per specimen`}>
+          <Unit title={tUI("Thread · work-product rows")} slot="ThreadWorkProduct" note={`${THREAD_COLUMN_WIDTH}px column, one row per specimen`}>
             <div className="flex flex-col gap-6">
               {KIND_SPECIMENS.map((artifact) => (
                 <div key={artifact.id} className="flex flex-col gap-1.5">
@@ -66,7 +67,7 @@ export function KindsSheet({ kit }: { kit: DirectionKit }) {
               ))}
             </div>
           </Unit>
-          <Unit title="Thread · attachments block" slot="ThreadAttachments" note="every specimen under one message">
+          <Unit title={tUI("Thread · attachments block")} slot="ThreadAttachments" note="every specimen under one message">
             {/* Same wrapper the thread frame gives the block (TaskChatBubble.tsx:217). */}
             <Slot kit={kit} className="flex w-full flex-col gap-1">
               <kit.ThreadAttachments artifacts={KIND_SPECIMENS} />
@@ -75,7 +76,7 @@ export function KindsSheet({ kit }: { kit: DirectionKit }) {
         </div>
 
         <div className="shrink-0" style={{ width: TASK_DETAIL_PANE_WIDTH }}>
-          <Unit title="Panel · Artifacts tab" slot="PanelBody" note={`${TASK_DETAIL_PANE_WIDTH}px pane, 16px body padding`}>
+          <Unit title={tUI("Panel · Artifacts tab")} slot="PanelBody" note={`${TASK_DETAIL_PANE_WIDTH}px pane, 16px body padding`}>
             <div className="border-x border-border bg-card p-4">
               <Slot kit={kit}>
                 <kit.PanelBody artifacts={KIND_SPECIMENS} />
@@ -86,12 +87,12 @@ export function KindsSheet({ kit }: { kit: DirectionKit }) {
       </div>
 
       <div className="flex w-full max-w-6xl flex-col gap-12">
-        <Unit title="Gallery · opened stack" slot="GalleryStack" note="one tile per specimen, page width">
+        <Unit title={tUI("Gallery · opened stack")} slot="GalleryStack" note="one tile per specimen, page width">
           <Slot kit={kit}>
             <kit.GalleryStack group={KIND_GROUP} />
           </Slot>
         </Unit>
-        <Unit title="Gallery · stacks" slot="GalleryStacks" note="1, 3 and 21 artifacts">
+        <Unit title={tUI("Gallery · stacks")} slot="GalleryStacks" note="1, 3 and 21 artifacts">
           <Slot kit={kit}>
             <kit.GalleryStacks groups={STACK_SPECIMENS} />
           </Slot>

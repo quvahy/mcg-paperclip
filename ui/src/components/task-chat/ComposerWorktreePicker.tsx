@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useMemo, type CSSProperties } from "react";
 import { Folder, GitBranch, GitBranchPlus, Monitor } from "lucide-react";
 import type { ExecutionWorkspaceSummary } from "@paperclipai/shared";
@@ -25,11 +26,11 @@ interface ComposerWorktreePickerProps {
 }
 
 const MODE_OPTIONS: WorktreeOption[] = [
-  { key: "isolated_workspace", value: "isolated_workspace", mode: "isolated_workspace", label: "New worktree", description: "Start in an isolated checkout." },
-  { key: "shared_workspace", value: "shared_workspace", mode: "shared_workspace", label: "Project workspace", description: "Use the project's shared checkout." },
-  { key: "operator_branch", value: "operator_branch", mode: "operator_branch", label: "New branch", description: "Create a branch in the project workspace." },
-  { key: "agent_default", value: "agent_default", mode: "agent_default", label: "Agent default", description: "Let the agent choose its workspace." },
-  { key: "inherit", value: "inherit", mode: "inherit", label: "Project default", description: "Use the project's worktree settings." },
+  { key: "isolated_workspace", value: "isolated_workspace", mode: "isolated_workspace", label: tUI("New worktree"), description: tUI("Start in an isolated checkout.") },
+  { key: "shared_workspace", value: "shared_workspace", mode: "shared_workspace", label: tUI("Project workspace"), description: tUI("Use the project's shared checkout.") },
+  { key: "operator_branch", value: "operator_branch", mode: "operator_branch", label: tUI("New branch"), description: tUI("Create a branch in the project workspace.") },
+  { key: "agent_default", value: "agent_default", mode: "agent_default", label: tUI("Agent default"), description: tUI("Let the agent choose its workspace.") },
+  { key: "inherit", value: "inherit", mode: "inherit", label: tUI("Project default"), description: tUI("Use the project's worktree settings.") },
 ];
 
 /** Reuses the searchable selector and the existing workspace recency ordering. */
@@ -40,7 +41,7 @@ export function ComposerWorktreePicker({
   const groups = useMemo(() => [
     { id: "new", options: [MODE_OPTIONS[0]!] },
     {
-      id: "reuse", label: "Reuse a worktree",
+      id: "reuse", label: tUI("Reuse a worktree"),
       options: orderReusableExecutionWorkspaces(workspaces).map((workspace): WorktreeOption => ({
         key: `reuse:${workspace.id}`, value: `reuse:${workspace.id}`,
         workspaceId: workspace.id, mode: "reuse_existing", label: workspace.name,
@@ -49,7 +50,7 @@ export function ComposerWorktreePicker({
       })),
     },
     {
-      id: "other", label: "Other options",
+      id: "other", label: tUI("Other options"),
       options: MODE_OPTIONS.filter((option) => option.mode === "shared_workspace"
         || (option.mode !== "isolated_workspace" && option.mode === mode)),
     },
@@ -61,11 +62,11 @@ export function ComposerWorktreePicker({
       value={value}
       groups={groups}
       onValueChange={(_, option) => onChange(option.mode, option.workspaceId ?? "")}
-      placeholder="Worktrees"
-      triggerAriaLabel="Worktrees"
-      mobileTitle="Worktrees"
-      searchPlaceholder="Search worktrees..."
-      emptyMessage="No matching worktrees."
+      placeholder={tUI("Worktrees")}
+      triggerAriaLabel={tUI("Worktrees")}
+      mobileTitle={tUI("Worktrees")}
+      searchPlaceholder={tUI("Search worktrees...")}
+      emptyMessage={tUI("No matching worktrees.")}
       disabled={disabled}
       modal={mobile}
       contentStyle={contentStyle}
@@ -76,8 +77,8 @@ export function ComposerWorktreePicker({
         <span className="flex min-w-0 items-center gap-1.5">
           <GitBranch className="size-3.5 shrink-0" aria-hidden />
           <span className="truncate">
-            <span className="hidden text-muted-foreground sm:inline">Worktrees · </span>
-            {option?.label ?? selectedWorkspaceLabel ?? "Select worktree"}
+            <span className="hidden text-muted-foreground sm:inline">{tUI("Worktrees · ")}</span>
+            {option?.label ?? selectedWorkspaceLabel ?? tUI("Select worktree")}
           </span>
         </span>
       )}
@@ -96,12 +97,10 @@ export function ComposerWorktreePicker({
       }}
       listFooter={loading || error || workspaces.length === 0 ? (
         <div className="border-t border-border px-3 py-2 text-xs text-muted-foreground" role="status">
-          {loading ? "Loading existing worktrees…" : error ? (
-            <span className="flex items-center justify-between gap-2">
-              Couldn't load worktrees.
-              <button type="button" className="rounded px-2 py-1 text-foreground hover:bg-accent" onClick={onRetry}>Retry</button>
+          {loading ? tUI("Loading existing worktrees…") : error ? (
+            <span className="flex items-center justify-between gap-2">{tUI("Couldn't load worktrees.")}<button type="button" className="rounded px-2 py-1 text-foreground hover:bg-accent" onClick={onRetry}>{tUI("Retry")}</button>
             </span>
-          ) : "No existing worktrees yet. Choose New worktree to start one."}
+          ) : tUI("No existing worktrees yet. Choose New worktree to start one.")}
         </div>
       ) : undefined}
     />

@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import type { LabGroup } from "../../kit";
 import { countLabel, daysOf, reviewCountOf } from "./gallery-model";
 import { GalleryItem } from "./GalleryItem";
@@ -41,10 +42,9 @@ function Summary({ group }: { group: LabGroup }) {
           <span className="font-medium text-foreground">
             <span className="font-mono text-(length:--tac-mono-scale)">{group.count}</span> {countLabel(group.count)}
           </span>
-          <span>
-            Updated <span className="font-mono text-(length:--tac-mono-scale)">{group.updatedLabel}</span>
+          <span>{tUI("Updated ")}<span className="font-mono text-(length:--tac-mono-scale)">{group.updatedLabel}</span>
           </span>
-          {review > 0 ? <span className="sr-only">{review} to review</span> : null}
+          {review > 0 ? <span className="sr-only">{review}{tUI(" to review")}</span> : null}
         </p>
         <KindTally artifacts={group.artifacts} className="flex flex-wrap items-baseline gap-y-0.5 text-xs leading-4 text-(--tac-meta)" />
       </div>
@@ -54,7 +54,7 @@ function Summary({ group }: { group: LabGroup }) {
 
 export function GalleryStack({ group }: { group: LabGroup }) {
   const days = daysOf(group.artifacts);
-  if (group.artifacts.length === 0) return <p className="py-16 text-center text-sm font-medium text-foreground">No artifacts in this stack match the current filters.</p>;
+  if (group.artifacts.length === 0) return <p className="py-16 text-center text-sm font-medium text-foreground">{tUI("No artifacts in this stack match the current filters.")}</p>;
   return (
     <div className="flex flex-col gap-7 pt-1">
       <Summary group={group} />

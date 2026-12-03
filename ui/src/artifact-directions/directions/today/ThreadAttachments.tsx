@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import {
   Attachment,
   AttachmentContent,
@@ -29,14 +30,14 @@ export function ThreadAttachments({ artifacts }: { artifacts: LabArtifact[] }) {
     <>
       {imageRefs.length > 0 ? (
         <div className="flex max-w-(--pct-85) flex-col gap-2" data-testid="task-chat-bubble-media">
-          <span className="text-xs text-muted-foreground">Images · {imageRefs.length}</span>
+          <span className="text-xs text-muted-foreground">{tUI("Images · ")}{imageRefs.length}</span>
           <div className="grid grid-cols-4 gap-2">
             {imageRefs.slice(0, imageRefs.length > 4 ? 3 : 4).map((ref, index) => (
               <button
                 key={ref.url}
                 type="button"
                 className="group aspect-video min-w-0 overflow-hidden rounded-md bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`Open ${ref.name || `image ${index + 1}`}`}
+                aria-label={tUI("Open {{value0}}", { value0: (ref.name || `image ${index + 1}`) })}
               >
                 <img
                   src={ref.openPath ?? ref.url}
@@ -50,7 +51,7 @@ export function ThreadAttachments({ artifacts }: { artifacts: LabArtifact[] }) {
               <button
                 type="button"
                 className="aspect-video min-w-0 rounded-md bg-muted text-sm font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`Open ${imageRefs.length - 3} more screenshots`}
+                aria-label={tUI("Open {{value0}} more screenshots", { value0: (imageRefs.length - 3) })}
               >
                 +{imageRefs.length - 3}
               </button>
@@ -63,7 +64,7 @@ export function ThreadAttachments({ artifacts }: { artifacts: LabArtifact[] }) {
       ) : null}
       {attachmentRefs.length > 0 ? (
         <div className="flex max-w-(--pct-85) flex-col gap-2">
-          <span className="text-xs text-muted-foreground">Files · {attachmentRefs.length}</span>
+          <span className="text-xs text-muted-foreground">{tUI("Files · ")}{attachmentRefs.length}</span>
           <AttachmentGroup data-testid="task-chat-bubble-attachments">
             {attachmentRefs.map((ref) => {
               const kind = fileKindForAttachment(ref);
@@ -82,7 +83,7 @@ export function ThreadAttachments({ artifacts }: { artifacts: LabArtifact[] }) {
                     </AttachmentDescription>
                   </AttachmentContent>
                   <AttachmentTrigger
-                    aria-label={`Open ${ref.name}`}
+                    aria-label={tUI("Open {{value0}}", { value0: (ref.name) })}
                     render={video ? <button type="button" /> : <a href={ref.openPath ?? ref.url} target="_blank" rel="noreferrer" />}
                   />
                 </Attachment>

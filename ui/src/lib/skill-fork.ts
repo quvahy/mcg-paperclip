@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type {
   CompanySkillForkSummary,
   CompanySkillOriginalSummary,
@@ -27,17 +28,17 @@ export function shortSha(ref: string | null | undefined): string | null {
 function sourceTypeFallbackLabel(sourceType: CompanySkillSourceType): string {
   switch (sourceType) {
     case "github":
-      return "GitHub";
+      return tUI("GitHub");
     case "skills_sh":
       return "skills.sh";
     case "url":
-      return "a URL";
+      return tUI("a URL");
     case "catalog":
-      return "the catalog";
+      return tUI("the catalog");
     case "local_path":
-      return "a local path";
+      return tUI("a local path");
     default:
-      return "its source";
+      return tUI("its source");
   }
 }
 

@@ -110,5 +110,5 @@ const ROW_BOX = "h-11.5 w-18 shrink-0";
 export function Lead({ artifact }: { artifact: LabArtifact }) {
   const [failed, setFailed] = useState(false);
   if (!artifact.thumbnailUrl || failed) return <KindWell artifact={artifact} size="xs" className={ROW_BOX} />;
-  return <Picture artifact={artifact} label="sm" className={ROW_BOX} onError={() => setFailed(true)} />;
+  return <Picture artifact={artifact} label={"sm"} className={ROW_BOX} onError={() => setFailed(true)} />;
 }

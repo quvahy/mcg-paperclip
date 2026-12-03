@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 /**
  * Live adapter: map a run's streaming TranscriptEntry[] (from
  * useLiveRunTranscripts — the same source the current thread consumes) into the
@@ -1824,7 +1825,7 @@ function formatDurationLabel(ms: number): string | undefined {
 function formatTokensLabel(tokens: number): string | undefined {
   if (!Number.isFinite(tokens) || tokens <= 0) return undefined;
   const label = tokens >= 1000 ? `${(tokens / 1000).toFixed(1)}k` : `${tokens}`;
-  return `${label} tokens`;
+  return tUI("{{value0}} tokens", { value0: (label) });
 }
 
 /** First→last ts span of a transcript, or undefined when unknowable. */

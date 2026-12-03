@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
@@ -42,10 +43,10 @@ const localIcons = {
 } satisfies Record<AgentLocalDetailView, typeof Sparkles>;
 
 const auditItems = [
-  { section: "activity", label: "Activity", icon: Activity },
-  { section: "runs", label: "Runs", icon: PlayCircle },
-  { section: "costs", label: "Costs", icon: ReceiptText },
-  { section: "budgets", label: "Budgets", icon: BadgeDollarSign },
+  { section: "activity", label: tUI("Activity"), icon: Activity },
+  { section: "runs", label: tUI("Runs"), icon: PlayCircle },
+  { section: "costs", label: tUI("Costs"), icon: ReceiptText },
+  { section: "budgets", label: tUI("Budgets"), icon: BadgeDollarSign },
 ] as const;
 
 export function AgentContextualSidebar({
@@ -79,7 +80,7 @@ export function AgentContextualSidebar({
       className="border-r border-border bg-background"
     >
       <nav
-        aria-label={`${resolvedName} navigation`}
+        aria-label={tUI("{{value0}} navigation", { value0: (resolvedName) })}
         data-slot="contextual-sidebar-nav"
         className={contextualSidebarStyles.nav}
       >
@@ -113,7 +114,7 @@ export function AgentContextualSidebar({
         ))}
 
         {pluginTabs.length > 0 && <div data-slot="contextual-sidebar-section" className={contextualSidebarStyles.section}>
-          <p className={contextualSidebarStyles.sectionLabel}>Apps</p>
+          <p className={contextualSidebarStyles.sectionLabel}>{tUI("Apps")}</p>
           <div className={contextualSidebarStyles.group}>
             {pluginTabs.map(slot => <SidebarNavItem key={`${slot.pluginKey}:${slot.id}`} to={`/agents/${encodeURIComponent(agentRef)}/${encodeURIComponent(`plugin:${slot.pluginKey}:${slot.id}`)}`} label={slot.displayName} icon={Wrench} />)}
           </div>
@@ -122,9 +123,7 @@ export function AgentContextualSidebar({
           <p
             data-slot="contextual-sidebar-section-label"
             className={contextualSidebarStyles.sectionLabel}
-          >
-            Audit
-          </p>
+          >{tUI("Audit")}</p>
           <div data-slot="contextual-sidebar-group" className={contextualSidebarStyles.group}>
             {resolvedId ? auditItems.map((item) => (
               <SidebarNavItem
@@ -134,7 +133,7 @@ export function AgentContextualSidebar({
                 icon={item.icon}
               />
             )) : (
-              <p className="px-2 py-1.5 text-xs text-muted-foreground">Loading audit links…</p>
+              <p className="px-2 py-1.5 text-xs text-muted-foreground">{tUI("Loading audit links…")}</p>
             )}
           </div>
         </div>

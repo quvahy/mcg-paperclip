@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useQuery } from "@tanstack/react-query";
 import { FolderGit2, GitFork } from "lucide-react";
 import type { CompanySkillDetail } from "@paperclipai/shared";
@@ -37,11 +38,10 @@ export function SkillLineageChip({
     <Link
       to={skillStudioRoute(forkedFromSkillId)}
       className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-      title={`Forked from ${label}`}
+      title={tUI("Forked from {{value0}}", { value0: (label) })}
     >
       <GitFork className="h-3 w-3 shrink-0" />
-      <span className="truncate">
-        Forked from <span className="font-medium text-foreground">{label}</span>
+      <span className="truncate">{tUI("Forked from ")}<span className="font-medium text-foreground">{label}</span>
       </span>
     </Link>
   );
@@ -66,19 +66,14 @@ export function ProjectScanNotice({
     <div className="flex flex-wrap items-start gap-2 border-b border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
       <FolderGit2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
-        <span>
-          This skill lives in <span className="font-mono text-foreground">{location}</span>.
-          Saves write to the project working tree and are not committed.
-        </span>{" "}
+        <span>{tUI("This skill lives in ")}<span className="font-mono text-foreground">{location}</span>{tUI(". Saves write to the project working tree and are not committed.")}</span>{" "}
         <Button
           type="button"
           variant="link"
           size="sm"
           className="h-auto p-0 text-xs"
           onClick={onEditACopy}
-        >
-          Edit a copy instead
-        </Button>
+        >{tUI("Edit a copy instead")}</Button>
       </div>
     </div>
   );

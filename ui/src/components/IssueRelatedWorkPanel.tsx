@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type { IssueRelatedWorkItem, IssueRelatedWorkSummary } from "@paperclipai/shared";
 import { IssueReferencePill } from "./IssueReferencePill";
 import { ExternalObjectPill } from "./ExternalObjectPill";
@@ -111,31 +112,24 @@ function ExternalObjectsSection({
   return (
     <section className="space-y-3 rounded-lg border border-border p-3">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold">External objects</h3>
-        <p className="text-xs text-muted-foreground">
-          Remote work referenced from this issue — pull requests, deployments, tickets in other systems, and more.
-        </p>
+        <h3 className="text-sm font-semibold">{tUI("External objects")}</h3>
+        <p className="text-xs text-muted-foreground">{tUI("Remote work referenced from this issue — pull requests, deployments, tickets in other systems, and more.")}</p>
       </div>
 
       {isError ? (
-        <p className="text-xs text-muted-foreground">
-          Couldn't load external objects.{" "}
+        <p className="text-xs text-muted-foreground">{tUI("Couldn't load external objects.")}{" "}
           {onRetry ? (
             <button
               type="button"
               onClick={onRetry}
               className="text-primary underline-offset-2 hover:underline"
-            >
-              Retry
-            </button>
+            >{tUI("Retry")}</button>
           ) : null}
         </p>
       ) : isLoading ? (
-        <p className="text-xs text-muted-foreground">Loading external objects…</p>
+        <p className="text-xs text-muted-foreground">{tUI("Loading external objects…")}</p>
       ) : sorted.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          This issue does not reference any external objects yet.
-        </p>
+        <p className="text-xs text-muted-foreground">{tUI("This issue does not reference any external objects yet.")}</p>
       ) : (
         <ul className="-mx-1 flex flex-col">
           {sorted.map(({ pill, mentionCount, sourceLabels, group }) => {
@@ -191,10 +185,10 @@ export function IssueRelatedWorkPanel({
   return (
     <div className="space-y-3">
       <Section
-        title="References"
-        description="Other tasks this task currently points at in its title, description, comments, or documents."
+        title={tUI("References")}
+        description={tUI("Other tasks this task currently points at in its title, description, comments, or documents.")}
         items={outbound}
-        emptyLabel="This task does not reference any other tasks yet."
+        emptyLabel={tUI("This task does not reference any other tasks yet.")}
       />
       {externalObjectsEnabled ? (
         <ExternalObjectsSection
@@ -205,10 +199,10 @@ export function IssueRelatedWorkPanel({
         />
       ) : null}
       <Section
-        title="Referenced by"
-        description="Other tasks that currently point at this task."
+        title={tUI("Referenced by")}
+        description={tUI("Other tasks that currently point at this task.")}
         items={inbound}
-        emptyLabel="No other tasks reference this task yet."
+        emptyLabel={tUI("No other tasks reference this task yet.")}
       />
     </div>
   );

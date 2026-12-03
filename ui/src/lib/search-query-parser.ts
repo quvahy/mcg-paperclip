@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import {
   COMPANY_SEARCH_UPDATED_WITHIN_OPTIONS,
   ISSUE_PRIORITIES,
@@ -40,13 +41,13 @@ export interface SearchOperatorSuggestion {
 export const SEARCH_OPERATOR_QUICK_FILTERS = ["assignee:me", "is:open", "updated:>7d"] as const;
 
 export const SEARCH_OPERATOR_SUGGESTIONS: SearchOperatorSuggestion[] = [
-  { token: "status:todo", label: "Open todo tasks", description: "Filter by task status" },
-  { token: "status:blocked", label: "Blocked tasks", description: "Find blocked work" },
-  { token: "assignee:me", label: "Assigned to me", description: "Use your current board user" },
-  { token: "project:\"Paperclip App\"", label: "Project name", description: "Quote multi-word project names" },
-  { token: "label:bug", label: "Label", description: "Filter by issue label" },
-  { token: "priority:high", label: "High priority", description: "Filter by priority" },
-  { token: "updated:>7d", label: "Recently updated", description: "Updated in the last 7 days" },
+  { token: "status:todo", label: tUI("Open todo tasks"), description: tUI("Filter by task status") },
+  { token: "status:blocked", label: tUI("Blocked tasks"), description: tUI("Find blocked work") },
+  { token: "assignee:me", label: tUI("Assigned to me"), description: tUI("Use your current board user") },
+  { token: "project:\"Paperclip App\"", label: tUI("Project name"), description: tUI("Quote multi-word project names") },
+  { token: "label:bug", label: tUI("Label"), description: tUI("Filter by issue label") },
+  { token: "priority:high", label: tUI("High priority"), description: tUI("Filter by priority") },
+  { token: "updated:>7d", label: tUI("Recently updated"), description: tUI("Updated in the last 7 days") },
 ];
 
 export interface SearchQueryParserContext {

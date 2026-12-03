@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact } from "../../kit";
@@ -82,7 +83,7 @@ function DeskItem({ artifact }: { artifact: LabArtifact }) {
 /** The pile that stands for the prints that did not fit. */
 function MorePrints({ count }: { count: number }) {
   return (
-    <button type="button" aria-label={`Open ${count} more images`} className={ITEM}>
+    <button type="button" aria-label={tUI("Open {{value0}} more images", { value0: (count) })} className={ITEM}>
       <Place>
         <span data-tac-size="sm" className="relative block aspect-4/3 w-(--tac-print-ws) filter-(--tac-filter-rest)">
           <span className="absolute inset-0 block rotate-(--tac-tilt-d) rounded-(--tac-print-r) bg-(--tac-paper-back)" />
@@ -92,7 +93,7 @@ function MorePrints({ count }: { count: number }) {
           </span>
         </span>
       </Place>
-      <span className="text-(length:--text-micro) leading-4 text-(--tac-meta)">more images</span>
+      <span className="text-(length:--text-micro) leading-4 text-(--tac-meta)">{tUI("more images")}</span>
     </button>
   );
 }
@@ -117,10 +118,10 @@ export function ThreadAttachments({ artifacts }: { artifacts: LabArtifact[] }) {
   return (
     // The column, measured: like a row's tray, the full tray keeps 40rem in a wide column and fills a narrow one.
     <div className="@container/col w-full">
-      <section aria-label="Attachments" className={cn("relative flex flex-col gap-2 pt-1", full ? "w-full max-w-(--tac-tray-max) @max-3xl/col:max-w-none" : "w-fit max-w-full")}>
+      <section aria-label={tUI("Attachments")} className={cn("relative flex flex-col gap-2 pt-1", full ? "w-full max-w-(--tac-tray-max) @max-3xl/col:max-w-none" : "w-fit max-w-full")}>
         <p className="flex gap-3 px-1 text-xs text-muted-foreground">
-          {images.length > 0 ? <Count label="Images" count={images.length} /> : null}
-          {files.length > 0 ? <Count label="Files" count={files.length} /> : null}
+          {images.length > 0 ? <Count label={tUI("Images")} count={images.length} /> : null}
+          {files.length > 0 ? <Count label={tUI("Files")} count={files.length} /> : null}
         </p>
         <div className="relative">
           {/* Clips on the x axis: each place's ledge runs out to the tray's edges. */}

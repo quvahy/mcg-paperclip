@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 /**
  * Provider-neutral tool vocabulary shared by live status, transcript rows,
  * and canonical provider activity. Exact semantic tools get purpose-specific
@@ -126,7 +127,7 @@ function sentenceCase(words: readonly string[]): string {
 
 export function humanizeToolName(name: string | undefined | null): string {
   const raw = (name ?? "").trim();
-  if (isGenericToolName(raw)) return "Unnamed tool";
+  if (isGenericToolName(raw)) return tUI("Unnamed tool");
   const mcp = mcpToolIdentity(raw);
   return sentenceCase(identifierWords(mcp?.name ?? raw));
 }
@@ -391,7 +392,7 @@ export function toolActivityPresentation(input: ToolActivityPresentationInput): 
     ? { running: exact.running, completed: exact.completed }
     : action === "other"
       ? isGenericToolName(semanticName)
-        ? { running: "Running an unnamed tool", completed: "Ran an unnamed tool" }
+        ? { running: tUI("Running an unnamed tool"), completed: tUI("Ran an unnamed tool") }
         : { running: `Running ${displayName}`, completed: `Ran ${displayName}` }
       : actionCopy(action, exact ? undefined : object);
   const semanticFamily = exact?.family ?? actionFamily(action);
@@ -410,8 +411,8 @@ export function toolActivityPresentation(input: ToolActivityPresentationInput): 
     family,
     runningLabel: copy.running,
     completedLabel: copy.completed,
-    failedLabel: `${copy.completed} · failed`,
-    interruptedLabel: `${copy.running} · stopped`,
+    failedLabel: tUI("{{value0}} · failed", { value0: (copy.completed) }),
+    interruptedLabel: tUI("{{value0}} · stopped", { value0: (copy.running) }),
     displayName,
     sourceLabel,
     technicalName: rawName || undefined,

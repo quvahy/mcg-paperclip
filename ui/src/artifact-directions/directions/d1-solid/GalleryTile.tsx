@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { cn } from "@/lib/utils";
 import type { LabArtifact } from "../../kit";
 import { actionName, externalProps, type SolidAction } from "./actions";
@@ -56,7 +57,7 @@ export function GalleryTile({ artifact }: { artifact: LabArtifact }) {
             <MetaLine artifact={artifact} className="truncate" />
             <span className={cn(META_TEXT, "flex min-w-0 text-(--solid-meta)")}>
               <time dateTime={artifact.updatedAt} className="shrink-0">
-                <span className="sr-only">Last edited </span>
+                <span className="sr-only">{tUI("Last edited ")}</span>
                 {shortStamp(artifact.updatedLabel)}
               </time>
               <MetaDot />

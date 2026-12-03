@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import type { ReactNode } from "react";
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import { StatusIcon } from "@/components/StatusIcon";
@@ -26,7 +27,7 @@ function TaskTopBar({ panelOpen }: { panelOpen: boolean }) {
         <Breadcrumb className="min-w-0 overflow-hidden">
           <BreadcrumbList className="flex-nowrap">
             <BreadcrumbItem className="shrink-0">
-              <span className="min-w-0 truncate font-semibold uppercase tracking-wider text-muted-foreground">Tasks</span>
+              <span className="min-w-0 truncate font-semibold uppercase tracking-wider text-muted-foreground">{tUI("Tasks")}</span>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem className="min-w-0">
@@ -35,7 +36,7 @@ function TaskTopBar({ panelOpen }: { panelOpen: boolean }) {
                   <StatusIcon status="done" className="size-3" />
                 </span>
                 <span className="min-w-0 truncate">{TASKS["ACM-3"]}</span>
-                <span className="shrink-0 font-mono text-(length:--text-micro) text-muted-foreground">ACM-3</span>
+                <span className="shrink-0 font-mono text-(length:--text-micro) text-muted-foreground">{tUI("ACM-3")}</span>
               </BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
@@ -88,31 +89,19 @@ export function ThreadFrame({ kit, panelOpen }: { kit: DirectionKit; panelOpen: 
             <Bubble>
               <AgentIdentity name={DESIGNER} />
               <Prose>
-                <p>Interface Craft revision complete.</p>
+                <p>{tUI("Interface Craft revision complete.")}</p>
                 <ul>
+                  <li>{tUI("Applied Josh Puckett’s saved critique method and recorded")}{" "}
+                    <ProseLink to="document-interface-craft-critique">{tUI("findings and before/after changes")}</ProseLink>{tUI(". Added a cap-led cover, simplified strategy hierarchy, matched A/B comparison fields and applications, and separated founder decisions. Retained the supplied logo, Paperclip reference, proposed audience and claim labels.")}</li>
+                  <li>{tUI("Uploaded and registered ")}<ProseLink to="work-product-ic-pptx">{tUI("editable PowerPoint")}</ProseLink>,{" "}
+                    <ProseLink to="work-product-ic-pdf">{tUI("matching PDF")}</ProseLink>,{" "}
+                    <ProseLink to="work-product-ic-image">{tUI("slide overview")}</ProseLink>,{" "}
+                    <ProseLink to="work-product-ic-guide">{tUI("guide")}</ProseLink>{tUI(" and")}{" "}
+                    <ProseLink to="work-product-ic-zip">{tUI("editing source")}</ProseLink>{tUI(". Prior revisions preserved.")}</li>
                   <li>
-                    Applied Josh Puckett’s saved critique method and recorded{" "}
-                    <ProseLink to="document-interface-craft-critique">findings and before/after changes</ProseLink>. Added a cap-led cover,
-                    simplified strategy hierarchy, matched A/B comparison fields and applications, and separated founder decisions.
-                    Retained the supplied logo, Paperclip reference, proposed audience and claim labels.
-                  </li>
-                  <li>
-                    Uploaded and registered <ProseLink to="work-product-ic-pptx">editable PowerPoint</ProseLink>,{" "}
-                    <ProseLink to="work-product-ic-pdf">matching PDF</ProseLink>,{" "}
-                    <ProseLink to="work-product-ic-image">slide overview</ProseLink>,{" "}
-                    <ProseLink to="work-product-ic-guide">guide</ProseLink> and{" "}
-                    <ProseLink to="work-product-ic-zip">editing source</ProseLink>. Prior revisions preserved.
-                  </li>
-                  <li>
-                    <ProseLink to="document-interface-craft-deck-guide">Checks</ProseLink>: both files reopen with 12 slides/pages; visible
-                    text matches; all PDF pages visually inspected with no clipping or unintended overlap. Text and shapes are editable;
-                    supplied logo remains raster. Native PowerPoint rendering remains untested; PDF is the inspected reference.
-                  </li>
-                  <li>
-                    Next: <Mention name={CEO} /> checks coherence and claims, then presents this pass for founder acceptance through{" "}
-                    <TaskRef identifier="ACM-1" status="in_review" />. Production completion does not imply founder approval or permission
-                    to publish.
-                  </li>
+                    <ProseLink to="document-interface-craft-deck-guide">{tUI("Checks")}</ProseLink>{tUI(": both files reopen with 12 slides/pages; visible text matches; all PDF pages visually inspected with no clipping or unintended overlap. Text and shapes are editable; supplied logo remains raster. Native PowerPoint rendering remains untested; PDF is the inspected reference.")}</li>
+                  <li>{tUI("Next: ")}<Mention name={CEO} />{tUI(" checks coherence and claims, then presents this pass for founder acceptance through")}{" "}
+                    <TaskRef identifier="ACM-1" status="in_review" />{tUI(". Production completion does not imply founder approval or permission to publish.")}</li>
                 </ul>
               </Prose>
               {/* TaskChatBubble.tsx:264-352 — flush with the column edge, no px-1. */}
@@ -126,14 +115,9 @@ export function ThreadFrame({ kit, panelOpen }: { kit: DirectionKit; panelOpen: 
             <Bubble>
               <AgentIdentity name={CEO} />
               <Prose>
-                <p>
-                  The revised <ProseLink to="work-product-ic-pdf">deck PDF</ProseLink> is saved.{" "}
-                  <TaskRef identifier="ACM-3" status="done" /> remains complete.
-                </p>
-                <p>
-                  An ownership conflict prevented my review there. I’ve routed it to <TaskRef identifier="ACM-1" status="in_review" />;
-                  CEO review and founder acceptance remain pending.
-                </p>
+                <p>{tUI("The revised ")}<ProseLink to="work-product-ic-pdf">{tUI("deck PDF")}</ProseLink>{tUI(" is saved.")}{" "}
+                  <TaskRef identifier="ACM-3" status="done" />{tUI(" remains complete.")}</p>
+                <p>{tUI("An ownership conflict prevented my review there. I’ve routed it to ")}<TaskRef identifier="ACM-1" status="in_review" />{tUI("; CEO review and founder acceptance remain pending.")}</p>
               </Prose>
               <MessageFooter timestamp="11:12 AM" />
             </Bubble>

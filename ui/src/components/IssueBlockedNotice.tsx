@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import type {
   IssueBlockerAttention,
   IssueRecoveryAction,
@@ -61,8 +62,8 @@ function BlockerRecoveryIndicator({
       role="status"
       aria-label={detail ? `${label} — ${detail}` : label}
       title={detail
-        ? `${label} — ${detail}. Open the source task to act.`
-        : `${label} — open the source task to act.`}
+        ? tUI("{{value0}} — {{value1}}. Open the source task to act.", { value0: (label), value1: (detail) })
+        : tUI("{{value0}} — open the source task to act.", { value0: (label) })}
       className={`[&>svg]:size-2.5 gap-0.5 px-1.5 text-(length:--text-nano) ${tone.className}`}
     >
       <Icon className="h-2.5 w-2.5" aria-hidden />
@@ -97,7 +98,7 @@ function SuccessfulRunRetryNowControl({
         <div className="min-w-0 text-xs leading-5 text-amber-900 dark:text-amber-100">
           {retryNow.data?.outcome === "waiting" && retryNow.data.scheduledRetry?.runId === scheduledRetry.runId
             ? retryNow.data.message
-            : <>Paperclip will ask the assignee to choose the next step {scheduleLabel}. Retry now starts that follow-up immediately.</>}
+            : <>{tUI("Paperclip will ask the assignee to choose the next step ")}{scheduleLabel}{tUI(". Retry now starts that follow-up immediately.")}</>}
         </div>
         <Button
           type="button"
@@ -110,19 +111,15 @@ function SuccessfulRunRetryNowControl({
         >
           {retryNow.isPending ? (
             <span className="inline-flex items-center gap-1.5">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Retrying...
-            </span>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />{tUI("Retrying...")}</span>
           ) : success ? (
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              {retryNow.data?.outcome === "already_promoted" ? "Already promoted" : "Promoted"}
+              {retryNow.data?.outcome === "already_promoted" ? tUI("Already promoted") : tUI("Promoted")}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5">
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Retry now
-            </span>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />{tUI("Retry now")}</span>
           )}
         </Button>
       </div>
@@ -161,16 +158,14 @@ function WaitingChipLink({
       <StatusGlyph
         status={blocker.status}
         size="sm"
-        title={`${waitingTaskStatusLabel(blocker.status)} status`}
+        title={tUI("{{value0}} status", { value0: (waitingTaskStatusLabel(blocker.status)) })}
       />
       <span>{blocker.identifier ?? blocker.id.slice(0, 8)}</span>
       <span className="max-w-(--sz-18rem) truncate font-sans text-(length:--text-micro) text-blue-800 dark:text-blue-200">
         {blocker.title}
       </span>
       {running ? (
-        <span className="ml-0.5 rounded-full bg-blue-500/15 px-1.5 py-0.5 text-(length:--text-nano) font-medium uppercase tracking-wide text-blue-700 dark:bg-blue-400/20 dark:text-blue-200">
-          running
-        </span>
+        <span className="ml-0.5 rounded-full bg-blue-500/15 px-1.5 py-0.5 text-(length:--text-nano) font-medium uppercase tracking-wide text-blue-700 dark:bg-blue-400/20 dark:text-blue-200">{tUI("running")}</span>
       ) : null}
     </IssueLinkQuicklook>
   );
@@ -216,21 +211,17 @@ function SuccessfulRunHandoffInFlightNotice({
         <span className="mt-1 flex h-3.5 w-3.5 shrink-0 items-center justify-center" aria-hidden>
           <span className="h-2 w-2 animate-pulse rounded-full bg-blue-400" />
         </span>
-        <p className="min-w-0 leading-5">
-          A correction run is in progress — the agent is working. This alert returns if the run
-          stops without choosing a next step.
-          {shortRunId ? (
+        <p className="min-w-0 leading-5">{tUI("A correction run is in progress — the agent is working. This alert returns if the run stops without choosing a next step.")}{shortRunId ? (
             <>
               {" "}
               {assigneeAgentId ? (
                 <Link
                   to={`/agents/${assigneeAgentId}/runs/${liveRunId}`}
                   className="font-mono underline underline-offset-2 hover:text-foreground"
-                >
-                  run {shortRunId}
+                >{tUI("run ")}{shortRunId}
                 </Link>
               ) : (
-                <span className="font-mono">run {shortRunId}</span>
+                <span className="font-mono">{tUI("run ")}{shortRunId}</span>
               )}
             </>
           ) : null}
@@ -292,22 +283,17 @@ function WaitingOnLiveWorkNotice({
         </span>
         <div className="min-w-0 flex-1 space-y-2">
           <div className="space-y-1">
-            <p className="font-medium leading-5">Waiting on live work</p>
-            <p className="leading-5">
-              Queued behind {total} {queuedNoun} being worked in order. This task
-              resumes automatically when the chain is done. Comments still notify the
-              assignee.
-            </p>
+            <p className="font-medium leading-5">{tUI("Waiting on live work")}</p>
+            <p className="leading-5">{tUI("Queued behind ")}{total} {queuedNoun}{tUI(" being worked in order. This task resumes automatically when the chain is done. Comments still notify the assignee.")}</p>
           </div>
 
           <div className="space-y-1" data-testid="issue-blocked-notice-progress">
             <div className="text-xs font-medium text-blue-800 dark:text-blue-200">
-              {doneCount} of {total} done
-              {runningCount > 0 ? ` · ${runningCount} running` : null}
+              {doneCount}{tUI(" of ")}{total}{tUI(" done")}{runningCount > 0 ? tUI(" · {{value0}} running", { value0: (runningCount) }) : null}
             </div>
             <div
               role="progressbar"
-              aria-label="Blocker chain progress"
+              aria-label={tUI("Blocker chain progress")}
               aria-valuemin={0}
               aria-valuenow={doneCount}
               aria-valuemax={total}
@@ -357,9 +343,7 @@ function WaitingOnLiveWorkNotice({
                 />
               </div>
               <div className="min-w-0 pb-0.5">
-                <span className="inline-block rounded-md border border-dashed border-blue-300/70 px-2 py-1 text-xs text-blue-800 dark:border-blue-500/40 dark:text-blue-200">
-                  This task — resumes automatically when the chain is done
-                </span>
+                <span className="inline-block rounded-md border border-dashed border-blue-300/70 px-2 py-1 text-xs text-blue-800 dark:border-blue-500/40 dark:text-blue-200">{tUI("This task — resumes automatically when the chain is done")}</span>
               </div>
             </div>
           </div>
@@ -369,9 +353,7 @@ function WaitingOnLiveWorkNotice({
               data-testid="issue-blocked-notice-now-running"
               className="space-y-1 pt-0.5"
             >
-              <div className="text-xs font-medium text-blue-800 dark:text-blue-200">
-                Now running
-              </div>
+              <div className="text-xs font-medium text-blue-800 dark:text-blue-200">{tUI("Now running")}</div>
               <div className="flex flex-wrap items-center gap-1.5">
                 {nowRunning.map((blocker) => (
                   <WaitingChipLink key={blocker.id} blocker={blocker} running />
@@ -386,9 +368,7 @@ function WaitingOnLiveWorkNotice({
               className="flex flex-wrap items-center gap-1.5 pt-0.5"
             >
               <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-800 dark:text-amber-200">
-                <Flag className="h-3 w-3" aria-hidden />
-                Blocked by parked work
-              </span>
+                <Flag className="h-3 w-3" aria-hidden />{tUI("Blocked by parked work")}</span>
               {parkedBlockers.map((blocker) => renderParkedChip(blocker))}
             </div>
           ) : null}
@@ -553,9 +533,7 @@ export function IssueBlockedNotice({
       return (
         <span key={blocker.id} className="inline-flex max-w-full items-center gap-1.5">
           <LockedIssueChip identifier={blocker.identifier} />
-          <span className="text-(length:--text-micro) text-muted-foreground">
-            Private — you don't have access
-          </span>
+          <span className="text-(length:--text-micro) text-muted-foreground">{tUI("Private — you don't have access")}</span>
         </span>
       );
     }
@@ -622,37 +600,29 @@ export function IssueBlockedNotice({
         <div className="min-w-0 space-y-1.5">
           {showSuccessfulRunHandoff ? (
             <>
-              <p className="font-medium leading-5">This task still needs a next step.</p>
-              <p className="leading-5">
-                A run finished successfully, but the task is still open. Paperclip needs someone to choose
-                what happens next.
-              </p>
+              <p className="font-medium leading-5">{tUI("This task still needs a next step.")}</p>
+              <p className="leading-5">{tUI("A run finished successfully, but the task is still open. Paperclip needs someone to choose what happens next.")}</p>
               <ul className="list-disc space-y-1 pl-5 text-xs leading-5 text-amber-900 dark:text-amber-100">
-                <li>Mark it done or cancelled.</li>
-                <li>Send it for review or ask for input.</li>
-                <li>Record what is blocking it and who owns that blocker.</li>
-                <li>Delegate follow-up work or queue a continuation.</li>
+                <li>{tUI("Mark it done or cancelled.")}</li>
+                <li>{tUI("Send it for review or ask for input.")}</li>
+                <li>{tUI("Record what is blocking it and who owns that blocker.")}</li>
+                <li>{tUI("Delegate follow-up work or queue a continuation.")}</li>
               </ul>
               <div className="flex flex-wrap gap-1.5 text-xs">
                 {successfulRunHandoff.sourceRunId && successfulRunHandoff.assigneeAgentId ? (
                   <Link
                     to={`/agents/${successfulRunHandoff.assigneeAgentId}/runs/${successfulRunHandoff.sourceRunId}`}
                     className="rounded-md border border-amber-300/70 bg-background/80 px-2 py-1 font-mono text-amber-950 hover:border-amber-500 hover:bg-amber-100 hover:underline dark:border-amber-500/40 dark:bg-background/40 dark:text-amber-100 dark:hover:bg-amber-500/15"
-                  >
-                    run {successfulRunHandoff.sourceRunId.slice(0, 8)}
+                  >{tUI("run ")}{successfulRunHandoff.sourceRunId.slice(0, 8)}
                   </Link>
                 ) : successfulRunHandoff.sourceRunId ? (
-                  <span className="rounded-md border border-amber-300/70 bg-background/80 px-2 py-1 font-mono text-amber-950 dark:border-amber-500/40 dark:bg-background/40 dark:text-amber-100">
-                    run {successfulRunHandoff.sourceRunId.slice(0, 8)}
+                  <span className="rounded-md border border-amber-300/70 bg-background/80 px-2 py-1 font-mono text-amber-950 dark:border-amber-500/40 dark:bg-background/40 dark:text-amber-100">{tUI("run ")}{successfulRunHandoff.sourceRunId.slice(0, 8)}
                   </span>
                 ) : null}
-                <span className="rounded-md border border-amber-300/70 bg-background/80 px-2 py-1 text-amber-900 dark:border-amber-500/40 dark:bg-background/40 dark:text-amber-100">
-                  Asked {agentName ?? "the assignee"} to choose the next step
-                </span>
+                <span className="rounded-md border border-amber-300/70 bg-background/80 px-2 py-1 text-amber-900 dark:border-amber-500/40 dark:bg-background/40 dark:text-amber-100">{tUI("Asked ")}{agentName ?? tUI("the assignee")}{tUI(" to choose the next step")}</span>
               </div>
               {successfulRunHandoff.detectedProgressSummary ? (
-                <p className="text-xs leading-5 text-amber-800 dark:text-amber-200">
-                  Detected progress: {successfulRunHandoff.detectedProgressSummary}
+                <p className="text-xs leading-5 text-amber-800 dark:text-amber-200">{tUI("Detected progress: ")}{successfulRunHandoff.detectedProgressSummary}
                 </p>
               ) : null}
               {successfulRunRetryNow ? (
@@ -672,25 +642,22 @@ export function IssueBlockedNotice({
                 {blockers.length > 0
                   ? isStalled
                     ? stalledLeafBlockers.length > 1
-                      ? <>Work on this task is blocked by {blockerLabel}, but the chain is stalled in review without a clear next step. Resolve the stalled reviews below or remove them as blockers.</>
-                      : <>Work on this task is blocked by {blockerLabel}, but the chain is stalled in review without a clear next step. Resolve the stalled review below or remove it as a blocker.</>
+                      ? <>{tUI("Work on this task is blocked by ")}{blockerLabel}{tUI(", but the chain is stalled in review without a clear next step. Resolve the stalled reviews below or remove them as blockers.")}</>
+                      : <>{tUI("Work on this task is blocked by ")}{blockerLabel}{tUI(", but the chain is stalled in review without a clear next step. Resolve the stalled review below or remove it as a blocker.")}</>
                     : reopenSuppressed
-                      ? <>A message won&rsquo;t restart this task yet — it stays blocked by {blockerLabel} until {blockers.length === 1 ? "it is" : "they are"} done, then it reopens automatically. Comments still notify {responsibleName} for questions or triage in the meantime.</>
-                      : <>Work on this task is blocked by {blockerLabel} until {blockers.length === 1 ? "it is" : "they are"} complete. Comments still notify the assignee for questions or triage.</>
-                  : <>Work on this task is blocked until someone moves it back to To do. Comments still notify the assignee for questions or triage.</>}
+                      ? <>{tUI("A message won’t restart this task yet — it stays blocked by ")}{blockerLabel}{tUI(" until ")}{blockers.length === 1 ? tUI("it is") : tUI("they are")}{tUI(" done, then it reopens automatically. Comments still notify ")}{responsibleName}{tUI(" for questions or triage in the meantime.")}</>
+                      : <>{tUI("Work on this task is blocked by ")}{blockerLabel}{tUI(" until ")}{blockers.length === 1 ? tUI("it is") : tUI("they are")}{tUI(" complete. Comments still notify the assignee for questions or triage.")}</>
+                  : <>{tUI("Work on this task is blocked until someone moves it back to To do. Comments still notify the assignee for questions or triage.")}</>}
               </p>
               {reopenSuppressed && reopenSuppressedLeafId ? (
                 <p
                   data-testid="issue-blocked-notice-reopen-suppressed"
                   className="text-xs font-medium leading-5 text-amber-900 dark:text-amber-100"
-                >
-                  Still blocked by{" "}
+                >{tUI("Still blocked by")}{" "}
                   <span className="font-mono">{reopenSuppressedLeafId}</span>
                   {reopenSuppressedLeafStatus ? <> ({reopenSuppressedLeafStatus})</> : null}
                   {reopenSuppressedOtherCount > 0
-                    ? ` and ${reopenSuppressedOtherCount} other ${
-                        reopenSuppressedOtherCount === 1 ? "task" : "tasks"
-                      }`
+                    ? tUI(" and {{value0}} other {{value1}}", { value0: (reopenSuppressedOtherCount), value1: (reopenSuppressedOtherCount === 1 ? "task" : "tasks") })
                     : null}
                   .
                 </p>
@@ -702,16 +669,12 @@ export function IssueBlockedNotice({
               ) : null}
               {showStalledRow ? (
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="text-xs font-medium text-amber-800 dark:text-amber-200">
-                    Stalled in review
-                  </span>
+                  <span className="text-xs font-medium text-amber-800 dark:text-amber-200">{tUI("Stalled in review")}</span>
                   {stalledLeafBlockers.map(renderBlockerChip)}
                 </div>
               ) : terminalBlockers.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="text-xs font-medium text-amber-800 dark:text-amber-200">
-                    Ultimately waiting on
-                  </span>
+                  <span className="text-xs font-medium text-amber-800 dark:text-amber-200">{tUI("Ultimately waiting on")}</span>
                   {terminalBlockers.map(renderBlockerChip)}
                 </div>
               ) : null}
@@ -721,9 +684,7 @@ export function IssueBlockedNotice({
                   className="flex flex-wrap items-center gap-1.5 pt-0.5"
                 >
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-800 dark:text-amber-200">
-                    <Flag className="h-3 w-3" aria-hidden />
-                    Blocked by parked work
-                  </span>
+                    <Flag className="h-3 w-3" aria-hidden />{tUI("Blocked by parked work")}</span>
                   {parkedBlockers.map(renderBlockerChip)}
                 </div>
               ) : null}

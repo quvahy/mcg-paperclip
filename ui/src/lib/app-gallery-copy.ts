@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 /**
  * Prosumer copy for the Apps surface (PAP-10856).
  *
@@ -51,104 +52,104 @@ export interface AppCopy {
  */
 const APP_COPY: Record<string, AppCopy> = {
   zapier: {
-    tagline: "Reach 9,000+ apps your team already uses.",
-    short: "Reach 9,000+ apps from your agents.",
+    tagline: tUI("Reach 9,000+ apps your team already uses."),
+    short: tUI("Reach 9,000+ apps from your agents."),
   },
   github: {
-    tagline: "Read code and pull requests, comment on issues.",
-    short: "Read code and pull requests, comment on issues.",
+    tagline: tUI("Read code and pull requests, comment on issues."),
+    short: tUI("Read code and pull requests, comment on issues."),
   },
   slack: {
-    tagline: "Send and read messages in your team's channels.",
-    short: "Send and read messages in your channels.",
+    tagline: tUI("Send and read messages in your team's channels."),
+    short: tUI("Send and read messages in your channels."),
   },
   notion: {
-    tagline: "Read and update pages in your workspace.",
-    short: "Read and update pages in your workspace.",
+    tagline: tUI("Read and update pages in your workspace."),
+    short: tUI("Read and update pages in your workspace."),
   },
   railway: {
-    tagline: "Inspect services, read logs, and manage deployments.",
-    short: "Connect Railway for deployments, logs, and container access.",
+    tagline: tUI("Inspect services, read logs, and manage deployments."),
+    short: tUI("Connect Railway for deployments, logs, and container access."),
   },
   posthog: {
-    tagline: "Explore product usage, errors, flags, and experiments.",
-    short: "Sign in with PostHog. Project pinning and access controls are optional.",
+    tagline: tUI("Explore product usage, errors, flags, and experiments."),
+    short: tUI("Sign in with PostHog. Project pinning and access controls are optional."),
   },
   ditto: {
-    tagline: "Reuse approved product copy and follow your style guide.",
-    short: "Sign in with Ditto. API keys are optional.",
+    tagline: tUI("Reuse approved product copy and follow your style guide."),
+    short: tUI("Sign in with Ditto. API keys are optional."),
   },
   gauge: {
-    tagline: "Track your brand in AI answers and run content workflows.",
-    short: "Sign in with Gauge and pick an organization. API keys are optional.",
+    tagline: tUI("Track your brand in AI answers and run content workflows."),
+    short: tUI("Sign in with Gauge and pick an organization. API keys are optional."),
   },
   neon: {
-    tagline: "Manage Postgres projects, branches, and queries.",
-    short: "Sign in with Neon. Project pinning and read-only mode are optional.",
+    tagline: tUI("Manage Postgres projects, branches, and queries."),
+    short: tUI("Sign in with Neon. Project pinning and read-only mode are optional."),
   },
   superagent: {
-    tagline: "Review security findings and run red-team checks.",
-    short: "Connect with a Superagent API key. Billable and destructive tools stay under action policies.",
+    tagline: tUI("Review security findings and run red-team checks."),
+    short: tUI("Connect with a Superagent API key. Billable and destructive tools stay under action policies."),
   },
   linear: {
-    tagline: "Create, update and read tickets.",
-    short: "Create, update and read tickets.",
+    tagline: tUI("Create, update and read tickets."),
+    short: tUI("Create, update and read tickets."),
   },
   "google-sheets": {
-    tagline: "Read and update selected spreadsheets.",
-    short: "Read spreadsheets or update the files you choose.",
+    tagline: tUI("Read and update selected spreadsheets."),
+    short: tUI("Read spreadsheets or update the files you choose."),
   },
   gmail: {
-    tagline: "Read mail and create drafts for your review.",
-    short: "Read mail and create drafts for your review.",
+    tagline: tUI("Read mail and create drafts for your review."),
+    short: tUI("Read mail and create drafts for your review."),
   },
   "google-drive": {
-    tagline: "Find, read, and create files in Drive.",
-    short: "Find, read, and create files in Drive.",
+    tagline: tUI("Find, read, and create files in Drive."),
+    short: tUI("Find, read, and create files in Drive."),
   },
   "google-docs": {
-    tagline: "Read and update documents.",
-    short: "Read and update documents.",
+    tagline: tUI("Read and update documents."),
+    short: tUI("Read and update documents."),
   },
   "google-slides": {
-    tagline: "Read and update presentations.",
-    short: "Read and update presentations.",
+    tagline: tUI("Read and update presentations."),
+    short: tUI("Read and update presentations."),
   },
   "google-calendar": {
-    tagline: "Review calendars and manage events.",
-    short: "Review calendars and manage events.",
+    tagline: tUI("Review calendars and manage events."),
+    short: tUI("Review calendars and manage events."),
   },
   "google-chat": {
-    tagline: "Read conversations and send messages.",
-    short: "Read conversations and send messages.",
+    tagline: tUI("Read conversations and send messages."),
+    short: tUI("Read conversations and send messages."),
   },
   "google-people": {
-    tagline: "Look up contacts and people in your directory.",
-    short: "Look up contacts and people in your directory.",
+    tagline: tUI("Look up contacts and people in your directory."),
+    short: tUI("Look up contacts and people in your directory."),
   },
   "google-workspace-search": {
-    tagline: "Search across your Google workspace.",
-    short: "Search across your Google workspace.",
+    tagline: tUI("Search across your Google workspace."),
+    short: tUI("Search across your Google workspace."),
   },
   hubspot: {
-    tagline: "Look up contacts and update deal stages.",
-    short: "Look up contacts and update deal stages.",
+    tagline: tUI("Look up contacts and update deal stages."),
+    short: tUI("Look up contacts and update deal stages."),
   },
   intercom: {
-    tagline: "Read and reply to customer conversations.",
-    short: "Read and reply to customer conversations.",
+    tagline: tUI("Read and reply to customer conversations."),
+    short: tUI("Read and reply to customer conversations."),
   },
   figma: {
-    tagline: "Read files and post comments on frames.",
-    short: "Read files and post comments on frames.",
+    tagline: tUI("Read files and post comments on frames."),
+    short: tUI("Read files and post comments on frames."),
   },
   stripe: {
-    tagline: "Read customers, invoices, and payouts.",
-    short: "Read customers, invoices, and payouts.",
+    tagline: tUI("Read customers, invoices, and payouts."),
+    short: tUI("Read customers, invoices, and payouts."),
   },
   context7: {
-    tagline: "Look up up-to-date docs for your libraries.",
-    short: "Look up up-to-date docs for your libraries.",
+    tagline: tUI("Look up up-to-date docs for your libraries."),
+    short: tUI("Look up up-to-date docs for your libraries."),
   },
 };
 
@@ -179,7 +180,7 @@ export function credentialFieldLabel(
   rawLabel: string,
   fieldCount: number,
 ): string {
-  if (fieldCount <= 1) return `Your ${appName} key`;
+  if (fieldCount <= 1) return tUI("Your {{value0}} key", { value0: (appName) });
   const cleaned = sanitizeProsumerCopy(rawLabel);
   return cleaned || `Your ${appName} key`;
 }

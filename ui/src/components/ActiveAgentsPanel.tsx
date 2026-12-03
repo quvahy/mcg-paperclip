@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { memo, useMemo } from "react";
 import { Link } from "@/lib/router";
@@ -23,13 +24,13 @@ const EMPTY_TRANSCRIPT: TranscriptEntry[] = [];
 const EMPTY_RUNS: LiveRunForIssue[] = [];
 
 const runStatusLabels: Record<string, string> = {
-  running: "Running",
-  queued: "Queued",
-  succeeded: "Succeeded",
-  failed: "Failed",
-  timed_out: "Timed out",
-  cancelled: "Cancelled",
-  interrupted: "Interrupted",
+  running: tUI("Running"),
+  queued: tUI("Queued"),
+  succeeded: tUI("Succeeded"),
+  failed: tUI("Failed"),
+  timed_out: tUI("Timed out"),
+  cancelled: tUI("Cancelled"),
+  interrupted: tUI("Interrupted"),
 };
 
 interface ActiveAgentsPanelProps {
@@ -159,8 +160,8 @@ export function ActiveAgentsPanel({
         <div className="mt-3 flex justify-end text-xs text-muted-foreground">
           <Link to="/dashboard/live" className="hover:text-foreground hover:underline">
             {hiddenRunCount > 0
-              ? `${hiddenRunCount} more active/recent run${hiddenRunCount === 1 ? "" : "s"}`
-              : "View all runs"}
+              ? tUI("{{value0}} more active/recent run{{value1}}", { value0: (hiddenRunCount), value1: (hiddenRunCount === 1 ? "" : "s") })
+              : tUI("View all runs")}
           </Link>
         </div>
       )}
@@ -208,7 +209,7 @@ export const AgentRunCard = memo(function AgentRunCard({
         <Link
           to={runUrl}
           title={`${run.agentName} — ${statusLabel} · ${timestamp}`}
-          aria-label={`${run.agentName} — ${statusLabel}. View run`}
+          aria-label={tUI("{{value0}} — {{value1}}. View run", { value0: (run.agentName), value1: (statusLabel) })}
           className="flex min-w-0 items-center gap-2 rounded-md text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <AgentIdentity agent={{ id: run.agentId, name: run.agentName, appearance: run.agentAppearance }} size="sm" className="gap-2 font-medium" />
@@ -226,7 +227,7 @@ export const AgentRunCard = memo(function AgentRunCard({
                   status={taskStatus}
                   size="md"
                   className="self-center"
-                  title={issue ? `Task ${taskStatus.replace(/_/g, " ")}` : undefined}
+                  title={issue ? tUI("Task {{value0}}", { value0: (taskStatus.replace(/_/g, " ")) }) : undefined}
                 />
                 <span className="truncate">{taskTitle}</span>
               </span>
@@ -236,7 +237,7 @@ export const AgentRunCard = memo(function AgentRunCard({
         ) : (
           <Link to={runUrl} className="flex items-center gap-1.5 rounded-lg border border-border/60 bg-background/60 px-2.5 py-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Clock3 className="size-4 shrink-0" aria-hidden />
-            <span className="truncate">{run.invocationSource === "timer" ? "Scheduled heartbeat" : "No linked task"}</span>
+            <span className="truncate">{run.invocationSource === "timer" ? tUI("Scheduled heartbeat") : tUI("No linked task")}</span>
           </Link>
         )}
         <time

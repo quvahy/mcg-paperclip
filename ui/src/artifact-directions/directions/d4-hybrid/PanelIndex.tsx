@@ -1,3 +1,4 @@
+import { tUI } from "../../../i18n/ui-text";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact, LabKind } from "../../kit";
@@ -62,14 +63,12 @@ export function PanelIndex({ artifacts, filter, onFilter }: { artifacts: LabArti
   const shown = frontKinds(kinds, filter, open);
   const behind = kinds.length - shown.length;
   return (
-    <div role="group" aria-label="Filter artifacts" data-index className="flex flex-wrap items-center gap-1">
-      <Chip pressed={filter === "all"} onPress={() => onFilter("all")} name={`All ${artifacts.length} artifacts`}>
-        All <Count value={artifacts.length} />
+    <div role="group" aria-label={tUI("Filter artifacts")} data-index className="flex flex-wrap items-center gap-1">
+      <Chip pressed={filter === "all"} onPress={() => onFilter("all")} name={`All ${artifacts.length} artifacts`}>{tUI("All ")}<Count value={artifacts.length} />
       </Chip>
       {review > 0 ? (
         <Chip pressed={filter === "review"} onPress={() => toggle("review")} name={`Review ${review} waiting`}>
-          <StateDot review="needs_review" />
-          Review <Count value={review} />
+          <StateDot review="needs_review" />{tUI("Review ")}<Count value={review} />
         </Chip>
       ) : null}
       {shown.map(({ kind, count }) => {
@@ -90,8 +89,7 @@ export function PanelIndex({ artifacts, filter, onFilter }: { artifacts: LabArti
             </Chip>
           ) : null}
           <Chip onPress={() => setOpen(true)} name={`+${kinds.length} kinds`} className="hidden @max-xs/panel:inline-flex">
-            +{kinds.length} kinds
-          </Chip>
+            +{kinds.length}{tUI(" kinds")}</Chip>
         </>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { useMemo } from "react";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import {
@@ -44,9 +45,9 @@ export function ReusableExecutionWorkspaceSelect<TWorkspace extends ReusableExec
       groups={groups}
       onValueChange={onValueChange}
       placeholder={placeholder}
-      searchPlaceholder="Search workspaces..."
-      emptyMessage={error ? "Workspaces failed to load." : "No matching workspaces."}
-      loadingMessage="Loading workspaces..."
+      searchPlaceholder={tUI("Search workspaces...")}
+      emptyMessage={error ? tUI("Workspaces failed to load.") : tUI("No matching workspaces.")}
+      loadingMessage={tUI("Loading workspaces...")}
       loading={loading}
       disabled={disabled}
       className={className}

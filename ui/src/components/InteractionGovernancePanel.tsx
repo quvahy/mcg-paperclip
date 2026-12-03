@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { Fragment } from "react";
 import {
   ISSUE_THREAD_INTERACTION_KINDS,
@@ -17,12 +18,12 @@ import {
 import { resolverPolicyLabel } from "../lib/interaction-audience";
 
 const INTERACTION_KIND_LABELS: Record<IssueThreadInteractionKind, string> = {
-  suggest_tasks: "Suggested tasks",
-  ask_user_questions: "Ask user questions",
-  request_confirmation: "Confirmations",
-  request_checkbox_confirmation: "Checkbox confirmations",
-  request_item_verdicts: "Item verdicts",
-  connection_intent: "Connection requests",
+  suggest_tasks: tUI("Suggested tasks"),
+  ask_user_questions: tUI("Ask user questions"),
+  request_confirmation: tUI("Confirmations"),
+  request_checkbox_confirmation: tUI("Checkbox confirmations"),
+  request_item_verdicts: tUI("Item verdicts"),
+  connection_intent: tUI("Connection requests"),
 };
 
 /**
@@ -48,8 +49,8 @@ const NARROWING_POLICIES: readonly IssueThreadInteractionCanonicalResolverPolicy
 ];
 
 const UNSET_LABELS: Record<GovernanceField, string> = {
-  defaultPolicy: "Anyone (default)",
-  cap: "No cap",
+  defaultPolicy: tUI("Anyone (default)"),
+  cap: tUI("No cap"),
 };
 
 const UNSET_EFFECTS: Record<GovernanceField, string> = {
@@ -238,20 +239,13 @@ export function InteractionGovernancePanel({
 }) {
   return (
     <div className="space-y-4" data-testid="company-settings-interaction-governance-section">
-      <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-        Interaction governance
-      </div>
+      <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{tUI("Interaction governance")}</div>
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">
-          Thread interactions are open by default:{" "}
-          <span className="font-medium text-foreground">Anyone</span> in the organization — the
-          board or any agent, including the one that asked — can respond. Narrow a kind
-          only when you need to.{" "}
-          <span className="font-medium text-foreground">Default policy</span> is the
-          audience new cards get when the requester does not ask for one;{" "}
-          <span className="font-medium text-foreground">Cap</span> narrows every request of
-          that kind and can never widen one. Tool-approval confirmations always stay{" "}
-          <span className="font-medium text-foreground">Human only</span>.
+        <p className="text-sm text-muted-foreground">{tUI("Thread interactions are open by default:")}{" "}
+          <span className="font-medium text-foreground">{tUI("Anyone")}</span>{tUI(" in the organization — the board or any agent, including the one that asked — can respond. Narrow a kind only when you need to.")}{" "}
+          <span className="font-medium text-foreground">{tUI("Default policy")}</span>{" "}{tUI("is the audience new cards get when the requester does not ask for one;")}{" "}
+          <span className="font-medium text-foreground">{tUI("Cap")}</span>{tUI(" narrows every request of that kind and can never widen one. Tool-approval confirmations always stay")}{" "}
+          <span className="font-medium text-foreground">{tUI("Human only")}</span>.
         </p>
         {/*
          * Responsive: below `sm` the row collapses to a single column so the
@@ -261,15 +255,9 @@ export function InteractionGovernancePanel({
          * its own inline label. At `sm`+ it restores the aligned 3-col grid.
          */}
         <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-x-4 sm:gap-y-2.5">
-          <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Kind
-          </div>
-          <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Default policy
-          </div>
-          <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Cap
-          </div>
+          <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">{tUI("Kind")}</div>
+          <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">{tUI("Default policy")}</div>
+          <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">{tUI("Cap")}</div>
           {ISSUE_THREAD_INTERACTION_KINDS.map((kind) => {
             const entry = governance[kind] ?? {};
             const kindLabel = INTERACTION_KIND_LABELS[kind];
@@ -279,8 +267,8 @@ export function InteractionGovernancePanel({
                 <GovernanceSelect
                   field="defaultPolicy"
                   testId={`governance-${kind}-default`}
-                  ariaLabel={`Default resolver audience for ${kindLabel}`}
-                  mobileLabel="Default policy"
+                  ariaLabel={tUI("Default resolver audience for {{value0}}", { value0: (kindLabel) })}
+                  mobileLabel={tUI("Default policy")}
                   value={toGovernanceSelectValue(entry.defaultPolicy)}
                   disabled={isPending}
                   onChange={(v) => onChange(kind, "defaultPolicy", v)}
@@ -288,8 +276,8 @@ export function InteractionGovernancePanel({
                 <GovernanceSelect
                   field="cap"
                   testId={`governance-${kind}-cap`}
-                  ariaLabel={`Resolver cap for ${kindLabel}`}
-                  mobileLabel="Cap"
+                  ariaLabel={tUI("Resolver cap for {{value0}}", { value0: (kindLabel) })}
+                  mobileLabel={tUI("Cap")}
                   value={toGovernanceSelectValue(entry.cap)}
                   disabled={isPending}
                   onChange={(v) => onChange(kind, "cap", v)}

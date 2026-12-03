@@ -1,3 +1,4 @@
+import { tUI } from "./i18n/ui-text";
 import { ManagerAccessGate } from "./components/ManagerAccessGate";
 import { AgentChats } from "./pages/AgentChats";
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
@@ -630,7 +631,7 @@ export function OnboardingRoutePage() {
                     : openOnboarding()
               }
             >
-              {matchedCompany ? "Add Agent" : "Start Onboarding"}
+              {matchedCompany ? tUI("Add Agent") : tUI("Start Onboarding")}
             </Button>
           )}
         </div>

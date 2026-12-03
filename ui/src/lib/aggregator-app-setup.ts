@@ -1,3 +1,4 @@
+import { tUI } from "../i18n/ui-text";
 import { aggregatorContinuationInstruction, type Agent, type ToolConnection } from "@paperclipai/shared";
 import type { AggregatorAppRoute } from "@paperclipai/shared/aggregator-app-catalog";
 import { isAgentTaskTarget } from "./company-members";
@@ -46,7 +47,7 @@ export function aggregatorAppSetupTask(appName: string, route: AggregatorAppRout
   return {
     navigateOnCreate: true,
     ...(agent ? { assigneeAgentId: agent.id } : {}),
-    title: `Connect ${appName} through ${providerName}`,
-    description: `Help me connect ${appName} through ${providerName}, using my existing ${providerName} gateway.${accountInstruction} The provider toolkit is ${route.toolkit}. Do not switch providers or create another gateway.\n\nHandle this connection setup directly. Do not hire agents or delegate the setup. If a human needs to sign in or authorize access, provide the browser link and wait for them.\n\n${permissionInstruction}\n\n${aggregatorContinuationInstruction(route.provider, appName)}`,
+    title: tUI("Connect {{value0}} through {{value1}}", { value0: (appName), value1: (providerName) }),
+    description: tUI("Help me connect {{value0}} through {{value1}}, using my existing {{value2}} gateway.{{value3}} The provider toolkit is {{value4}}. Do not switch providers or create another gateway.\n\nHandle this connection setup directly. Do not hire agents or delegate the setup. If a human needs to sign in or authorize access, provide the browser link and wait for them.\n\n{{value5}}\n\n{{value6}}", { value0: (appName), value1: (providerName), value2: (providerName), value3: (accountInstruction), value4: (route.toolkit), value5: (permissionInstruction), value6: (aggregatorContinuationInstruction(route.provider, appName)) }),
   };
 }

@@ -1,3 +1,4 @@
+import { tUI } from "../../i18n/ui-text";
 import { useId, useState } from "react";
 import { completedActivitySummary } from "./completed-activity-summary";
 import {
@@ -140,7 +141,7 @@ function ActivityContent({
             row.running && shimmer && item.kind === "thinking" && "shimmer-text",
           )}
         >
-          {row.label}
+          {tUI(row.label)}
         </span>
         {row.target ? (
           <span
@@ -232,7 +233,7 @@ function ActivityDetails({ item }: { item: Activity }) {
           {item.detail}
         </pre>
       ) : null}
-      {item.decision ? <p>Permission {item.decision}</p> : null}
+      {item.decision ? <p>{tUI("Permission ")}{item.decision}</p> : null}
       {item.diff ? (
         <p className="break-all font-mono">
           {item.diff.path} · +{item.diff.added} −{item.diff.removed}
@@ -365,7 +366,7 @@ export function TaskChatRunnerActivityGroup({
                   <SummaryIcon className="size-3.5" aria-hidden="true" />
                 </span>
                 <span className="truncate" title={summary.fullLabel}>
-                  {summary.label}
+                  {tUI(summary.label)}
                 </span>
               </span>
             ) : expanded ? (
@@ -390,7 +391,7 @@ export function TaskChatRunnerActivityGroup({
             <ol
               id={historyId}
               className="flex min-w-0 flex-col gap-1"
-              aria-label="Activity history"
+              aria-label={tUI("Activity history")}
               data-testid="task-chat-runner-activity-list"
             >
               {activities.map((activity, index) => (
