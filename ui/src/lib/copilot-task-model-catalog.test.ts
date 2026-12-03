@@ -18,6 +18,9 @@ describe("Copilot task model catalog identity", () => {
   it("allows normal responsible-user discovery when no explicit binding is saved", () => {
     expect(copilotTaskModelCatalogOptions(agent)).toEqual({ acpxAgent: "copilot", agentId: "copilot", aiConnection: undefined });
   });
+  it("does not discover models when the role hides agent configuration", () => {
+    expect(copilotTaskModelCatalogOptions({ id: "manager-agent", adapterType: "paperclip_runner" } as Agent)).toBeUndefined();
+  });
   it("does not change catalogs for other runners", () => {
     expect(copilotTaskModelCatalogOptions({ ...agent, adapterConfig: { provider: "acpx", acpxAgent: "claude" } })).toBeUndefined();
   });

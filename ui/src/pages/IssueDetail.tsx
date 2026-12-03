@@ -1645,7 +1645,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
     [resolvedActiveRun, resolvedLiveRuns],
   );
   const currentRunAgent = interruptibleIssueRun ? agentMap.get(interruptibleIssueRun.agentId) : null;
-  const grokWork = currentRunAgent?.adapterType === "paperclip_runner" && currentRunAgent.adapterConfig.provider === "grok_bot";
+  const grokWork = currentRunAgent?.adapterType === "paperclip_runner" && currentRunAgent.adapterConfig?.provider === "grok_bot";
   const stopGrokWork = useMutation({
     mutationFn: (run: { id: string; agentId: string }) => grokBotApi.stop(companyId, run.agentId, run.id),
     onSettled: (_data, _error, run) => Promise.all([
@@ -2645,7 +2645,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
                     const selectedRun = resolvedLiveRuns.find(run => run.id === runId)
                       ?? (resolvedActiveRun?.id === runId ? resolvedActiveRun : null);
                     const selectedAgent = selectedRun ? agentMap.get(selectedRun.agentId) : null;
-                    if (selectedRun && selectedAgent?.adapterType === "paperclip_runner" && selectedAgent.adapterConfig.provider === "grok_bot") {
+                    if (selectedRun && selectedAgent?.adapterType === "paperclip_runner" && selectedAgent.adapterConfig?.provider === "grok_bot") {
                       await stopGrokWork.mutateAsync(selectedRun).catch(() => undefined);
                     } else if (onPauseWorkRun) {
                       await onPauseWorkRun(runId).catch(() => undefined);

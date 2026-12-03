@@ -10,6 +10,13 @@ const agent = (adapterType: Agent["adapterType"], provider?: string) => ({
 }) as Agent;
 
 describe("composer run settings", () => {
+  it("handles agent identities with configuration hidden by permissions", () => {
+    const restricted = { id: "manager-agent", adapterType: "paperclip_runner" } as Agent;
+    expect(supportsComposerModel(restricted)).toBe(false);
+    expect(composerCatalogProvider(restricted)).toBeUndefined();
+    expect(composerDefaultModel(restricted)).toBe("");
+    expect(composerEfforts(restricted, "gpt-6-astra", [])).toEqual([]);
+  });
   it("resolves known adapter defaults without guessing local CLI settings", () => {
     expect(composerDefaultModel(agent("claude_local"))).toBe("");
     expect(composerDefaultModel({ ...agent("claude_local"), adapterConfig: { model: "claude-opus-5" } })).toBe("claude-opus-5");

@@ -24,13 +24,13 @@ const MODEL_ADAPTERS = new Set([
 ]);
 
 export function supportsComposerModel(agent: Agent | undefined): boolean {
-  return Boolean(agent && MODEL_ADAPTERS.has(agent.adapterType)
+  return Boolean(agent?.adapterConfig && MODEL_ADAPTERS.has(agent.adapterType)
     && !(agent.adapterType === "paperclip_runner" && agent.adapterConfig.provider === "muse"));
 }
 
 /** Resolve visible defaults; host environment and a local CLI's own config are unknown. */
 export function composerDefaultModel(agent: Agent | undefined): string {
-  if (!agent) return "";
+  if (!agent?.adapterConfig) return "";
   const config = agent.adapterConfig;
   const configured = typeof config.model === "string" ? config.model.trim() : "";
   if (configured) return configured;
@@ -52,7 +52,7 @@ export function composerDefaultModel(agent: Agent | undefined): string {
 }
 
 export function composerCatalogProvider(agent: Agent | undefined): string | undefined {
-  if (!agent) return undefined;
+  if (!agent?.adapterConfig) return undefined;
   if (agent.adapterType === "paperclip_runner") return String(agent.adapterConfig.provider ?? "codex");
   if (agent.adapterType !== "opencode_local") return undefined;
   const binding = aiConnectionBindingSchema.safeParse(agent.runtimeConfig?.aiConnection).data;
@@ -62,7 +62,7 @@ export function composerCatalogProvider(agent: Agent | undefined): string | unde
 }
 
 export function composerEfforts(agent: Agent | undefined, model: string, catalogIds: readonly string[]): readonly string[] {
-  if (!agent) return [];
+  if (!agent?.adapterConfig) return [];
   const effectiveModel = model.trim() || (agent.adapterType === "grok_local" ? DEFAULT_GROK_LOCAL_MODEL
     : agent.adapterType === "kimi_local" ? DEFAULT_KIMI_LOCAL_MODEL : "");
   if (!effectiveModel) return [];
