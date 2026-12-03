@@ -59,6 +59,8 @@ describe("Manager role", () => {
     }
     expect(managerMayDelegate("issue:mutate")).toBe(true);
     expect(managerMayDelegate("tools:use")).toBe(true);
+    expect(managerMayDelegate("project:write_workspace")).toBe(true);
+    expect(managerMayAct("project:write_workspace")).toBe(false);
     expect(managerMayAct("tasks:assign", "existing-task")).toBe(false);
   });
 });

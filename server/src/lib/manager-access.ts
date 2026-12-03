@@ -8,7 +8,7 @@ export function managerMayAct(action: string, issueId?: string | null): boolean 
 
 // Delegation permits task execution, never configuration or persistent privileges.
 export function managerMayDelegate(action: string): boolean {
-  return managerMayAct(action) || ["issue:mutate", "project:read", "agent:wake", "tools:use", "tasks:assign", "tasks:assign_scope"].includes(action);
+  return managerMayAct(action) || ["issue:mutate", "project:read", "project:write_workspace", "agent:wake", "tools:use", "tasks:assign", "tasks:assign_scope"].includes(action);
 }
 
 export function managerPath(req: Pick<Request, "originalUrl">): string {
