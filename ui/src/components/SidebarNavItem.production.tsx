@@ -186,7 +186,7 @@ export function SidebarNavItem({
                 <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-blue-600 dark:bg-blue-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600 dark:bg-blue-400" />
               </span>
-              <span className="text-(length:--text-micro) font-medium text-blue-600 dark:text-blue-400">{liveCount}{tUI(" live")}</span>
+              <span className="text-(length:--text-micro) font-medium text-blue-600 dark:text-blue-400">{tUI("{{count}} live", { count: liveCount })}</span>
             </>
           )}
         </span>

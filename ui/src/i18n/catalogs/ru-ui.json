@@ -369,8 +369,8 @@
   " known tools.": " известные инструменты.",
   " Last known apps are shown.": " Показаны последние известные приложения.",
   " Link preview": " Предварительный просмотр ссылки",
-  " live": " в прямом эфире",
-  " live below": " в прямом эфире ниже",
+  " live": " в работе",
+  " live below": " в работе среди подзадач",
   " loaded": " загружено",
   " loaded tasks.": " загружены задачи.",
   " Loading cards…": " Загрузка карточек…",
@@ -5968,7 +5968,7 @@
   "List view": "Просмотр списка",
   "Listening": "Прослушивание",
   "Listening to your follow-up": "Прослушивание вашего продолжения",
-  "live": "в прямом эфире",
+  "live": "Работает",
   "Live": "Прямой эфир",
   "Live · checked out": "Прямой эфир · выбыл",
   "Live activity from your agents": "Действия ваших агентов в реальном времени",
@@ -12355,5 +12355,6 @@
   "Paperclip automatically retried dispatch for this assigned `todo` issue, but it still has no live execution path. Moving it to `blocked` so it is visible for intervention.": "Повторный запуск назначенной задачи `todo` не создал активного выполнения. Задача переведена в `blocked` и требует вмешательства.",
   "Paperclip retried this issue's run after it ended without finishing, but the bounded retry budget is spent and it still has no live execution path. Moving it to `blocked` so it is visible for intervention.": "Система повторила незавершённый запуск задачи, но лимит повторов исчерпан и активного выполнения нет. Задача переведена в `blocked` и требует вмешательства.",
   "Paperclip automatically retried this issue's continuation after a lost wake/run, but it still has no live execution path. Moving it to `blocked` so it is visible for intervention.": "После потери сигнала или запуска система повторила продолжение задачи, но активное выполнение не появилось. Задача переведена в `blocked` и требует вмешательства.",
-  "{{count}} activities": "Действия: {{count}}"
+  "{{count}} activities": "Действия: {{count}}",
+  "{{count}} live": "Работает: {{count}}"
 }

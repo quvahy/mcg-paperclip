@@ -12355,5 +12355,6 @@
   "Paperclip automatically retried dispatch for this assigned `todo` issue, but it still has no live execution path. Moving it to `blocked` so it is visible for intervention.": "Paperclip automatically retried dispatch for this assigned `todo` issue, but it still has no live execution path. Moving it to `blocked` so it is visible for intervention.",
   "Paperclip retried this issue's run after it ended without finishing, but the bounded retry budget is spent and it still has no live execution path. Moving it to `blocked` so it is visible for intervention.": "Paperclip retried this issue's run after it ended without finishing, but the bounded retry budget is spent and it still has no live execution path. Moving it to `blocked` so it is visible for intervention.",
   "Paperclip automatically retried this issue's continuation after a lost wake/run, but it still has no live execution path. Moving it to `blocked` so it is visible for intervention.": "Paperclip automatically retried this issue's continuation after a lost wake/run, but it still has no live execution path. Moving it to `blocked` so it is visible for intervention.",
-  "{{count}} activities": "{{count}} activities"
+  "{{count}} activities": "{{count}} activities",
+  "{{count}} live": "{{count}} live"
 }
