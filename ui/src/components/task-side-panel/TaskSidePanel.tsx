@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../../i18n/ui-text";
 import { TextAttachmentContext } from "@/context/TextAttachmentContext";
 import { TaskAttachmentPanel } from "./TaskAttachmentPanel";
@@ -342,7 +343,8 @@ export function TaskSidePanel({
     });
   }, [accountScope, issue.companyId, issue.id, launcherOpen]);
   const controller = useSidePanelTabs<TaskSidePanelTabPayload>({ initialState, onStateChange: persist });
-  const browsersQuery = useTaskBrowsers(issue.id);
+  const manager = useManagerRole(issue.companyId);
+  const browsersQuery = useTaskBrowsers(issue.id, !manager);
   const newestLiveBrowser = browsersQuery.data?.findLast((browser) => browser.status === "running" || browser.status === "idle");
   useEffect(() => {
     if (!openBrowserId) return;

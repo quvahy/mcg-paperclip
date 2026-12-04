@@ -21,6 +21,7 @@ export function managerRequestAllowed(method: string, path: string): boolean {
     || /^\/companies\/[^/]+(?:\/(issues|agents|projects|goals|labels|user-directory|resource-memberships\/me|sidebar-preferences\/me|primary-agent\/me|chats|live-runs|execution-workspaces))?$/.test(path)
     || /^\/companies\/[^/]+\/chats\/[^/]+$/.test(path)
     || /^\/companies\/[^/]+\/issues\/summaries$/.test(path)
+    || /^\/agent-avatars\/cap-v1\/[a-z0-9-]+\/[a-z0-9_-]+\.png$/.test(path)
     || /^\/agents\/[^/]+$/.test(path)
     || /^\/projects\/[^/]+(?:\/workspaces)?$/.test(path)
     || /^\/issues\/[^/]+(?:\/(comments|attachments|interactions|work-products|documents|active-run|live-runs|tree-control-state|queued-comments|activity|runs))?$/.test(path)

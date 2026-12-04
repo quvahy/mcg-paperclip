@@ -139,6 +139,12 @@ describe("ACPX launch environment", () => {
     expect(() => createAcpxSidecarHostEnvironment({ ...source, CURSOR_AUTH_TOKEN: "unbound", [ACPX_CREDENTIAL_BINDING_ENV]: JSON.stringify(valid) }, "cursor", "session-1")).toThrow("explicit matching session binding");
   });
 
+  it("derives Manager spawn isolation from the sealed session instead of inherited environment", () => {
+    const source = { PATH: "/bin", PAPERCLIP_MANAGER_RESTRICTED: "untrusted" };
+    expect(createAcpxSidecarHostEnvironment(source, "claude", "session", true).PAPERCLIP_MANAGER_RESTRICTED).toBe("1");
+    expect(createAcpxSidecarHostEnvironment({ ...source, PAPERCLIP_MANAGER_RESTRICTED: "1" }, "claude", "session").PAPERCLIP_MANAGER_RESTRICTED).toBeUndefined();
+    expect(source.PAPERCLIP_MANAGER_RESTRICTED).toBe("untrusted");
+  });
   it("does not reinterpret legacy profile credential environments", () => {
     const source = { ANTHROPIC_API_KEY: "legacy", OPENAI_API_KEY: "legacy", [ACPX_CREDENTIAL_BINDING_ENV]: "irrelevant" };
     for (const agent of ["claude", "codex"] as const) {

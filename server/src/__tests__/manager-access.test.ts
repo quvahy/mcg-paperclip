@@ -4,6 +4,11 @@ import { grantsForHumanRole, normalizeHumanRole } from "../services/company-memb
 import { HUMAN_COMPANY_MEMBERSHIP_ROLE_LABELS, createCompanyInviteSchema, updateCompanyMemberSchema } from "@paperclipai/shared";
 
 describe("Manager role", () => {
+  it("allows only the validated public avatar image route", () => {
+    expect(managerRequestAllowed("GET", "/agent-avatars/cap-v1/coral-mint/rest.png")).toBe(true);
+    for (const path of ["/agent-avatars/private/file.json", "/agents/id/configuration", "/agents/id/instructions"]) expect(managerRequestAllowed("GET", path)).toBe(false);
+    expect(managerRequestAllowed("POST", "/agent-avatars/cap-v1/coral-mint/rest.png")).toBe(false);
+  });
   it("normalizes case and escaped route segments before enforcing policy", () => {
     expect(managerPath({ originalUrl: "/API/%63ompanies/C/Agents?x=y" })).toBe("/companies/c/agents");
   });

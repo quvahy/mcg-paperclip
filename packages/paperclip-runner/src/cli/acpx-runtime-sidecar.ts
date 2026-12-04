@@ -307,7 +307,7 @@ async function dispatch(
         providerPolicy: params.providerPolicy,
         systemInstructions: params.systemInstructions,
         runtimeContext: params.runtimeContext,
-        environment: createAcpxSidecarHostEnvironment(process.env, params.agent, params.normalizedSessionId),
+        environment: createAcpxSidecarHostEnvironment(process.env, params.agent, params.normalizedSessionId, params.runtimeContext?.prompt.revision === "mcg-manager-v1"),
         expectedIdentity: params.expectedIdentity,
         assignedMcpTransport: "prp",
         semanticTools: {
@@ -838,6 +838,7 @@ async function waitForPermission(
   toolEvidence?: AcpxToolEvidence,
 ): Promise<AcpPermissionDecision> {
   const { signal } = context;
+  if (openParams?.runtimeContext?.prompt.revision === "mcg-manager-v1") return { outcome: "reject_once" };
   if (turnId !== activeTurnId || signal.aborted || permissions.size >= MAX_PENDING_INPUTS) {
     return { outcome: "cancel" };
   }

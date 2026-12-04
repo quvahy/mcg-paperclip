@@ -44,7 +44,7 @@ function formatTokens(tokens: number) {
   return tokens >= 1_000 ? `${(tokens / 1_000).toFixed(tokens >= 10_000 ? 0 : 1)}k` : String(tokens);
 }
 
-export function useRunnerGoalControl(issueId: string | null, agentId: string | null) {
+export function useRunnerGoalControl(issueId: string | null, agentId: string | null, enabled = true) {
   const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const [dialog, setDialog] = useState<{
@@ -62,7 +62,7 @@ export function useRunnerGoalControl(issueId: string | null, agentId: string | n
   const query = useQuery({
     queryKey: key,
     queryFn: () => issuesApi.getRunnerGoal(issueId!, agentId),
-    enabled: Boolean(issueId),
+    enabled: enabled && Boolean(issueId),
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     refetchInterval: (state) => state.state.data?.goal?.status === "active" ? 30_000 : false,
@@ -76,7 +76,7 @@ export function useRunnerGoalControl(issueId: string | null, agentId: string | n
   });
 
   useCompanyLiveEvent((event) => {
-    if (event.type !== "agent.session.goal.changed") return;
+    if (!enabled || event.type !== "agent.session.goal.changed") return;
     const next = event.payload as unknown as RunnerGoalProjection;
     if (next.issueId !== issueId || (agentId && next.agentId !== agentId)) return;
     const current = queryClient.getQueryData<RunnerGoalProjection>(key);

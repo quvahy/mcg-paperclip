@@ -46,7 +46,13 @@ export function createAcpxSidecarHostEnvironment(
   environment: NodeJS.ProcessEnv,
   agent: QualifiedAcpxAgent,
   sessionId: string,
+  managerRestricted = false,
 ): NodeJS.ProcessEnv {
+  if (managerRestricted) environment = { ...environment, PAPERCLIP_MANAGER_RESTRICTED: "1" };
+  else if (environment.PAPERCLIP_MANAGER_RESTRICTED !== undefined) {
+    environment = { ...environment };
+    delete environment.PAPERCLIP_MANAGER_RESTRICTED;
+  }
   if (!isCandidate(agent)) return environment;
   const invalid = () => new Error("Candidate ACPX credentials require an explicit matching session binding");
   const raw = environment[ACPX_CREDENTIAL_BINDING_ENV];

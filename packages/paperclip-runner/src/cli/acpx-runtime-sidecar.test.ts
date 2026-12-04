@@ -531,6 +531,23 @@ describe("qualified ACPX runtime sidecar", () => {
       text: "old reply", meta: { origin: "pi-history-assistant", source: "pi-session-history-v1", kind: "history" } }));
     expect(history).toMatchObject({ text: "old reply", piMessageHistory: true }); loaded.settle();
   });
+  it("rejects Manager permission requests without emitting an inaccessible approval or waiting", async () => {
+    const source = readFileSync(fileURLToPath(new URL("./acpx-runtime-sidecar.ts", import.meta.url)), "utf8");
+    const start = source.indexOf("  const { signal } = context;", source.indexOf("async function waitForPermission"));
+    const end = source.indexOf("\nasync function waitForInput", start);
+    const permissions = new Map();
+    const normalize = vi.fn();
+    const emit = vi.fn();
+    const wait = new Function("permissions", "openParams", "normalizeAcpxPermission", "emit",
+      `let turnId = "turn-1", requestSequence = 0; const MAX_PENDING_INPUTS = 512;
+       return async function(activeTurnId, agent, request, context, toolEvidence) { ${source.slice(start, end)}`)(
+      permissions, { runtimeContext: { prompt: { revision: "mcg-manager-v1" } } }, normalize, emit,
+    );
+    await expect(wait("turn-1", "claude", {}, { signal: new AbortController().signal })).resolves.toEqual({ outcome: "reject_once" });
+    expect(normalize).not.toHaveBeenCalled();
+    expect(emit).not.toHaveBeenCalled();
+    expect(permissions.size).toBe(0);
+  });
   it.each(["pi", "copilot", "cursor", "codex", "claude"])("offers verified session permission grants only for %s", async agent => {
     const source = readFileSync(fileURLToPath(new URL("./acpx-runtime-sidecar.ts", import.meta.url)), "utf8");
     const start = source.indexOf("  const { signal } = context;", source.indexOf("async function waitForPermission"));

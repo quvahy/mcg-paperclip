@@ -2,11 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TaskBrowser } from "@paperclipai/shared";
 import { browserUseApi } from "@/api/browser-use";
-export function useTaskBrowsers(issueId?: string) {
+export function useTaskBrowsers(issueId?: string, enabled = true) {
   return useQuery({
-    queryKey: ["task-browsers", issueId],
+    queryKey: ["task-browsers", enabled ? issueId : undefined],
     queryFn: () => browserUseApi.list(issueId!),
-    enabled: Boolean(issueId) && !issueId?.startsWith("chat:"),
+    enabled: enabled && Boolean(issueId) && !issueId?.startsWith("chat:"),
     refetchInterval: 3000,
     retry: false,
   });

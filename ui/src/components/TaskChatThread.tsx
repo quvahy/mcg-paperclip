@@ -1,3 +1,4 @@
+import { useManagerRole } from "@/hooks/useManagerRole";
 import { tUI } from "../i18n/ui-text";
 import { TaskChatShimmerScope } from "@/components/task-chat/TaskChatShimmer";
 import { CommentSubmissionUnknownError } from "../lib/comment-submit-result";
@@ -622,7 +623,8 @@ export function TaskChatThread(props: TaskChatThreadProps) {
     : effectiveComposerAssignee.startsWith("agent:")
       ? effectiveComposerAssignee.slice("agent:".length) || null
       : null;
-  const runnerGoal = useRunnerGoalControl(issueId, effectiveGoalAgentId);
+  const manager = useManagerRole(companyId);
+  const runnerGoal = useRunnerGoalControl(manager ? null : issueId, effectiveGoalAgentId, !manager);
 
   useEffect(() => {
     setPendingComposerAssignee(null);
