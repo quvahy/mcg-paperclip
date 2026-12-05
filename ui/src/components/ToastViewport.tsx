@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tSystemUI, tErrorUI } from "../i18n/ui-text";
 import { AgentAvatar } from "./AgentAvatar";
 import { deriveInitials } from "./Identity";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -63,10 +63,10 @@ function AnimatedToast({
           <span className={cn("mt-1 h-2 w-2 shrink-0 rounded-full", toneDotClasses[toast.tone])} />
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold leading-5">{toast.title}</p>
+          <p className="text-sm font-semibold leading-5">{toast.tone === "error" ? tErrorUI(toast.title) : tSystemUI(toast.title)}</p>
           {toast.body && (
             <p className="mt-1 text-xs leading-4 opacity-70">
-              {toast.body}
+              {toast.tone === "error" ? tErrorUI(toast.body) : tSystemUI(toast.body)}
             </p>
           )}
           {toast.action &&
@@ -79,7 +79,7 @@ function AnimatedToast({
                 }}
                 className="mt-2 inline-flex text-xs font-medium underline underline-offset-4 hover:opacity-90"
               >
-                {toast.action.label}
+                {tUI(toast.action.label)}
               </button>
             ) : toast.action.href ? (
               <Link
@@ -87,7 +87,7 @@ function AnimatedToast({
                 onClick={() => onDismiss(toast.id)}
                 className="mt-2 inline-flex text-xs font-medium underline underline-offset-4 hover:opacity-90"
               >
-                {toast.action.label}
+                {tUI(toast.action.label)}
               </Link>
             ) : null)}
         </div>

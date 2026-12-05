@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tEnum } from "../i18n/ui-text";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { memo, useMemo } from "react";
 import { Link } from "@/lib/router";
@@ -24,13 +24,13 @@ const EMPTY_TRANSCRIPT: TranscriptEntry[] = [];
 const EMPTY_RUNS: LiveRunForIssue[] = [];
 
 const runStatusLabels: Record<string, string> = {
-  running: tUI("Running"),
-  queued: tUI("Queued"),
-  succeeded: tUI("Succeeded"),
-  failed: tUI("Failed"),
-  timed_out: tUI("Timed out"),
-  cancelled: tUI("Cancelled"),
-  interrupted: tUI("Interrupted"),
+  running: "Running",
+  queued: "Queued",
+  succeeded: "Succeeded",
+  failed: "Failed",
+  timed_out: "Timed out",
+  cancelled: "Cancelled",
+  interrupted: "Interrupted",
 };
 
 interface ActiveAgentsPanelProps {
@@ -50,7 +50,7 @@ interface ActiveAgentsPanelProps {
 
 export function ActiveAgentsPanel({
   companyId,
-  title = "Agents",
+  title = tUI("Agents"),
   minRunCount = MIN_DASHBOARD_RUNS,
   fetchLimit,
   cardLimit = DASHBOARD_RUN_CARD_LIMIT,
@@ -160,7 +160,7 @@ export function ActiveAgentsPanel({
         <div className="mt-3 flex justify-end text-xs text-muted-foreground">
           <Link to="/dashboard/live" className="hover:text-foreground hover:underline">
             {hiddenRunCount > 0
-              ? tUI("{{value0}} more active/recent run{{value1}}", { value0: (hiddenRunCount), value1: (hiddenRunCount === 1 ? "" : "s") })
+              ? tUI("{{count}} more active or recent runs", { count: hiddenRunCount })
               : tUI("View all runs")}
           </Link>
         </div>
@@ -188,11 +188,11 @@ export const AgentRunCard = memo(function AgentRunCard({
   issueLoadFailed?: boolean;
   className?: string;
 }) {
-  const statusLabel = runStatusLabels[run.status] ?? run.status.replace(/[_-]/g, " ");
+  const statusLabel = tUI(runStatusLabels[run.status] ?? run.status.replace(/[_-]/g, " "));
   const runUrl = `/agents/${run.agentId}/runs/${run.id}`;
   const timestamp = run.finishedAt
-    ? `Finished ${relativeTime(run.finishedAt)}`
-    : run.startedAt ? `Started ${relativeTime(run.startedAt)}` : `Queued ${relativeTime(run.createdAt)}`;
+    ? tUI("Finished {{time}}", { time: relativeTime(run.finishedAt) })
+    : run.startedAt ? tUI("Started {{time}}", { time: relativeTime(run.startedAt) }) : tUI("Queued {{time}}", { time: relativeTime(run.createdAt) });
   const taskStatus = issue?.status === "in_review" && issue.externalConversationState === "waiting" ? "idle" : issue?.status ?? "backlog";
   const taskTitle = issue?.title ?? (issueLoadFailed ? "Task unavailable" : "Loading task…");
 
@@ -227,7 +227,7 @@ export const AgentRunCard = memo(function AgentRunCard({
                   status={taskStatus}
                   size="md"
                   className="self-center"
-                  title={issue ? tUI("Task {{value0}}", { value0: (taskStatus.replace(/_/g, " ")) }) : undefined}
+                  title={issue ? tUI("Task {{value0}}", { value0: String(tEnum(taskStatus)).replace(/_/g, " ") }) : undefined}
                 />
                 <span className="truncate">{taskTitle}</span>
               </span>

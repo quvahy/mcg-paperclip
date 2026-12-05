@@ -1,4 +1,4 @@
-import { tUI } from "../../i18n/ui-text";
+import { tUI, tEnum, tSystemUI } from "../../i18n/ui-text";
 import { useTaskChatExpansion } from "./expansion-state";
 import { cn } from "@/lib/utils";
 import {
@@ -59,7 +59,7 @@ export function TaskChatToolCard({ item }: { item: TaskChatToolItem }) {
           />
         </span>
         <span data-conversation-tool-running={item.status === "in_progress" && shimmer ? "true" : undefined} className="flex min-w-0 flex-1 items-baseline gap-2 overflow-hidden">
-          <span className="shrink-0 font-medium leading-4">{item.name}</span>
+          <span className="shrink-0 font-medium leading-4">{tSystemUI(item.name)}</span>
           {item.target ? (
             <span className="task-chat-collapsed-line-fade min-w-0 flex-1 font-mono text-(length:--text-micro) leading-4">
               {item.target}
@@ -81,7 +81,7 @@ export function TaskChatToolCard({ item }: { item: TaskChatToolItem }) {
               ) : (
                 <ShieldX className="h-3 w-3" />
               )}
-              {item.decision}
+              {tEnum(item.decision)}
             </span>
           ) : null}
           {expandable ? (

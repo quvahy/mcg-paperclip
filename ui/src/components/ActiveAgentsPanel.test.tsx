@@ -4,6 +4,7 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "../i18n";
 import { ActiveAgentsPanel, AgentRunCard } from "./ActiveAgentsPanel";
 
 const mockHeartbeatsApi = vi.hoisted(() => ({
@@ -355,4 +356,23 @@ describe("ActiveAgentsPanel", () => {
     expect(container.querySelectorAll(".motion-safe\\:animate-spin")).toHaveLength(0);
     await act(async () => root.unmount());
   });
+  it("renders the screenshot heading, completed timestamps and extra-run counter in Russian", async () => {
+    const root = createRoot(container);
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    mockHeartbeatsApi.liveRunsForCompany.mockResolvedValue([1, 2, 3, 4, 5].map(index => ({ ...createRun(index), status: "succeeded", finishedAt: "2026-04-24T12:01:00Z" })));
+    await i18n.changeLanguage("ru");
+    try {
+      await act(async () => root.render(<QueryClientProvider client={queryClient}><ActiveAgentsPanel companyId="company-1" /></QueryClientProvider>));
+      await waitForMicrotaskAssertion(() => expect(container.textContent).toContain("Ещё запусков: 1"));
+      expect(container.textContent).toContain("Агенты");
+      expect(container.textContent).toContain("Завершено");
+      expect(container.textContent).not.toContain("Finished");
+      expect(container.textContent).not.toContain("more active");
+    } finally {
+      await act(async () => root.unmount());
+      queryClient.clear();
+      await i18n.changeLanguage("en");
+    }
+  });
+
 });

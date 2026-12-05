@@ -1,4 +1,4 @@
-import { tUI } from "../../i18n/ui-text";
+import { tUI, tSystemUI, uiLocale } from "../../i18n/ui-text";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronRight, Loader2, ShieldQuestion, OctagonX, Ban, Scissors } from "lucide-react";
@@ -10,16 +10,16 @@ import { parseCssTimeMs } from "./motion-tokens";
 function elapsedLabel(ms?: number): string | null {
   if (ms == null) return null;
   const s = Math.round(ms / 1000);
-  if (s < 60) return `${s}s`;
-  return `${Math.floor(s / 60)}m ${s % 60}s`;
+  if (s < 60) return tUI("{{value0}}s", { value0: s });
+  return tUI("{{value0}}m {{value1}}s", { value0: Math.floor(s / 60), value1: s % 60 });
 }
 
 /** Tenths-precision elapsed ("24.3s", "1m 24.3s") so the readout visibly moves. */
 function liveElapsedLabel(ms?: number): string | null {
   if (ms == null) return null;
   const s = Math.max(0, ms) / 1000;
-  if (s < 60) return `${s.toFixed(1)}s`;
-  return `${Math.floor(s / 60)}m ${(s % 60).toFixed(1)}s`;
+  if (s < 60) return tUI("{{value0}}s", { value0: s.toFixed(1) });
+  return tUI("{{value0}}m {{value1}}s", { value0: Math.floor(s / 60), value1: (s % 60).toFixed(1) });
 }
 
 /** Elapsed ms since `startedAtMs`, ticking ten times a second while `live`. */
@@ -314,8 +314,8 @@ export function TaskChatStatusPill({
     // gerund (seeded by the run-scoped item id, rotating ~10s via the live
     // tick).
     const label = streamingInterstitial || isGenericStatusLabel(item.label)
-      ? whimsyWord(item.id, liveElapsedMs ?? item.elapsedMs ?? 0)
-      : item.label;
+      ? uiLocale() === "ru-RU" ? tUI("Running") : whimsyWord(item.id, liveElapsedMs ?? item.elapsedMs ?? 0)
+      : tSystemUI(item.label);
     const statusLine = (
       <div className="tc-enter-status flex items-center gap-2 py-0.5 text-xs text-muted-foreground">
         {chevronOpen !== undefined ? (

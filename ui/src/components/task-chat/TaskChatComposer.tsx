@@ -1,5 +1,5 @@
 import { useManagerRole } from "@/hooks/useManagerRole";
-import { tUI } from "../../i18n/ui-text";
+import { tUI, tErrorUI } from "../../i18n/ui-text";
 import { AgentAvatar } from "../AgentAvatar";
 import {
   useEffect,
@@ -1247,7 +1247,7 @@ export function TaskChatComposer({
               {takeover.content}
             </TaskChatComposerTakeoverActionsContext.Provider>
           </div>
-          {takeoverError ? <p className="mt-2 text-sm text-destructive" role="alert">{takeoverError}</p> : null}
+          {takeoverError ? <p className="mt-2 text-sm text-destructive" role="alert">{tErrorUI(takeoverError)}</p> : null}
           {!takeover.inlineSkip && !takeover.hideSkip ? (
             <div className="mt-3 flex items-center justify-end gap-2">{takeoverSkipButton}</div>
           ) : null}
@@ -1376,7 +1376,7 @@ export function TaskChatComposer({
               role="alert"
               data-testid={creation ? "task-chat-create-error" : "task-chat-goal-error"}
             >
-              {actionError}
+              {tErrorUI(actionError)}
             </p>
           ) : null}
 
@@ -1623,7 +1623,7 @@ export function TaskChatComposer({
           </div>
           {stopControl.error ? (
             <p role="alert" className="text-xs text-destructive">
-              {stopControl.error}
+              {tErrorUI(stopControl.error)}
             </p>
           ) : null}
       </div>

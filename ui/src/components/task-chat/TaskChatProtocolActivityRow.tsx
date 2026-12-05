@@ -1,4 +1,4 @@
-import { tUI, tEnum, tSystemUI } from "../../i18n/ui-text";
+import { tUI, tEnum, tSystemUI, tErrorUI } from "../../i18n/ui-text";
 import { useId, useState, type ReactNode } from "react";
 import {
   Check,
@@ -52,7 +52,7 @@ function DetailList({ details }: { details: readonly TaskChatProtocolDetail[] })
       {details.map((detail) => (
         <div className="grid min-w-0 grid-cols-1 gap-0.5 sm:grid-cols-(--gtc-task-chat-details) sm:gap-3" key={`${detail.label}:${detail.value}`}>
           <dt className="text-muted-foreground">{tUI(detail.label)}</dt>
-          <dd className={cn("min-w-0 break-words text-foreground", detail.mono && "font-mono")}>{detail.mono ? detail.value : tSystemUI(detail.value)}</dd>
+          <dd className={cn("min-w-0 break-words text-foreground", detail.mono && "font-mono")}>{detail.label === "Operation" ? tUI(detail.value, { context: "operation" }) : ["Status", "State", "Outcome", "Decision", "Severity"].includes(detail.label) ? tEnum(detail.value) : ["Error", "Error message", "Failure"].includes(detail.label) ? tErrorUI(detail.value) : detail.mono ? detail.value : tSystemUI(detail.value)}</dd>
         </div>
       ))}
     </dl>
@@ -292,7 +292,7 @@ export function TaskChatProtocolActivityRow({ item }: { item: TaskChatProtocolIt
           <NoticeIcon className="size-(--sz-protocol-notice-icon) shrink-0" aria-hidden data-testid="task-chat-protocol-activity-icon" />
           <span className="font-medium">{severity === "error" ? tUI("Error") : severity === "info" ? tUI("Provider update") : tUI("Warning")}</span>
         </div>
-        <p className="min-w-0 whitespace-pre-wrap break-words text-foreground">{tSystemUI(summary)}</p>
+        <p className="min-w-0 whitespace-pre-wrap break-words text-foreground">{severity === "error" ? tErrorUI(summary) : tSystemUI(summary)}</p>
         {item.details.some(detail => detail.label !== "Summary") ? (
           <details className="text-muted-foreground">
             <summary className="cursor-pointer">{tUI("Details")}</summary>
@@ -315,7 +315,7 @@ export function TaskChatProtocolActivityRow({ item }: { item: TaskChatProtocolIt
       </span>
       <span data-conversation-tool-running={active && shimmer && item.surface === "provider_activity" && item.family === "tool_execution" ? "true" : undefined} className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
         <span className={cn("shrink-0 font-medium", active && shimmer && "shimmer-text shimmer-text-muted")}>{label}{active ? "…" : ""}</span>
-        {presentation.detail ? <span className="task-chat-collapsed-line-fade min-w-0 flex-1 font-mono text-(length:--text-micro)">{presentation.detail}</span> : null}
+        {presentation.detail ? <span className="task-chat-collapsed-line-fade min-w-0 flex-1 font-mono text-(length:--text-micro)">{tSystemUI(presentation.detail)}</span> : null}
       </span>
       <span className="ml-auto flex shrink-0 items-center gap-2">
         {expandable ? (

@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tErrorUI } from "../i18n/ui-text";
 import { Fragment } from "react";
 import {
   ISSUE_THREAD_INTERACTION_KINDS,
@@ -287,7 +287,7 @@ export function InteractionGovernancePanel({
           })}
         </div>
         {errorMessage ? (
-          <span className="text-xs text-destructive">{errorMessage}</span>
+          <span className="text-xs text-destructive">{tErrorUI(errorMessage)}</span>
         ) : null}
       </div>
     </div>

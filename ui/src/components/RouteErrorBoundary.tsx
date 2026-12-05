@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tErrorUI } from "../i18n/ui-text";
 import { Component, Suspense, type ErrorInfo, type ReactNode } from "react";
 import { useLocation, useNavigate } from "@/lib/router";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,7 @@ class RouteErrorBoundaryInner extends Component<RouteErrorBoundaryInnerProps, Ro
           <p className="mt-1 text-sm text-muted-foreground">{tUI("Something went wrong while rendering this page. You can go back and try again, or reload.")}</p>
         </div>
         <pre className="overflow-auto rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive whitespace-pre-wrap">
-          {error.message}
+          {tErrorUI(error.message)}
         </pre>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={this.props.onReset}>{tUI("Go back")}</Button>

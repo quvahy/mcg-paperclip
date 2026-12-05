@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tSystemUI } from "../i18n/ui-text";
 import type { Agent } from "@paperclipai/shared";
 import type { CompanyUserProfile } from "./company-members";
 import { formatReviewPolicyValue } from "./review-policy";
@@ -460,7 +460,7 @@ function formatStructuredIssueChange(input: {
   return null;
 }
 
-export function formatActivityVerb(
+function formatActivityVerbCanonical(
   action: string,
   details?: Record<string, unknown> | null,
   options: ActivityFormatOptions = {},
@@ -505,6 +505,10 @@ export function formatActivityVerb(
   if (structuredChange) return structuredChange;
 
   return ACTIVITY_ROW_VERBS[action] ?? action.replace(/[._]/g, " ");
+}
+
+export function formatActivityVerb(action: string, details?: Record<string, unknown> | null, options: ActivityFormatOptions = {}): string {
+  return tSystemUI(formatActivityVerbCanonical(action, details, options));
 }
 
 export function formatIssueActivityAction(

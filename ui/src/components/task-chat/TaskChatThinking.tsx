@@ -1,3 +1,4 @@
+import { tUI, tSystemUI } from "../../i18n/ui-text";
 import { useState } from "react";
 import { Brain, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -25,10 +26,10 @@ export function TaskChatThinking({
   const shimmer = useTaskChatShimmer(item.id);
   const body = item.lines.join("\n").trim();
   const preview = flattenSelfTalk(body);
-  const baseLabel = item.channel === "detail" ? "Reasoning detail" : "Reasoning";
+  const baseLabel = item.channel === "detail" ? tUI("Reasoning detail") : tUI("Reasoning");
   const label = active
-    ? body ? `${baseLabel}…` : "Thinking…"
-    : item.summaryLabel ?? (body ? baseLabel : "Thought");
+    ? body ? `${baseLabel}…` : tUI("Thinking…")
+    : item.summaryLabel ?? (body ? baseLabel : tUI("Thought"));
 
   if (body && !active) {
     return (
@@ -60,7 +61,7 @@ export function TaskChatThinking({
         <span className="flex w-5 shrink-0 items-center justify-center">
           <Brain className={cn("h-3.5 w-3.5 shrink-0", active && "text-(--status-agent-running)")} aria-hidden data-testid="task-chat-thinking-icon" />
         </span>
-        <span className={cn(active && shimmer && "shimmer-text shimmer-text-muted")}>{label}</span>
+        <span className={cn(active && shimmer && "shimmer-text shimmer-text-muted")}>{tSystemUI(label)}</span>
       </div>
     );
   }
@@ -70,7 +71,7 @@ export function TaskChatThinking({
       <button
         type="button"
         aria-expanded={open}
-        aria-label={`${open ? "Collapse" : "Expand"} ${baseLabel.toLowerCase()}: ${preview}`}
+        aria-label={`${open ? tUI("Collapse") : tUI("Expand")} ${baseLabel.toLowerCase()}: ${preview}`}
         onClick={() => setOpen((value) => !value)}
         className={cn("group/thinking -mx-1.5 flex w-full min-w-0 max-w-full items-center gap-2 overflow-hidden rounded-sm px-1.5 py-0.5 text-left font-normal text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", rowClassName)}
       >
@@ -78,7 +79,7 @@ export function TaskChatThinking({
           <Brain className={cn("h-3.5 w-3.5 shrink-0", active && "text-(--status-agent-running)")} aria-hidden data-testid="task-chat-thinking-icon" />
         </span>
         {active ? (
-          <span className={cn("shrink-0", shimmer && "shimmer-text shimmer-text-muted")}>{label}</span>
+          <span className={cn("shrink-0", shimmer && "shimmer-text shimmer-text-muted")}>{tSystemUI(label)}</span>
         ) : null}
         {!open ? (
           <span

@@ -1,4 +1,4 @@
-import { tUI, tEnum, tSystemUI, uiLocale } from "../i18n/ui-text";
+import { tUI, tEnum, tSystemUI, tErrorUI, uiLocale } from "../i18n/ui-text";
 import { useId, useState, type ReactNode } from "react";
 import {
   ChevronDown,
@@ -122,7 +122,7 @@ function MetadataRow({ row, tone }: { row: SystemNoticeMetadataRow; tone: ToneTo
         {(() => {
           switch (row.kind) {
             case "text":
-              return <span>{tSystemUI(row.value)}</span>;
+              return <span>{/error|failure/i.test(row.label) ? tErrorUI(row.value) : tSystemUI(row.value)}</span>;
             case "code":
               return (
                 <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-(length:--text-micro) text-foreground/80">

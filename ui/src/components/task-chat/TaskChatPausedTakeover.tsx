@@ -1,4 +1,4 @@
-import { tUI } from "../../i18n/ui-text";
+import { tUI, tErrorUI } from "../../i18n/ui-text";
 import { useId } from "react";
 import { Loader2, Pause, Play } from "lucide-react";
 import { Link } from "@/lib/router";
@@ -47,7 +47,7 @@ export function TaskChatPausedTakeover({
       </div>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {tErrorUI(error)}
         </p>
       ) : null}
       <div className="flex flex-wrap items-center justify-end gap-3">

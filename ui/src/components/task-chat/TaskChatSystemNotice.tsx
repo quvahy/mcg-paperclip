@@ -1,4 +1,4 @@
-import { tUI, tSystemUI } from "../../i18n/ui-text";
+import { tUI, tSystemUI, tErrorUI } from "../../i18n/ui-text";
 import { useWorkspaceBaseRefRecovery, useWorkspaceRetry } from "@/components/WorkspaceBaseRefRecovery";
 import { WorkspaceBaseRefRecoveryNotice } from "@/components/WorkspaceBaseRefRecoveryNotice";
 import { DispositionRecoveryNotice, useDispositionRecoverySnapshot } from "@/components/DispositionRecoveryNotice";
@@ -117,7 +117,7 @@ export function TaskChatSystemNotice({
           )}
         >
           <ToneIcon className={cn("h-3.5 w-3.5 shrink-0", TONE_ICON_CLASS[tone])} aria-hidden />
-          <span className="truncate font-medium">{title}</span>
+          <span className="truncate font-medium">{tone === "danger" ? tErrorUI(title) : tSystemUI(title)}</span>
           {detail ? <span className="hidden truncate sm:inline">· {detail}</span> : null}
           {relative ? <span className="shrink-0 text-muted-foreground">· {relative}</span> : null}
           <ChevronDown
@@ -147,7 +147,7 @@ export function TaskChatSystemNotice({
           {showBody ? (
             <div className="px-3 py-2.5 text-foreground/90">
               <MarkdownBody softBreaks linkIssueReferences>
-                {tSystemUI(item.text)}
+                {tone === "danger" ? tErrorUI(item.text) : tSystemUI(item.text)}
               </MarkdownBody>
             </div>
           ) : null}

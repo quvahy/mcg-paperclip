@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tErrorUI } from "../i18n/ui-text";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
@@ -551,7 +551,7 @@ export function DecisionCard({
               <Button variant="ghost" size="sm" disabled={busy} onClick={() => onDismiss?.()}>{tUI("Dismiss — no effects")}</Button>
             </div>
           )}
-          {errorMessage && <p className="text-xs text-rose-600 dark:text-rose-400">{errorMessage}</p>}
+          {errorMessage && <p className="text-xs text-rose-600 dark:text-rose-400">{tErrorUI(errorMessage)}</p>}
         </div>
       )}
 

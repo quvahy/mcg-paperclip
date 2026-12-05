@@ -1,4 +1,4 @@
-import { tUI } from "../../i18n/ui-text";
+import { tUI, tSystemUI, tErrorUI } from "../../i18n/ui-text";
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronDown, CircleDot, OctagonX, Square, Flag, KeyRound } from "lucide-react";
@@ -115,7 +115,7 @@ export function TaskChatMarker({
           >
             {item.detail ? (
               <div className="px-3 py-2.5 text-foreground/90">
-                {item.detail}
+                {interrupted ? tErrorUI(item.detail) : tSystemUI(item.detail)}
               </div>
             ) : null}
             {item.runHref || item.planHref || onTryAgain ? (
@@ -165,7 +165,7 @@ export function TaskChatMarker({
         <Icon className="h-3.5 w-3.5" />
         <span className="font-medium">{tUI(item.label)}</span>
         {item.detail ? (
-          <span className="text-muted-foreground">· {item.detail}</span>
+          <span className="text-muted-foreground">· {interrupted ? tErrorUI(item.detail) : tSystemUI(item.detail)}</span>
         ) : null}
         {onTryAgain ? (
           <Button

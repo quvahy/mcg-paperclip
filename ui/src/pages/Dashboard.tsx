@@ -400,9 +400,9 @@ export function Dashboard() {
               to="/agents"
               description={
                 <span>
-                  {data.agents.running}{tUI(" running")}{", "}
-                  {data.agents.paused}{tUI(" paused")}{", "}
-                  {data.agents.error}{tUI(" errors")}</span>
+                  {tUI("Working: {{count}}", { count: data.agents.running })}{", "}
+                  {tUI("Paused: {{count}}", { count: data.agents.paused })}{", "}
+                  {tUI("Errors: {{count}}", { count: data.agents.error })}</span>
               }
             />
             <MetricCard
@@ -413,8 +413,8 @@ export function Dashboard() {
               to="/issues"
               description={
                 <span>
-                  {data.tasks.open}{tUI(" open")}{", "}
-                  {data.tasks.blocked}{tUI(" blocked")}</span>
+                  {tUI("Open: {{count}}", { count: data.tasks.open })}{", "}
+                  {tUI("Blocked: {{count}}", { count: data.tasks.blocked })}</span>
               }
             />
             <MetricCard
@@ -450,19 +450,19 @@ export function Dashboard() {
           <SmokeLabDashboardCard companyId={selectedCompanyId!} />
 
           <div className={cn("grid grid-cols-2 gap-4", SHOW_TASK_PRIORITY_UI ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
-            <ChartCard title={tUI("Run Activity")} subtitle="Last 14 days">
+            <ChartCard title={tUI("Run Activity")} subtitle={tUI("Last 14 days")}>
               <RunActivityChart activity={data.runActivity} />
             </ChartCard>
             {/* PAP-411: "Tasks by Priority" chart hidden behind SHOW_TASK_PRIORITY_UI. */}
             {SHOW_TASK_PRIORITY_UI && (
-              <ChartCard title={tUI("Tasks by Priority")} subtitle="Last 14 days">
+              <ChartCard title={tUI("Tasks by Priority")} subtitle={tUI("Last 14 days")}>
                 <PriorityChart issues={issues ?? []} />
               </ChartCard>
             )}
-            <ChartCard title={tUI("Tasks by Status")} subtitle="Last 14 days">
+            <ChartCard title={tUI("Tasks by Status")} subtitle={tUI("Last 14 days")}>
               <IssueStatusChart issues={issues ?? []} />
             </ChartCard>
-            <ChartCard title={tUI("Success Rate")} subtitle="Last 14 days">
+            <ChartCard title={tUI("Success Rate")} subtitle={tUI("Last 14 days")}>
               <SuccessRateChart activity={data.runActivity} />
             </ChartCard>
           </div>

@@ -43,7 +43,9 @@ const systemMessageKeys = [
   "CWD: `{{value}}`",
   "Worktree: `{{value}}`",
   "Warning: {{value}}",
-  "Service: {{value}}"
+  "Service: {{value}}",
+  "Trying again in {{seconds}}s…",
+  "operation: {{operation}}"
 ];
 
 let systemTemplates: Array<{ key: string; pattern: RegExp; names: string[] }> | undefined;
@@ -66,7 +68,9 @@ export function tSystemUI(message: string): string {
     });
     for (const template of systemTemplates) {
       const match = template.pattern.exec(text);
-      if (match) return tUI(template.key, Object.fromEntries(template.names.map((name, i) => [name, match[i + 1]])));
+      if (match) return tUI(template.key, Object.fromEntries(template.names.map((name, i) => [name,
+        name === "operation" ? tUI(match[i + 1], { context: "operation" }) : match[i + 1]
+      ])));
     }
     return text;
   };
@@ -81,4 +85,22 @@ export function tSystemUI(message: string): string {
     if (label && tUI(label[1]) !== label[1]) return prefix + tUI(label[1]) + ": " + translate(label[2]);
     return line;
   }).join("");
+}
+
+/** Error prose only. Command text, stderr and saved event payloads stay canonical. */
+export function tErrorUI(message: string): string {
+  if (!i18n.resolvedLanguage?.startsWith("ru")) return message;
+  const translated = tSystemUI(message);
+  if (translated !== message || !/[a-z]/i.test(message) || /[а-яё]/i.test(message)) return translated;
+  if (/cancelled|canceled|stopped by (?:the )?(?:user|operator)|interrupted by/i.test(message)) return tUI("The operation was stopped.");
+  if (/approval required|requires? approval|permission.*required/i.test(message)) return tUI("Approval is required to continue.");
+  if (/model.*not.*support|unsupported.*model/i.test(message)) return tUI("The selected model is not supported. Choose another model.");
+  if (/budget|spending limit/i.test(message)) return tUI("The spending limit has been reached.");
+  if (/timed? ?out|timeout|deadline exceeded/i.test(message)) return tUI("The operation timed out. Try again.");
+  if (/rate.?limit|too many requests|quota|at capacity|overload/i.test(message)) return tUI("The service is temporarily busy or its limit has been reached. Try again later.");
+  if (/unauthori[sz]ed|authentication|not authenticated|sign.?in|token.*expired/i.test(message)) return tUI("Authentication is required. Reconnect the account and try again.");
+  if (/forbidden|permission denied|access denied|not permitted/i.test(message)) return tUI("You do not have permission to perform this action.");
+  if (/failed to fetch|network|ECONN|ENOTFOUND|connection|socket/i.test(message)) return tUI("Could not connect to the service. Check the connection and try again.");
+  if (/not found|does not exist/i.test(message)) return tUI("The requested item could not be found.");
+  return tUI("The action failed because of a technical error.");
 }

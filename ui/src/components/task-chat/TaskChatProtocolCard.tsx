@@ -1,4 +1,4 @@
-import { tUI, tEnum } from "../../i18n/ui-text";
+import { tUI, tEnum, tErrorUI } from "../../i18n/ui-text";
 import { useContext, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -890,7 +890,7 @@ function RuntimeRequestCard({
       ) : null}
       {error ? (
         <p className="mt-2 text-xs text-destructive" role="alert">
-          {error}
+          {tErrorUI(error)}
         </p>
       ) : null}
     </CardShell>

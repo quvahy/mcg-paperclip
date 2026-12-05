@@ -1,4 +1,4 @@
-import { tUI } from "../../i18n/ui-text";
+import { tUI, tErrorUI } from "../../i18n/ui-text";
 import { useCallback, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, Loader2, Pause, Play, Pencil, Trash2 } from "lucide-react";
@@ -33,11 +33,11 @@ function requestId() {
 }
 
 function formatDuration(seconds: number) {
-  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 60) return tUI("{{value0}}s", { value0: seconds });
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60) return tUI("{{value0}}m", { value0: minutes });
   const hours = Math.floor(minutes / 60);
-  return `${hours}h ${minutes % 60}m`;
+  return tUI("{{value0}}h {{value1}}m", { value0: hours, value1: minutes % 60 });
 }
 
 function formatTokens(tokens: number) {
@@ -268,7 +268,7 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
         </div>
       </div>
       {mutationError ? (
-        <p className="mt-1 text-xs text-destructive" role="alert">{mutationError}</p>
+        <p className="mt-1 text-xs text-destructive" role="alert">{tErrorUI(mutationError)}</p>
       ) : null}
       <Dialog open={Boolean(control.dialog)} onOpenChange={(open) => {
         if (!open && !control.mutation?.isPending) control.setDialog(null);
@@ -305,7 +305,7 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
                 }}
               />
             </label>
-            {mutationError ? <p className="text-sm text-destructive" role="alert">{mutationError}</p> : null}
+            {mutationError ? <p className="text-sm text-destructive" role="alert">{tErrorUI(mutationError)}</p> : null}
             <DialogFooter>
               <Button type="button" variant="outline" disabled={control.mutation?.isPending} onClick={() => control.setDialog(null)}>{tUI("Cancel")}</Button>
               <Button type="submit" disabled={!control.dialog?.objective.trim() || control.mutation?.isPending}>

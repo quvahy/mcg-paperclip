@@ -1,4 +1,4 @@
-import { tUI } from "../../i18n/ui-text";
+import { tUI, tErrorUI } from "../../i18n/ui-text";
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2 } from "lucide-react";
 import {
@@ -138,7 +138,7 @@ export function TaskChatRichInput({
       ) : null}
       {uploadError ? (
         <p className="mt-1 text-xs text-destructive" role="alert">
-          {uploadError}
+          {tErrorUI(uploadError)}
         </p>
       ) : null}
     </div>

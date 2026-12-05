@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tErrorUI } from "../i18n/ui-text";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { captureBrowserException } from "@/lib/sentry";
 
@@ -40,7 +40,7 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, AppErro
           <p className="mt-1 text-sm text-muted-foreground">{tUI("Something went wrong while running the app. Reloading usually fixes this.")}</p>
         </div>
         <pre className="overflow-auto rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive whitespace-pre-wrap">
-          {error.message}
+          {tErrorUI(error.message)}
         </pre>
         <div>
           <button

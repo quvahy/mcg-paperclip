@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tEnum } from "../i18n/ui-text";
 import type { CSSProperties } from "react";
 import { cn } from "../lib/utils";
 import {
@@ -37,7 +37,7 @@ export function StatusBadge({ status, label, className }: { status: string; labe
         className
       )}
     >
-      {label ?? status.replace(/[_-]/g, " ")}
+      {label ? tUI(label) : tEnum(status)}
     </span>
   );
 }

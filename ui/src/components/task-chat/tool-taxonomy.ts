@@ -1,4 +1,5 @@
 import { tUI } from "../../i18n/ui-text";
+import { i18n } from "../../i18n";
 /**
  * Provider-neutral tool vocabulary shared by live status, transcript rows,
  * and canonical provider activity. Exact semantic tools get purpose-specific
@@ -395,6 +396,14 @@ export function toolActivityPresentation(input: ToolActivityPresentationInput): 
         ? { running: tUI("Running an unnamed tool"), completed: tUI("Ran an unnamed tool") }
         : { running: `Running ${displayName}`, completed: `Ran ${displayName}` }
       : actionCopy(action, exact ? undefined : object);
+  const fallbackCopy = actionCopy(action, undefined);
+  const localize = (value: string, fallback: string) => {
+    const translated = tUI(value);
+    return i18n.resolvedLanguage?.startsWith("ru") && translated === value && !/[а-яё]/i.test(value)
+      ? tUI(fallback) : translated;
+  };
+  const runningLabel = localize(copy.running, fallbackCopy.running);
+  const completedLabel = localize(copy.completed, fallbackCopy.completed);
   const semanticFamily = exact?.family ?? actionFamily(action);
   const family = transport === "mcp" ? "mcp" : semanticFamily;
   const sourceLabel = namespace
@@ -409,15 +418,15 @@ export function toolActivityPresentation(input: ToolActivityPresentationInput): 
   return {
     icon: FAMILY_ICONS[family],
     family,
-    runningLabel: copy.running,
-    completedLabel: copy.completed,
-    failedLabel: tUI("{{value0}} · failed", { value0: (copy.completed) }),
-    interruptedLabel: tUI("{{value0}} · stopped", { value0: (copy.running) }),
+    runningLabel,
+    completedLabel,
+    failedLabel: tUI("{{value0}} · failed", { value0: completedLabel }),
+    interruptedLabel: tUI("{{value0}} · stopped", { value0: runningLabel }),
     displayName,
     sourceLabel,
     technicalName: rawName || undefined,
     confidence,
-    summaryGroup,
+    summaryGroup: { ...summaryGroup, singular: tUI(summaryGroup.singular), plural: tUI(summaryGroup.plural) },
   };
 }
 

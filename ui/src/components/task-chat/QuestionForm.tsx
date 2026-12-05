@@ -1,4 +1,4 @@
-import { tUI } from "../../i18n/ui-text";
+import { tUI, tErrorUI } from "../../i18n/ui-text";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
@@ -668,12 +668,12 @@ function QuestionFormForRequest({
         </div>
       )}
       {currentError && answerHasValue(answer) ? (
-        <p className="mt-2 text-xs text-destructive">{currentError}</p>
+        <p className="mt-2 text-xs text-destructive">{tErrorUI(currentError)}</p>
       ) : null}
       <div aria-live="assertive">
         {error ? (
           <div className="mt-2 rounded-sm border border-destructive/60 bg-destructive/10 px-2.5 py-2 text-sm text-destructive">
-            {error.message}
+            {tErrorUI(error.message)}
           </div>
         ) : null}
       </div>

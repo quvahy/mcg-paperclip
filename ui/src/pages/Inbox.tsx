@@ -1,4 +1,4 @@
-import { tUI } from "../i18n/ui-text";
+import { tUI, tErrorUI } from "../i18n/ui-text";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "@/lib/router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -457,7 +457,7 @@ export function FailedRunInboxRow({
             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
               {!interruption && <StatusBadge status={run.status} />}
               {linkedAgentName && issue ? <span>{linkedAgentName}</span> : null}
-              <span className="truncate max-w-(--sz-300px)">{displayError}</span>
+              <span className="truncate max-w-(--sz-300px)">{tErrorUI(displayError)}</span>
               <span>{timeAgo(run.createdAt)}</span>
             </span>
           </span>
@@ -2376,7 +2376,7 @@ function StreamlinedInbox({
   }, [selectedIndex]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={InboxIcon} message={tUI("Select an organization to view {{value0}}.", { value0: (surfaceLabel.toLowerCase()) })} />;
+    return <EmptyState icon={InboxIcon} message={tUI("Select an organization to view {{value0}}.", { value0: tUI(surfaceLabel).toLowerCase() })} />;
   }
 
   const hasRunFailures = failedRuns.length > 0;
@@ -2445,7 +2445,7 @@ function StreamlinedInbox({
     <div className="space-y-6">
       <InboxCollectionToolbar
         streamlined={streamlinedUiEnabled}
-        ariaLabel={tUI("{{value0}} controls", { value0: (surfaceLabel) })}
+        ariaLabel={tUI("{{value0}} controls", { value0: tUI(surfaceLabel) })}
         context={toolbarContext ?? (
           <Tabs value={tab} onValueChange={(value) => navigate(`/inbox/${value}`)}>
             <PageTabBar
@@ -2464,7 +2464,7 @@ function StreamlinedInbox({
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="search"
-              placeholder={tUI("Search {{value0}}…", { value0: (surfaceLabel.toLowerCase()) })}
+              placeholder={surfaceLabel === "Inbox" ? tUI("Search inbox…") : tUI("Search {{value0}}…", { value0: tUI(surfaceLabel).toLowerCase() })}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
