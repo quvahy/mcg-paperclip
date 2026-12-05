@@ -2,7 +2,13 @@ services:
   paperclip:
     image: ${MCG_PAPERCLIP_IMAGE:?Set the tested MCG image reference}
     build: !reset null
+    command: ["node", "server/dist-runtime/index.mjs"]
+    stop_grace_period: 60s
     environment:
+      PAPERCLIP_UI_DEV_MIDDLEWARE: "false"
+      PAPERCLIP_DEV_PRESERVE_DEPLOYMENT: "false"
+      PAPERCLIP_MIGRATION_AUTO_APPLY: "false"
+      PAPERCLIP_MIGRATION_PROMPT: "never"
       PAPERCLIP_AUTH_DISABLE_SIGN_UP: "false"
       PAPERCLIP_DB_BACKUP_ENABLED: "false"
       PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: /app

@@ -21,3 +21,5 @@
 Производственный базовый Compose, env, rclone credentials, master key, токены и данные хранятся отдельно. Override использует `MCG_PAPERCLIP_IMAGE` и требует Compose с поддержкой `!reset` и `!override`. Он не заменяет базовую конфигурацию и не устанавливается автоматически. Тест `compose.test.mjs` проверяет merge без запуска Docker-контейнеров. Он не включает включение CI/CD, переключение образа, смену сетей или миграцию данных.
 
 Существующие systemd units и скрипты настройки можно проверить и перенести при отдельной подготовке deployment. Их наличие в репозитории не означает, что они установлены или перезапущены на сервере.
+
+Режимами управляет `runtime.py`, установленный на хост как `/opt/paperclip/mcg-runtime`. Применяются текущие Compose templates, immutable image и штатный task drain. Подробности: [runtime-modes](../../doc/mcg/runtime-modes.md).
