@@ -36,6 +36,9 @@ const activity = (overrides: Partial<TaskChatProviderActivityItem> = {}): TaskCh
 });
 
 describe("Russian chat and dashboard copy", () => {
+  it.each(["Running", "Running...", "Running…", " Running…"])("uses Works for every running label: %s", label => {
+    expect(tUI(label)).toContain("Работает");
+  });
   it("uses Working in Russian instead of English rotating filler and time units", () => {
     render(<TaskChatStatusPill item={{ id: "live", kind: "status", status: "running", label: "Running", startedAtMs: Date.now() - 1500 }} />);
     expect(host.textContent).toContain("Работает");
