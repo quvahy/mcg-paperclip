@@ -33,9 +33,37 @@ def api(path, method='GET', data=None):
         return json.load(response)
 
 
-def overlay(mode, image):
+def image_reference(image):
+    if re.fullmatch(r'[a-f0-9]{40}', image):
+        image = 'ghcr.io/quvahy/mcg-paperclip:sha-' + image
     if not re.fullmatch(r'ghcr\.io/quvahy/mcg-paperclip(?:@sha256:[a-f0-9]{64}|:sha-[a-f0-9]{40})', image):
-        raise ValueError('Use an immutable MCG digest or full sha tag')
+        raise ValueError('Use a full commit SHA or immutable MCG image reference')
+    return image
+
+
+def prepare_image(image):
+    image = image_reference(image)
+    try:
+        result = run(['docker', 'image', 'inspect', image], capture_output=True, text=True)
+    except subprocess.CalledProcessError:
+        run(['docker', 'pull', image])
+        result = run(['docker', 'image', 'inspect', image], capture_output=True, text=True)
+    info = json.loads(result.stdout)[0]
+    digests = [value for value in info.get('RepoDigests', [])
+               if re.fullmatch(r'ghcr\.io/quvahy/mcg-paperclip@sha256:[a-f0-9]{64}', value)]
+    if '@sha256:' in image:
+        if image not in digests:
+            raise RuntimeError('The downloaded image does not match the requested digest')
+    else:
+        revision = (info['Config'].get('Labels') or {}).get('org.opencontainers.image.revision')
+        if revision != image.rsplit('sha-', 1)[1] or len(digests) != 1:
+            raise RuntimeError('Cannot verify the commit and digest of this release image')
+        image = digests[0]
+    return image, info['Id']
+
+
+def overlay(mode, image):
+    image = image_reference(image)
     name = 'compose.source.yaml' if mode == 'dev' else 'compose.mcg.yaml'
     template = (SOURCE / 'deploy/mcg' / name).read_text()
     template = template.replace('    image: ${MCG_PAPERCLIP_IMAGE:?Set the tested MCG image reference}\n', '', 1)
@@ -60,23 +88,34 @@ def status():
     result = run(['docker', 'inspect', 'paperclip-paperclip-1'], capture_output=True, text=True)
     container = json.loads(result.stdout)[0]
     health = api('health')
+    source = subprocess.run(['git', '-C', str(SOURCE), 'rev-parse', 'HEAD'], capture_output=True, text=True)
+    dirty = subprocess.run(['git', '-C', str(SOURCE), 'status', '--porcelain'], capture_output=True, text=True)
     return {'mode': 'dev' if any(m['Destination'] == '/app' for m in container['Mounts']) else 'prod',
-            'image': container['Config']['Image'], 'status': health.get('status'),
+            'image': container['Config']['Image'], 'imageId': container['Image'], 'status': health.get('status'),
+            'sourceCommit': source.stdout.strip() if source.returncode == 0 else None,
+            'sourceDirty': bool(dirty.stdout.strip()) if dirty.returncode == 0 else None,
             'commit': health.get('commit'), 'devServer': health.get('devServer')}
 
 
 def switch(mode, image):
-    # Resolve the image before draining; a registry failure must leave the live app alone.
-    try:
-        run(['docker', 'image', 'inspect', image], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except subprocess.CalledProcessError:
-        run(['docker', 'pull', image])
+    # Resolve and pin before draining; a registry failure leaves the live app alone.
+    image, expected_image = prepare_image(image)
     content = overlay(mode, image)
     if mode == 'dev':
         for relative in ['node_modules', 'packages/paperclip-runner/dist/bin/paperclip-runnerd']:
             if not (SOURCE / relative).exists():
                 raise RuntimeError('Source dependencies are missing: ' + relative)
     old_override = OVERRIDE.read_text() if OVERRIDE.exists() else None
+    try:
+        current = status()
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, subprocess.CalledProcessError):
+        current = {}
+    dev = (current.get('devServer') or {}).get('enabled') is True
+    if (old_override == content and current.get('status') == 'ok' and current.get('mode') == mode
+            and dev == (mode == 'dev') and current.get('imageId') == expected_image):
+        atomic_write(IMAGE, image + '\n')
+        print(json.dumps(current))
+        return
     drain = api('instance/task-drain')
     if drain.get('draining'):
         raise RuntimeError('Another task drain is already active')
@@ -113,7 +152,6 @@ def switch(mode, image):
                 dev = (actual.get('devServer') or {}).get('enabled') is True
                 if actual['status'] == 'ok' and actual['mode'] == mode and dev == (mode == 'dev'):
                     actual_image = json.loads(run(['docker', 'inspect', 'paperclip-paperclip-1'], capture_output=True, text=True).stdout)[0]['Image']
-                    expected_image = json.loads(run(['docker', 'image', 'inspect', image], capture_output=True, text=True).stdout)[0]['Id']
                     if actual_image != expected_image:
                         raise RuntimeError('Running image differs from the requested image')
                     break
@@ -134,7 +172,7 @@ def switch(mode, image):
 
 def main():
     if len(sys.argv) not in (2, 3) or sys.argv[1] not in ('status', 'prod', 'dev'):
-        raise ValueError('Usage: mcg-runtime status | prod [immutable-image] | dev')
+        raise ValueError('Usage: mcg status | dev | prod [full-commit-SHA or immutable-image]')
     if sys.argv[1] == 'status':
         print(json.dumps(status()))
         return
